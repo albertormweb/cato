@@ -38,8 +38,9 @@ and `2026-12-15-v0.4-post-audit-fix-rerun.md`.
   class.
 
 Effect on Bench B cases B5 and B4 (k = 3): rejections with the oracle defect
-went from 0/3 and 0/3 to 3/3 and 3/3. Not yet tested on a clean delivery:
-the change may make the command reject good work.
+went from 0/3 and 0/3 to 3/3 and 3/3. Over-rejection check (same case with
+the residual measured and accepted inside the run): approved 3/3; with the
+acceptance untraceable: rejected 3/3.
 
 ## v0.3.1 — Bias-direction corrections (2026-10-02)
 
