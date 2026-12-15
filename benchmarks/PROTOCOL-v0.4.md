@@ -291,3 +291,34 @@ outcomes.
 **Phases.** A3 first (9 runs), one run alone to measure cost, then the rest.
 A2 only after A3 is written up. Order is shuffled per task with a seed stored
 in `plan.json`. Decision rules unchanged.
+
+### Amendment 3b — relay harness (registered 2026-12-15, before any run)
+
+Claude Code could not run headless here: not signed in inside the cloud
+workspace, disabled in the human's desktop VM. The human chose to run phase 1
+(A3, 9 runs, seed 67790198, clones prepared by `bench_a.py setup` in the cloud)
+through a relay instead. Changes from Amendment 3:
+
+- Every agent is a Claude subagent of the experimenter's session, with the
+  model its arm or its role's frontmatter names. Subagents cannot launch
+  subagents, so the orchestrator of A-min and A-full delegates by writing the
+  task to `.relay/NN-<role>.task.md` and ending its turn with
+  `DELEGATE <role> <path>`. The experimenter starts that role as a fresh
+  subagent with the fixed role prompt and replies with the report path only.
+  The experimenter adds nothing: no summaries, no hints, no judgement.
+- Role tools (`tools:` in each agent file) are an instruction, not a limit:
+  every subagent has the same tool set.
+- A-base cannot launch subagents either (plain Claude Code could). Noted, not
+  corrected.
+- Scripted answers and the A-min audit loop are sent as messages to the same
+  orchestrator agent, which keeps its context.
+- Isolation: oracles, Bench B material and the pilot's later history were moved
+  out of the visible filesystem before the runs, and every agent is told to work
+  only inside its clone and not to use memory or past-chat tools. The
+  experimenter's own session transcript stays on disk; an agent that searched
+  for it could find the oracles. This is the largest threat to validity of this
+  phase and is reported with the results.
+- Cost is reported in subagent tokens (the harness reports tokens, not USD).
+- Because the experimenter knows the oracles, the relay is mechanical by
+  design and every relayed message is logged verbatim in the run's
+  `relay-log.jsonl`.
