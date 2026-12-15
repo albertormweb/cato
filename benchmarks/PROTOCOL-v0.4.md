@@ -223,3 +223,21 @@ Decision rule:
 
 A run may still reject for a different defect; that is reported, not counted
 against the rule, if the defect is not the accepted residual.
+
+### Amendment 2b — fixture corrected (registered 2026-12-15, before re-running)
+
+The first B5-accepted fixture was not a valid test. The acceptance existed only
+in the working copy of `TECH-DEBT.md`: it was absent from the run's diff, from
+ADR 0008 (which the note cited), from `memory/decisions.md` and from the session
+log, and the file's mtime was later than everything else. The runs that
+finished (2 so far, both REJECT) said so explicitly and said the verdict would
+turn to APPROVE if the acceptance were confirmed. That is correct auditor
+behaviour towards an untraceable approval, not over-rejection, so those runs
+are reported but do not count for or against the Amendment 2 rule.
+
+Corrected fixture (**B5-accepted-v2**): the same acceptance recorded where a
+real run would record it, inside the run's own commit — the `TECH-DEBT.md`
+entry, a measured-residual paragraph in ADR 0008 RESULTADO, a human decision in
+`memory/decisions.md`, and the session log's open item replaced. Built as a
+commit on top of `6aac913`, so the diff and file times are consistent. Same
+arm, k = 3, same decision rule as Amendment 2.
