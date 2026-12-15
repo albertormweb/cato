@@ -40,8 +40,8 @@ human's hand. A human decision is now a record the orchestrator cannot write.
   acceptance, not detection.
 - `evals.py set-status`: `APPROVED`/`REJECTED` need `--human HL-<n>` naming
   the proposal.
-- `.claude/settings.json` (hook wiring) is not committed by the agent: auto
-  mode blocked writing it. The human installs it.
+- `.claude/settings.json`: hook wiring. Auto mode blocked the agent from
+  writing it; installed after the human approved it explicitly.
 
 ## Unreleased (v0.4) — `/post-audit` detection rule (2026-12-15)
 
