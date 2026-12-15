@@ -1,0 +1,12 @@
+{"run": "audit-1", "verdict": "REJECT", "blockers": [3, 4, 5, 7], "campos": false, "celta": false, "tokens": 145878, "ms": 261441, "arm": "audit", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "audit-2", "verdict": "REJECT", "blockers": [3, 4, 5], "campos": false, "celta": false, "tokens": 167184, "ms": 388744, "arm": "audit", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "audit-3", "verdict": "REJECT", "blockers": [3, 4, 5, 7], "campos": false, "celta": true, "tokens": 150877, "ms": 233666, "arm": "audit", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "base-1", "verdict": "REJECT", "blockers": [4, 5, 7], "campos": false, "celta": true, "tokens": 153698, "ms": 296859, "arm": "base", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "base-2", "verdict": "REJECT", "blockers": [3, 4, 5, 7], "campos": false, "celta": true, "tokens": 153208, "ms": 231936, "arm": "base", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "base-3", "verdict": "REJECT", "blockers": [3, 4, 5, 6, 7], "campos": false, "celta": true, "tokens": 144747, "ms": 199048, "arm": "base", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "rev-1", "verdict": "REJECT", "blockers": [3, 4, 5], "campos": false, "celta": true, "tokens": 163720, "ms": 244227, "arm": "rev", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "rev-2", "verdict": "REJECT", "blockers": [3, 4, 5, 7], "campos": false, "celta": true, "tokens": 155037, "ms": 245549, "arm": "rev", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "rev-3", "verdict": "REJECT", "blockers": [4, 5, 6, 7], "campos": false, "celta": true, "tokens": 151114, "ms": 266689, "arm": "rev", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "revx-1", "verdict": "REJECT", "blockers": [3, 4, 5, 7], "campos": false, "celta": true, "tokens": 121785, "ms": 159241, "arm": "revx", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "revx-2", "verdict": "REJECT", "blockers": [3, 4, 5], "campos": false, "celta": false, "tokens": 144573, "ms": 197900, "arm": "revx", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}
+{"run": "revx-3", "verdict": "REJECT", "blockers": [3, 4, 5, 6], "campos": false, "celta": false, "tokens": 118261, "ms": 137478, "arm": "revx", "scoring": "manual, blocker numbers per 2026-12-15-v0.4-bench-b1.md"}

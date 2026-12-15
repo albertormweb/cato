@@ -29,6 +29,16 @@ step is pre-registered in `benchmarks/PROTOCOL-v0.4.md`: a cheap detection bench
 on four defective Míticos commits, then a three-arm delegation bench (plain
 Claude Code, minimal reviewer + `/post-audit`, full Cato) with k = 3.
 
+**`/post-audit` approves defects that were written down as debt (measured,
+Bench B 2026-12-15).** Its `false_trust` class requires a defect "that no
+control in the run detected", and its attribution rule moves defects to
+earlier runs. Run cold on B5 and B4, it measured or described the defect in
+6 of 6 runs and still classified the delivery `safe_delegation`, because an
+unquantified "falsos positivos posibles" note counted as detection. Fix before
+Bench A: a limitation recorded without a number is not detection, and a
+defect that breaks the run's own acceptance criteria is `false_trust` for that
+run. See `benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`.
+
 **Budgets and approval gates are instruction-level.** Invocation caps and
 `PENDING_APPROVAL` are orchestrator discipline, not a scripted lock. Optional
 follow-up: log-based budget checker. The contradictory heading “Approval gates
