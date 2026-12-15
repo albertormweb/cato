@@ -24,7 +24,10 @@ hypothesis.
 asserts writers include Write. This does **not** replace a product E2E run.
 
 **No benchmark results.** `benchmarks/` has method and fairness traps only. A
-loss against plain Claude Code belongs in `benchmarks/results/` too.
+loss against plain Claude Code belongs in `benchmarks/results/` too. The next
+step is pre-registered in `benchmarks/PROTOCOL-v0.4.md`: a cheap detection bench
+on four defective Míticos commits, then a three-arm delegation bench (plain
+Claude Code, minimal reviewer + `/post-audit`, full Cato) with k = 3.
 
 **Budgets and approval gates are instruction-level.** Invocation caps and
 `PENDING_APPROVAL` are orchestrator discipline, not a scripted lock. Optional

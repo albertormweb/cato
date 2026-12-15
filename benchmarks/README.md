@@ -11,6 +11,11 @@ stalls — that closes the top item in `TECH-DEBT.md`.
 No results are published here yet. When they are, they go in `results/` with the
 raw data, not just a summary.
 
+**Next experiment:** `PROTOCOL-v0.4.md` (pre-registered 2026-12-15) narrows the
+question to which controls make delegation safe, using real defects from the
+Míticos FC pilot. Its oracles are in `tasks-miticos-v0.4.md`, which must never
+be copied into an arm's worktree.
+
 ## Why this is empty
 
 Publishing a framework with confident numbers nobody can reproduce is worse than
