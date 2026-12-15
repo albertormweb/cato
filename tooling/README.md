@@ -35,10 +35,25 @@ python tooling/evals.py post-audit --file audit.json
 python tooling/evals.py metrics
 python tooling/evals.py feedback TASK_ID
 python tooling/evals.py propose --file proposal.json
-python tooling/evals.py set-status IMP-001 APPROVED
+python tooling/evals.py set-status IMP-001 APPROVED --human HL-7
 ```
 
 See `docs/EVALS.md` and `memory/evals/`.
+
+## `human_ledger.py`
+
+The record of human decisions, written by Claude Code hooks
+(`.claude/settings.json`), never by agents: decision messages
+(`UserPromptSubmit`) and `AskUserQuestion` answers (`PostToolUse`), hash-chained
+in `memory/human-ledger.jsonl`. A `PreToolUse` guard blocks agent writes to the
+ledger, the hook configuration and the script. Tamper-evident, not
+tamper-proof: the agent runs as the same OS user.
+
+```bash
+python tooling/human_ledger.py verify [--transcripts]
+python tooling/human_ledger.py find "131"
+python tooling/human_ledger.py show HL-3
+```
 
 ## `sync_rules.py`
 

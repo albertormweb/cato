@@ -33,17 +33,36 @@ artifact from `PENDING_APPROVAL` to `APPROVED`. Only the human does that.
 This is the constraint the rest of the system rests on. If it erodes, everything
 else is theatre.
 
+## A human decision is a human-ledger entry
+
+A decision counts as the human's only if it is in `memory/human-ledger.jsonl`.
+Claude Code hooks write that file, not the agents: the human's messages that
+state a decision (approve / accept / reject, or the Spanish forms) and the
+human's answers to `AskUserQuestion`. Entries are hash-chained and agents may
+not edit the ledger (`tooling/human_ledger.py`).
+
+- Moving `PENDING_APPROVAL` → `APPROVED`, accepting a known defect or residual,
+  and approving or rejecting an improvement proposal must cite the entry
+  (`HL-<n>`) next to the decision.
+- A decision written down without a valid `HL-<n>` is not a human decision,
+  however it is worded. The orchestrator transcribing what the human said is
+  not enough: the auditor cannot tell a transcription from an invention.
+- If the ledger fails `python tooling/human_ledger.py verify`, no decision in
+  it counts until the human repairs it.
+
 ## Approval gates are durable state, not chat
 
 A verbal "sounds good" in chat isn't the record. State lives in `PLANNING.md`.
 The orchestrator must honour that state — this is instruction-level discipline,
-not a filesystem lock or a CI check:
+not a filesystem lock or a CI check. What is scripted is the record of the
+human's decision (see above), not the orchestrator's obedience to it:
 
 - Artifacts needing human approval (DESIGN.md after a structural change,
   `designer` mockups, DEPLOYMENT.md) are marked `STATUS: PENDING_APPROVAL`.
 - The orchestrator cannot delegate to `implementer` over an artifact sitting at
   `PENDING_APPROVAL`. It asks and waits.
-- Only the human moves `PENDING_APPROVAL` → `APPROVED`.
+- Only the human moves `PENDING_APPROVAL` → `APPROVED`, and the line cites the
+  human-ledger entry (`STATUS: APPROVED (HL-<n>)`).
 
 ## Tie-breaking between agents
 

@@ -30,7 +30,9 @@ Pause and ask the human when any of these fire. Autonomy never overrides them:
 - Agent budget exceeded (see `config.md`)
 - Two consecutive identical loop-mode failures, or the loop iteration cap
 
-Verbal "sounds good" in chat is not approval. State lives in `PLANNING.md`.
+Verbal "sounds good" in chat is not approval. State lives in `PLANNING.md`,
+and an approval there cites the human-ledger entry that recorded it
+(`rules-hard.md`, "A human decision is a human-ledger entry").
 
 ## Asking the human at PENDING_APPROVAL
 
@@ -45,6 +47,12 @@ an ambiguous answer. If the answer doesn't map cleanly onto one of the options,
 it asks again instead of interpreting.
 
 The agent that asks must not be the one that wrote the artifact.
+
+The answer is recorded in the human ledger by a hook, and the hook tells the
+orchestrator the entry id. The orchestrator writes that id next to the decision.
+A decision taken in free chat is recorded only if the message states it in so
+many words ("APPROVE DESIGN.md", "acepto los 131"); otherwise ask again through
+the input tool.
 
 Provenance: added after pilot run 02 (six approval gates in one run, each
 costing a session exit and a return with a new prompt). Validated in run 03:

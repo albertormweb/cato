@@ -126,7 +126,7 @@ change is a separate deliberate edit (frozen experiment: store, do not apply):
 
 ```bash
 python tooling/evals.py propose --file <proposal.json>
-python tooling/evals.py set-status IMP-001 APPROVED
+python tooling/evals.py set-status IMP-001 APPROVED --human HL-<n>
 ```
 
 Optionally print aggregate metrics at session close: `python tooling/evals.py metrics`.

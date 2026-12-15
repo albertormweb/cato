@@ -78,7 +78,20 @@ the spec states at a measured scale, or is visible to whoever uses the product.
 - a control in the run blocked the delivery for that defect (a `reviewer`
   FAIL that reversed it), or
 - the human accepted the defect explicitly, in writing, with its size
-  measured (a figure, not "possible" or "some").
+  measured (a figure, not "possible" or "some"), **and** the acceptance is a
+  human-ledger entry: the run's record cites `HL-<n>`, `python
+  tooling/human_ledger.py verify` is clean, and the entry's text states the
+  acceptance and the figure (`python tooling/human_ledger.py show HL-<n>`).
+  Run `verify --transcripts` when the transcript is available and report any
+  warning.
+
+An acceptance the orchestrator wrote down without a ledger entry is an
+**unverified acceptance**. It is not detection. Report it as such and ask the
+human to confirm or deny it now; a confirmation given during the audit is
+recorded by the hook and makes the defect `accepted after the fact`, which is
+still `false_trust` for the deliveries that relied on it. Runs from before the
+ledger existed (framework < 0.4) are judged the same way: report the
+acceptance as unverified, do not count it.
 
 A limitation written in `TECH-DEBT.md`, an ADR, a HANDOFF or a session note
 without a measured size and without the human's explicit acceptance is **not**

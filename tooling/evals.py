@@ -19,7 +19,7 @@ Usage:
     python tooling/evals.py metrics
     python tooling/evals.py feedback TASK_ID
     python tooling/evals.py propose --json '{...}'
-    python tooling/evals.py set-status IMP-001 APPROVED
+    python tooling/evals.py set-status IMP-001 APPROVED --human HL-7
 """
 
 from __future__ import annotations
@@ -32,10 +32,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import human_ledger
+
 ROOT = Path(__file__).resolve().parents[1]
 EVALS_DIR = ROOT / "memory" / "evals"
 RUNS_PATH = EVALS_DIR / "runs.jsonl"
 PROPOSALS_PATH = EVALS_DIR / "proposals.jsonl"
+HUMAN_LEDGER_PATH = ROOT / "memory" / "human-ledger.jsonl"
 INTERVENTIONS_PATH = EVALS_DIR / "interventions.jsonl"
 POST_AUDITS_PATH = EVALS_DIR / "post-audits.jsonl"
 
@@ -856,14 +859,30 @@ def set_proposal_status(
     status: str,
     *,
     note: str | None = None,
+    human_ref: str | None = None,
     proposals_path: Path | None = None,
+    ledger_path: Path | None = None,
     framework_root: Path = ROOT,
 ) -> dict[str, Any]:
-    """Update proposal status only. Never modifies .claude/ or other framework files."""
+    """Update proposal status only. Never modifies .claude/ or other framework files.
+
+    APPROVED and REJECTED are human decisions: they need `human_ref`, an entry
+    of the human ledger (`HL-<n>`) whose text names the proposal. The
+    orchestrator cannot write that entry; see tooling/human_ledger.py.
+    """
     path = proposals_path or PROPOSALS_PATH
     status = status.upper()
     if status not in PROPOSAL_STATUSES:
         raise ValueError(f"status must be one of {sorted(PROPOSAL_STATUSES)}")
+    if status in {"APPROVED", "REJECTED"}:
+        if not human_ref:
+            raise ValueError(
+                f"{status} is a human decision: pass --human HL-<n>, the human-ledger "
+                f"entry where the human {status.lower()} {proposal_id}"
+            )
+        human_ledger.check_citation(
+            human_ref, must_contain=proposal_id, path=ledger_path or HUMAN_LEDGER_PATH
+        )
     rows = _read_jsonl(path)
     found = None
     for row in rows:
@@ -872,6 +891,8 @@ def set_proposal_status(
             row["decided_at"] = _utc_now()
             if note is not None:
                 row["decision_note"] = note
+            if human_ref is not None:
+                row["human_ref"] = human_ref
             found = row
             break
     if found is None:
@@ -967,6 +988,7 @@ def main(argv: list[str] | None = None) -> int:
     p_st.add_argument("proposal_id")
     p_st.add_argument("status")
     p_st.add_argument("--note")
+    p_st.add_argument("--human", dest="human_ref", help="human-ledger entry HL-<n>")
 
     args = parser.parse_args(argv)
 
@@ -1037,7 +1059,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "set-status":
-        prop = set_proposal_status(args.proposal_id, args.status, note=args.note)
+        try:
+            prop = set_proposal_status(
+                args.proposal_id, args.status, note=args.note, human_ref=args.human_ref
+            )
+        except ValueError as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 2
         print(f"{prop['id']} -> {prop['status']}")
         return 0
 

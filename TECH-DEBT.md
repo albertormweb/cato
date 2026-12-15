@@ -42,8 +42,13 @@ Status: rule changed and re-run on B5/B4 (3/3 each,
 `benchmarks/results/2026-12-15-v0.4-post-audit-fix-rerun.md`);
 over-rejection check done (Amendment 2b: measured and accepted residual
 approved 3/3, `benchmarks/results/2026-12-15-v0.4-post-audit-accepted-check.md`).
-Still open: human acceptances are transcribed by the orchestrator; the auditor
-cannot tell them from ones the orchestrator invented.
+Human acceptances: moved to a hook-written, hash-chained ledger
+(`tooling/human_ledger.py`); `/post-audit` and `set-status` require an
+`HL-<n>` citation. Still open: (1) `.claude/settings.json`, which activates the
+hooks, must be installed by the human; (2) the hooks have unit tests but have
+not run in a live Claude Code session; (3) the guard matches strings, so a
+determined shell command gets past it; the chain and the transcript
+cross-check make that visible, not impossible.
 
 **Budgets and approval gates are instruction-level.** Invocation caps and
 `PENDING_APPROVAL` are orchestrator discipline, not a scripted lock. Optional

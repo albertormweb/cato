@@ -23,6 +23,26 @@ against the entries below and apply only the intervening changes.
    references introduced by a partial copy.
 6. Update your project's `.framework-version` when done.
 
+## Unreleased (v0.4) — human ledger (2026-12-15)
+
+Bench B, Amendment 2b: two auditors approved an accepted residual and noted
+that the acceptance was the orchestrator's transcription, with nothing in the
+human's hand. A human decision is now a record the orchestrator cannot write.
+
+- `tooling/human_ledger.py`: `memory/human-ledger.jsonl`, written by Claude
+  Code hooks only (`UserPromptSubmit` for messages that state a decision,
+  `PostToolUse` for `AskUserQuestion` answers), hash-chained; `verify`,
+  `--transcripts` cross-check, `find`, `show`; `PreToolUse` guard against
+  agent writes to the ledger, the hook configuration and the script.
+- `rules-hard.md`: "A human decision is a human-ledger entry". Approvals and
+  accepted residuals cite `HL-<n>`.
+- `/post-audit`: an acceptance without a ledger entry is an unverified
+  acceptance, not detection.
+- `evals.py set-status`: `APPROVED`/`REJECTED` need `--human HL-<n>` naming
+  the proposal.
+- `.claude/settings.json` (hook wiring) is not committed by the agent: auto
+  mode blocked writing it. The human installs it.
+
 ## Unreleased (v0.4) — `/post-audit` detection rule (2026-12-15)
 
 Measured, not reasoned: see `benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`

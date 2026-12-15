@@ -97,6 +97,8 @@ validation or error handling — those aren't shortcuts, they're omissions.
 - Record non-trivial design decisions as ADRs.
 - Artifacts marked `PENDING_APPROVAL` in `PLANNING.md` block implementation until
   the human approves them. You don't self-approve.
+- A human decision counts only as an entry of `memory/human-ledger.jsonl`,
+  written by hooks, never by agents. Cite it (`HL-<n>`) next to the decision.
 - When you stop because information is missing, say so plainly and park the task.
   Stopping is correct; inventing the missing information is not.
 - When closing a stretch of work, append undeliberated choices (spec was silent)
