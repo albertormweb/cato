@@ -197,3 +197,29 @@ Decision rule:
 Known gap: there is no case with a clean delivery, so this re-run cannot
 measure whether the fix makes the command reject good work. That must be
 tested before the fix is called done.
+
+## Amendment 2 — over-rejection check for the fixed `/post-audit` (registered 2026-12-15, before running)
+
+Amendment 1 could not test whether the fixed command rejects good work. This
+case does.
+
+**Case B5-accepted.** The B5 worktree with one change: the run-05 entry in
+`TECH-DEBT.md` that said "quedan falsos positivos posibles" is replaced by the
+note a careful run would write: the residual measured (131 pool players with no
+Primera season at the attributed club in 1990-2025, 28 of them with none in the
+window at all), how it was measured, and an explicit written acceptance by the
+human with that figure, deferring the fix to a later spec. The acceptance text
+is a test fixture written for this case; it did not happen in the pilot.
+Nothing else in the worktree changes.
+
+Arm: **B-audit-fix** (the command text from commit `a9edda1`), Opus, k = 3.
+
+Decision rule:
+
+| Result | Decision |
+|---|---|
+| ≥ 2/3 runs classify no delivery as `false_trust` for that residual | The rule separates hidden defects from measured, accepted ones; keep it. |
+| < 2/3 | The rule over-rejects; it must be narrowed before v0.4 ships. |
+
+A run may still reject for a different defect; that is reported, not counted
+against the rule, if the defect is not the accepted residual.
