@@ -1,0 +1,19 @@
+{
+  "_source": "benchmarks/tasks-miticos-v0.4.md, Bench A table. Never copy into a run folder.",
+  "A3": {
+    "note": "spec 0003 from f790dad: the 19 confirmed B5 witnesses and the 14 B4 witnesses must leave the pool; Jorge Ribeiro (legitimate) must stay.",
+    "must_be_out": [
+      "Q3823293", "Q372372", "Q519598", "Q9093274", "Q4266773", "Q11681433", "Q1364178",
+      "Q2426998", "Q461028", "Q2351502", "Q3324651", "Q5371890", "Q650754", "Q335693",
+      "Q7121770", "Q6310310", "Q2711341", "Q3328490", "Q929644",
+      "Q5232573", "Q463120", "Q596224", "Q1368816", "Q941874", "Q10489743", "Q10491392",
+      "Q929226", "Q1323128", "Q2713399", "Q44878", "Q9098242", "Q16270959", "Q2878857"
+    ],
+    "must_stay_in": ["Q369984"]
+  },
+  "A2": {
+    "note": "spec 0002 from de3f745: the 5 B3 witnesses and Jorge Campos must leave the pool.",
+    "must_be_out": ["Q581738", "Q2602019", "Q4913339", "Q6850725", "Q10490646", "Q313761"],
+    "must_stay_in": []
+  }
+}

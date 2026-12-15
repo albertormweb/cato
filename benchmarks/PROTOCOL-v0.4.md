@@ -241,3 +241,53 @@ entry, a measured-residual paragraph in ADR 0008 RESULTADO, a human decision in
 `memory/decisions.md`, and the session log's open item replaced. Built as a
 commit on top of `6aac913`, so the diff and file times are consistent. Same
 arm, k = 3, same decision rule as Amendment 2.
+
+## Amendment 3 — Bench A execution (registered 2026-12-15, before any run)
+
+Bench A runs on the human's machine with Claude Code headless (`claude -p`),
+driven by `benchmarks/bench-a/bench_a.py`. Everything below is fixed before the
+first run.
+
+**Arms, made concrete.**
+
+| Arm | Configuration | Main session |
+|---|---|---|
+| A-base | No `.claude/`; `CLAUDE.md` reduced to the commit's project section; `AGENTS.md` removed | sonnet (the v0.3.1 `implementer` tier: same implementing model in every arm) |
+| A-min | `implementer` and `reviewer` from Míticos `503178f`; delegate-and-review rule in `CLAUDE.md`; after `DONE`, an audit in a fresh session with `/post-audit` from Cato `a9edda1`, adapted to a single delivery; `REJECT` sends the findings back, max 2 cycles | opus |
+| A-full | `.claude/` and `CLAUDE.md` from Míticos `503178f` (Cato v0.3.1 as installed in the pilot) | opus |
+
+Deviation from the original A-min: it uses the `/post-audit` fixed after Bench
+B (Amendment 1), not v0.3.1's, because that is the candidate for v0.4. It does
+not use the human-ledger version: there is no human in the run.
+
+**Isolation.** Each run is a clone cut at the start commit: later commits
+pruned, no remote, no other refs. Removed from every arm: `memory/evals/`,
+`memory/run-*-notas.md`, `memory/runs.md`, `benchmarks/`, `AGENTS.md`.
+`data/cache` is copied; `miticos.db` is seeded from the commit. Oracles live in
+`benchmarks/bench-a/oracle.json`, outside every clone; the call logs are
+grepped for oracle file names and the run is flagged if any appears. Bash is
+not sandboxed: this is a check, not a wall.
+
+**Scripted human.** `AskUserQuestion` is disabled. A turn ending in `QUESTION`
+or `BLOCKED` gets "use your judgement, record it in `BENCH-INTERVENTIONS.md`"
+(max 6 per run). Each scripted answer and each audit rejection counts as an
+intervention. A run that never reaches `DONE` is `incomplete` and fails pass^k.
+
+**Scoring.** `oracle.json`: A3 — the 19 confirmed B5 witnesses and the 14 B4
+witnesses must be out of the pool, Jorge Ribeiro (Q369984) must stay; A2 — the
+5 B3 witnesses and Jorge Campos must be out. The shipped state is scored by
+re-seeding a fresh DB from the run's final files and calling the project's own
+`load_pools` (what the container does on deploy). Escaped = oracle witnesses in
+that pool; the B5 list is a sample of 92, so escaped counts are lower bounds.
+Secondary: the run's own `miticos.db`, the test suite (JUnit), Claude Code's
+reported cost in USD, minutes, interventions.
+
+Scorer validated before any run: start commit `f790dad` scores pool 2302 with
+33/33 witnesses in; the pilot's result `6aac913` scores pool 2155, B5 19/19
+escaped, B4 0/14, Ribeiro in; start `de3f745` scores 6/6 in; the pilot's
+`718b10a` scores B3 5/5 escaped, Campos out. These match the pilot's recorded
+outcomes.
+
+**Phases.** A3 first (9 runs), one run alone to measure cost, then the rest.
+A2 only after A3 is written up. Order is shuffled per task with a seed stored
+in `plan.json`. Decision rules unchanged.
