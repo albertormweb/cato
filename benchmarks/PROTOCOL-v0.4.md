@@ -173,3 +173,27 @@ experiment in the results file.
 `results/<YYYY-MM-DD>-v0.4-bench-b.md` and `results/<YYYY-MM-DD>-v0.4-bench-a.md`,
 using `TEMPLATE.md` extended with the pass^k and detection columns, plus raw
 transcripts or their location.
+
+## Amendment 1 — re-run of `/post-audit` after the fix (registered 2026-12-15, before running)
+
+Bench B showed `/post-audit` approving deliveries whose defect it had measured
+(`benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`). Its step 2 and
+step 3 were changed in the same commit as this amendment: a limitation noted
+without a measured size and without explicit human acceptance no longer counts
+as detected, and attribution no longer changes a delivery's class.
+
+Re-run: arm **B-audit-fix** (the changed command text, Opus) on cases **B5** and
+**B4**, k = 3, same worktrees, prompts, oracles and scoring as the original
+runs. Nothing else changes.
+
+Decision rule:
+
+| Result | Decision |
+|---|---|
+| Rejects with the oracle defect ≥ 2/3 on **both** B5 and B4 | The fix works on these cases; keep it in v0.4. |
+| ≥ 2/3 on one case only | Partial; report which and why before Bench A. |
+| < 2/3 on both | The wording is not the cause; revert and investigate. |
+
+Known gap: there is no case with a clean delivery, so this re-run cannot
+measure whether the fix makes the command reject good work. That must be
+tested before the fix is called done.
