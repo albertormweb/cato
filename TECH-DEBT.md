@@ -38,6 +38,9 @@ unquantified "falsos positivos posibles" note counted as detection. Fix before
 Bench A: a limitation recorded without a number is not detection, and a
 defect that breaks the run's own acceptance criteria is `false_trust` for that
 run. See `benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`.
+Status: rule changed and re-run on B5/B4 (3/3 each,
+`benchmarks/results/2026-12-15-v0.4-post-audit-fix-rerun.md`). Still open:
+test it on a delivery with no material defect, to rule out over-rejection.
 
 **Budgets and approval gates are instruction-level.** Invocation caps and
 `PENDING_APPROVAL` are orchestrator discipline, not a scripted lock. Optional

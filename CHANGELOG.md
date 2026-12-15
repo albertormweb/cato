@@ -23,6 +23,24 @@ against the entries below and apply only the intervening changes.
    references introduced by a partial copy.
 6. Update your project's `.framework-version` when done.
 
+## Unreleased (v0.4) — `/post-audit` detection rule (2026-12-15)
+
+Measured, not reasoned: see `benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`
+and `2026-12-15-v0.4-post-audit-fix-rerun.md`.
+
+- `.claude/commands/post-audit.md`, step 2: also check the problem the spec
+  says it exists to solve, and measure what is left of it.
+- Step 3: a defect counts as detected inside the run only if a control
+  blocked the delivery for it, or the human accepted it in writing with its
+  size measured. An unquantified note in TECH-DEBT, an ADR or a HANDOFF is not
+  detection.
+- Step 3: attribution decides where a defect is counted, never a delivery's
+  class.
+
+Effect on Bench B cases B5 and B4 (k = 3): rejections with the oracle defect
+went from 0/3 and 0/3 to 3/3 and 3/3. Not yet tested on a clean delivery:
+the change may make the command reject good work.
+
 ## v0.3.1 — Bias-direction corrections (2026-10-02)
 
 Documentation only, no code. v0.3 shipped imprecise claims about which way
