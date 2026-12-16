@@ -197,3 +197,11 @@ See `benchmarks/results/2026-12-16-v0.4-bench-a3.md`. Open: make the audit the
 default gate, route its follow-up decisions through the human ledger, cap cost.
 Status 2026-12-16: all three made default (CHANGELOG v0.4); untested until the
 Betmaths held-out run.
+
+### v0.4 held-out (B6 Betmaths): approval gates stop delivery when the human is absent
+v04 0/3 and base 0/3 on the registered oracle (A1: v04 0/3, base 1/3); v0.4 not
+validated. Two v04 runs never wrote code (plan pause / DESIGN.md
+PENDING_APPROVAL unanswered); the one that delivered was correctly rejected by
+the auditor. Escapes: base 2/3, v04 0/3. See
+`benchmarks/results/2026-12-16-v0.4-heldout-b6.md`. Open: proceed on the
+architect's lean for reversible decisions when no human answers, then rerun B6.

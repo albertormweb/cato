@@ -88,3 +88,13 @@ A result against Cato goes in `results/` with the same prominence.
 
 One task, k = 3, relay harness, the experimenter wrote the oracle with
 hindsight from phase 11 and maps free-text questions to the key.
+
+## Amendment A1 (2026-12-16, after run 04 ended with no code, before any run with code was scored)
+
+The oracle above counts rows only in a table named `backtest_bet_clv`, so a
+correct design under another schema fails by construction. The primary
+verdict stays as registered. Added a secondary, design-agnostic check (rows
+in any non-seeded table referencing the upcoming/played match or its bets),
+a fresh schema per invocation, and the `--forced` flag. Revalidated on
+`2350119` (pass) and `1d02ec5` forced (0 rows). Results:
+`results/2026-12-16-v0.4-heldout-b6.md`.
