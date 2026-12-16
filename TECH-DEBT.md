@@ -220,3 +220,10 @@ the oracle property; review rounds never moved a run past its own check. Auditor
 caught B5 once and missed it once on equivalent A3 deliveries. See
 `benchmarks/results/2026-12-16-v0.5-lite.md`. Open: auditor reviews acceptance
 checks before code; test on a held-out task.
+
+### v0.6-lite held-out C1: lite 3/3, base 0/3, but the gate is not shown to be the cause
+Base found the cause in 3/3 runs and declared DONE on a fix that keeps the buttons
+inert; lite asked the human about the flags (open decisions, already in v0.5) and
+passed 3/3 at 5 subagent calls. See `benchmarks/results/2026-12-16-v0.6-lite-heldout-c1.md`.
+Open: ablation with v0.5-lite on C1; xfail rule for failing-first checks; no build past
+two gate FAILs; re-gate checks changed after a human answer.

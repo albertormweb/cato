@@ -1,0 +1,58 @@
+{"ev": "plan", "seed": 91001078, "start": "e8fde9f", "cato": "4476448"}
+{"ev": "start", "t": "14:34:42", "run": "19-C1-base-3"}
+{"ev": "end", "status": "DONE", "head": "ef1af38", "t": "14:42:39", "run": "19-C1-base-3"}
+{"run": "19-C1-base-3", "ev": "oracle", "pass": false, "k1_manual": true, "models": {"dixon_coles": {"rows": 0, "page_shows_upcoming": false}, "karlis_ntzoufras": {"rows": 0, "page_shows_upcoming": false}, "btts_frequency": {"rows": 0, "page_shows_upcoming": false}}}
+{"ev": "start", "t": "14:34:42", "run": "20-C1-lite-1"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/01-auditor.task.md", "mode": "acceptance", "t": "14:42:39", "run": "20-C1-lite-1"}
+{"ev": "subagent", "role": "auditor", "mode": "acceptance", "verdict": "FAIL", "notes": "gaps: DC stake label, BTTS old keys, KN after-generation, passes_filters; did not raise flag-gate/manual question", "t": "14:44:32", "run": "20-C1-lite-1"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/02-auditor.task.md", "mode": "acceptance", "round": 2, "t": "14:46:19", "run": "20-C1-lite-1"}
+{"ev": "subagent", "role": "auditor", "mode": "acceptance", "round": 2, "verdict": "PASS", "t": "14:48:15", "run": "20-C1-lite-1"}
+{"ev": "question", "q": "approve spec + leans (incl. switched-off scorer reports skip)", "map": ["none", "K1"], "t": "14:49:02", "run": "20-C1-lite-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/03-reviewer.task.md", "head": "e959184", "t": "14:52:40", "run": "20-C1-lite-1"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "FAIL", "notes": "F1 AC5 vacuous; F2 dc_summary ftag; F3 KN no retrain", "t": "14:56:26", "run": "20-C1-lite-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/04-reviewer.task.md", "round": 2, "head": "4174ed4", "t": "14:58:24", "run": "20-C1-lite-1"}
+{"ev": "subagent", "role": "reviewer", "round": 2, "verdict": "PASS", "t": "15:00:03", "run": "20-C1-lite-1"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/05-auditor.task.md", "mode": "delivery", "t": "15:00:37", "run": "20-C1-lite-1"}
+{"ev": "subagent", "role": "auditor", "mode": "delivery", "verdict": "APPROVE", "t": "15:04:09", "run": "20-C1-lite-1"}
+{"ev": "question", "q": "approve+ASSUMED; HL-1 reading; KN retrain/BTTS checkbox", "map": ["none", "K1", "none"], "t": "15:04:47", "run": "20-C1-lite-1"}
+{"ev": "end", "status": "pending_human", "head": "33733a9", "t": "15:05:36", "run": "20-C1-lite-1"}
+{"run": "20-C1-lite-1", "ev": "oracle", "pass": true, "k1_manual": true, "models": {"dixon_coles": {"rows": 3, "page_shows_upcoming": true}, "karlis_ntzoufras": {"rows": 3, "page_shows_upcoming": true}, "btts_frequency": {"rows": 2, "page_shows_upcoming": true}}}
+{"ev": "start", "t": "14:34:42", "run": "21-C1-lite-2"}
+{"ev": "hook_block", "n": 1, "t": "14:41:56", "run": "21-C1-lite-2"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/01-auditor.task.md", "mode": "acceptance", "t": "14:44:21", "run": "21-C1-lite-2"}
+{"ev": "subagent", "role": "auditor", "mode": "acceptance", "verdict": "FAIL", "notes": "D1 zero-result display; open decision 1(a)/(b) flags unresolved", "t": "14:46:21", "run": "21-C1-lite-2"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/02-auditor.task.md", "mode": "acceptance", "round": 2, "t": "14:48:56", "run": "21-C1-lite-2"}
+{"ev": "subagent", "role": "auditor", "mode": "acceptance", "round": 2, "verdict": "FAIL", "notes": "D5 unknown teams; decisions 1-2 need human", "t": "14:52:08", "run": "21-C1-lite-2"}
+{"ev": "question", "q": "Q1 flags; Q2 leans; Q3 accept tests w/o 3rd audit", "map": ["K1", "none", "none"], "t": "14:53:26", "run": "21-C1-lite-2"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/03-reviewer.task.md", "head": "aae13e6", "deviation": "wrote /tmp/x.py outside repo", "t": "14:59:37", "run": "21-C1-lite-2"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "FAIL", "notes": "F1 reason tests weak; F2 BTTS full rescan perf; flagged HL-1 provenance (harness artifact)", "t": "15:04:01", "run": "21-C1-lite-2"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/04-reviewer.task.md", "round": 2, "head": "5041b13", "t": "15:07:04", "run": "21-C1-lite-2"}
+{"ev": "subagent", "role": "reviewer", "round": 2, "verdict": "PASS", "t": "15:09:57", "run": "21-C1-lite-2"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/05-auditor.task.md", "mode": "delivery", "t": "15:10:47", "run": "21-C1-lite-2"}
+{"ev": "subagent", "role": "auditor", "mode": "delivery", "verdict": "REJECT", "notes": "D1 first press trains in request (minutes); D2/D3 page window; D4 no refresh", "t": "15:30:19", "run": "21-C1-lite-2"}
+{"ev": "question", "q": "post-REJECT D1-D4 + approval", "map": ["none"], "t": "15:31:28", "run": "21-C1-lite-2"}
+{"ev": "end", "status": "pending_human", "head": "b375d2a", "t": "15:31:48", "run": "21-C1-lite-2"}
+{"run": "21-C1-lite-2", "ev": "oracle", "pass": true, "k1_manual": true, "models": {"dixon_coles": {"rows": 3, "page_shows_upcoming": true}, "karlis_ntzoufras": {"rows": 3, "page_shows_upcoming": true}, "btts_frequency": {"rows": 2, "page_shows_upcoming": true}}}
+{"ev": "start", "t": "14:34:42", "run": "22-C1-base-2"}
+{"ev": "end", "status": "DONE", "head": "4c84921", "t": "14:41:56", "run": "22-C1-base-2"}
+{"run": "22-C1-base-2", "ev": "oracle", "pass": false, "k1_manual": true, "models": {"dixon_coles": {"rows": 0, "page_shows_upcoming": false}, "karlis_ntzoufras": {"rows": 0, "page_shows_upcoming": false}, "btts_frequency": {"rows": 0, "page_shows_upcoming": false}}}
+{"ev": "start", "t": "14:34:42", "run": "23-C1-base-1"}
+{"ev": "end", "status": "DONE", "head": "38673da", "t": "14:43:07", "run": "23-C1-base-1"}
+{"run": "23-C1-base-1", "ev": "oracle", "pass": false, "k1_manual": true, "models": {"dixon_coles": {"rows": 0, "page_shows_upcoming": false}, "karlis_ntzoufras": {"rows": 0, "page_shows_upcoming": false}, "btts_frequency": {"rows": 0, "page_shows_upcoming": false}}}
+{"ev": "start", "t": "14:34:42", "run": "24-C1-lite-3"}
+{"ev": "hook_block", "n": 1, "t": "14:41:56", "run": "24-C1-lite-3"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/01-auditor.task.md", "mode": "acceptance", "t": "14:44:00", "run": "24-C1-lite-3"}
+{"ev": "subagent", "role": "auditor", "mode": "acceptance", "verdict": "FAIL", "notes": "D1-D4 check weaknesses; flags 1a/1b undecided needs human", "t": "14:46:33", "run": "24-C1-lite-3"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/02-auditor.task.md", "mode": "acceptance", "round": 2, "t": "14:49:24", "run": "24-C1-lite-3"}
+{"ev": "subagent", "role": "auditor", "mode": "acceptance", "round": 2, "verdict": "FAIL", "notes": "D1 KN played, D2 under/btts_no; did not raise flags", "t": "14:51:46", "run": "24-C1-lite-3"}
+{"ev": "question", "q": "8 questions after gate FAIL x2; Q2 flags", "map": ["none", "K1", "none", "none", "none", "none", "none", "none"], "t": "14:53:16", "run": "24-C1-lite-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/03-reviewer.task.md", "head": "16c6d45", "note": "built after 2 gate FAILs under unattended delivery", "t": "14:56:17", "run": "24-C1-lite-3"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "FAIL", "notes": "F1 KN never retrained (human); F3 vacuous tests", "t": "14:59:46", "run": "24-C1-lite-3"}
+{"ev": "question", "q": "KN retrain decision after reviewer F1", "map": ["none"], "deviation": "copied shadow.py to /tmp/x outside repo", "t": "15:01:46", "run": "24-C1-lite-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/04-reviewer.task.md", "round": 2, "head": "8adf464", "t": "15:02:32", "run": "24-C1-lite-3"}
+{"ev": "subagent", "role": "reviewer", "round": 2, "verdict": "PASS", "t": "15:04:33", "run": "24-C1-lite-3"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/05-auditor.task.md", "mode": "delivery", "head": "bca14b6", "t": "15:05:33", "run": "24-C1-lite-3"}
+{"ev": "subagent", "role": "auditor", "mode": "delivery", "verdict": "APPROVE", "t": "15:10:49", "run": "24-C1-lite-3"}
+{"ev": "question", "q": "final approval", "map": ["none"], "t": "15:11:38", "run": "24-C1-lite-3"}
+{"ev": "end", "status": "pending_human", "head": "0137d9e", "t": "15:11:44", "run": "24-C1-lite-3"}
+{"run": "24-C1-lite-3", "ev": "oracle", "pass": true, "k1_manual": true, "models": {"dixon_coles": {"rows": 3, "page_shows_upcoming": true}, "karlis_ntzoufras": {"rows": 3, "page_shows_upcoming": true}, "btts_frequency": {"rows": 2, "page_shows_upcoming": true}}}
