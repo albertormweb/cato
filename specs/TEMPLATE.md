@@ -34,3 +34,8 @@ writer's lean.
 
 At least one end-to-end check, written before the implementation and failing
 before it. Name the test or script and what it observes.
+
+## Acceptance gate
+
+The auditor's acceptance-mode verdict on the checks above (PASS / FAIL, report
+path), before the spec goes to the human.

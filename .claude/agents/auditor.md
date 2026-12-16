@@ -27,6 +27,26 @@ exists to solve is gone, not whether its checkboxes are ticked.
    check. Never fix anything and never edit tracked files. Scratch goes under
    `_audit/`.
 
+## Acceptance mode
+
+When your task says **acceptance mode**, no code has been written yet. Read the
+spec (problem, success criteria, premises, open decisions) and the acceptance
+check files. Do not read or judge any implementation.
+
+1. Write down, in one sentence each, the user-visible properties the spec
+   exists to make true. Derive them from the problem statement and success
+   criteria, not from the checks.
+2. For each property, say which check observes it, through which entry point,
+   on what data. A check observes a property only if it would fail on code
+   where the property is false. A check of a neighbouring property (a column
+   instead of the rule that sets it, a function's return instead of a persisted
+   row, a sample instead of the full set) does not count.
+3. Run the checks once: they must fail on today's code.
+4. `status: PASS` only if every property is observed. Otherwise `status: FAIL`,
+   and name for each unobserved property what the check would have to observe.
+
+## Delivery mode (default)
+
 Return the HANDOFF with `status: PASS` for APPROVE or `status: FAIL` for
 REJECT, and end with a JSON block:
 

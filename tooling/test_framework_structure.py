@@ -160,3 +160,12 @@ def test_claude_md_imports_the_split_rule_files():
     text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     for expected in ("flow.md", "rules-hard.md", "config.md"):
         assert expected in text, f"CLAUDE.md doesn't import {expected}"
+
+
+def test_acceptance_gate_runs_before_the_human_is_asked():
+    flow = (CLAUDE / "flow.md").read_text(encoding="utf-8")
+    auditor = (AGENTS / "auditor.md").read_text(encoding="utf-8")
+    assert "### Acceptance gate" in flow
+    assert flow.index("### Acceptance gate") < flow.index("Then set `status: PENDING_APPROVAL`")
+    assert "## Acceptance mode" in auditor
+    assert "Do not read or judge any implementation" in auditor

@@ -26,9 +26,29 @@ Add three sections to the spec:
   page served, a job's output), not a function's return value in isolation.
   Run it: it must fail before your change.
 
+Then have the acceptance checks audited (below) before you ask the human.
+
+### Acceptance gate (M and L)
+
+The result of a task is bounded by what its acceptance checks observe: work
+that passes a check measuring a neighbouring property is still wrong. So,
+before any implementation, launch `auditor` as a fresh subagent in
+**acceptance mode**. Its task names only the spec and the acceptance-check
+files. It answers one question: if every check passes, is the problem the spec
+states gone, as a user or the system would see it, on the full set?
+
+- PASS: ask the human (next paragraph), with the auditor's verdict attached.
+- FAIL: change the checks to observe what it names, rerun them (they must
+  still fail before your change), and send them back once. A second FAIL goes
+  to the human with both reports; do not build until the human decides or
+  unattended delivery applies.
+
+This call does not count against the auditor cycles in `config.md`.
+
 Then set `status: PENDING_APPROVAL`, list the spec under Pending approval in
 `PLANNING.md`, and ask the human with the input tool: the premises that turned
-out false, the open decisions with your leans, and the acceptance checks. A
+out false, the open decisions with your leans, the acceptance checks and the acceptance
+gate's verdict. A
 hook records the answer in the human ledger; write `status: APPROVED (HL-<n>)`.
 
 If the human gives no decision, follow "Unattended delivery" below.

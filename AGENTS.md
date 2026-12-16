@@ -24,7 +24,10 @@ check.
 2. **Before code, on M and L**, add to the spec: a table of premises checked
    against the code (`path:line`), the open decisions with options and a
    lean, and at least one end-to-end acceptance check written first and
-   failing first. Then ask the human to approve.
+   failing first. Before asking the human, an auditor in a fresh session
+   reads only the spec and those checks, and says whether passing them would
+   make the spec's problem go away for a user; if not, fix the checks first
+   (two rounds at most). Then ask the human to approve, checks included.
 3. **Build** until the acceptance checks pass and `python tooling/check.py`
    passes. Commit with git.
 4. **Check**: reviewer on every size; auditor on M and L after the reviewer

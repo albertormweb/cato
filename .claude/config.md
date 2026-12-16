@@ -28,6 +28,7 @@ Project-specific. List here what makes a change at least L in this project
 | `reviewer` FAIL rounds before the human decides | 2 |
 | `auditor` cycles on M | 1 |
 | `auditor` cycles on L | 2 |
+| Acceptance-gate FAIL rounds before the human decides | 2 |
 
 Past a limit the task is `pending_human`; going further needs a human-ledger
 entry.

@@ -23,6 +23,18 @@ against the entries below and apply only the intervening changes.
    references introduced by a partial copy.
 6. Update your project's `.framework-version` when done.
 
+## Unreleased (v0.6-lite, branch) — acceptance gate (2026-12-16)
+
+- Before any implementation on M and L, the `auditor` runs once in
+  **acceptance mode**: it reads only the spec and the acceptance-check files
+  and says whether passing those checks would make the spec's problem go away
+  as a user or the system would see it. FAIL → the writer fixes the checks
+  (limit in `config.md`), then asks the human with the verdict attached.
+- Why: in the Cato-lite in-sample run (`benchmarks/results/2026-12-16-v0.5-lite.md`)
+  the only oracle pass was the only run whose acceptance check observed the
+  oracle's property; review rounds never moved a run past its own check.
+- Not yet validated; see the held-out protocol registered with this change.
+
 ## Unreleased (v0.5-lite, branch) — Cato-lite (2026-12-16)
 
 Experimental. Built from the v0.4 benchmark results: only the independent
