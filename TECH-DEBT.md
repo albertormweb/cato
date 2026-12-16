@@ -227,3 +227,11 @@ inert; lite asked the human about the flags (open decisions, already in v0.5) an
 passed 3/3 at 5 subagent calls. See `benchmarks/results/2026-12-16-v0.6-lite-heldout-c1.md`.
 Open: ablation with v0.5-lite on C1; xfail rule for failing-first checks; no build past
 two gate FAILs; re-gate checks changed after a human answer.
+
+### Gate ablation on C1: the acceptance gate is not what wins
+v0.5-lite (no gate) 2/3 on C1 (2/2 excluding an environment block), v0.6-lite 3/3,
+base 0/3. All six lite runs asked the human about the flags before building; that
+step, present since v0.5, decides C1. The gate doubles the subagent cost (median 5 vs
+2) and moves check-quality findings earlier without changing outcomes. See
+`benchmarks/results/2026-12-16-v0.6-lite-ablation-c1.md`. Proposed: keep v0.5-lite as
+default plus the xfail rule, no build past a check failure, reviewer re-reads changed checks.

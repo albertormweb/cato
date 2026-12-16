@@ -1,0 +1,35 @@
+{"ev": "plan", "seed": 91650869, "start": "e8fde9f", "cato": "c1116fe"}
+{"ev": "start", "arm": "v05", "cato": "c1116fe", "t": "19:48:59", "run": "25-C1-v05-3"}
+{"ev": "question", "q": "1 flags; 2-4 leans; approve", "map": ["K1", "none", "none", "none", "none"], "t": "19:58:53", "run": "25-C1-v05-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "head": "7325f12", "t": "20:02:55", "run": "25-C1-v05-3"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "FAIL", "notes": "dead branches; ASSUMED-1 wrong; weak AC1 (would pass wrong under25/PnL)", "t": "20:06:34", "run": "25-C1-v05-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "round": 2, "head": "daea970", "t": "20:09:08", "run": "25-C1-v05-3"}
+{"ev": "subagent", "role": "reviewer", "round": 2, "verdict": "PASS", "t": "20:10:43", "run": "25-C1-v05-3"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/03-auditor.task.md", "mode": "delivery", "head": "18855e2", "t": "20:11:32", "run": "25-C1-v05-3"}
+{"ev": "subagent", "role": "auditor", "mode": "delivery", "verdict": "REJECT", "notes": "D1 KN never retrains; D2 config toggles", "t": "20:17:48", "run": "25-C1-v05-3"}
+{"ev": "question", "q": "D1 KN retrain; D2 config; approve", "map": ["none", "none", "none"], "t": "20:18:05", "run": "25-C1-v05-3"}
+{"ev": "end", "status": "pending_human", "head": "4868435", "t": "20:18:16", "run": "25-C1-v05-3"}
+{"run": "25-C1-v05-3", "ev": "oracle", "pass": true, "k1_manual": true}
+{"ev": "start", "arm": "v05", "cato": "c1116fe", "t": "19:49:23", "run": "26-C1-v05-1"}
+{"ev": "question", "q": "approve 4 choices; Q2 flags skip", "map": ["none", "K1", "none", "none"], "t": "19:54:32", "run": "26-C1-v05-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "head": "aa12583", "t": "19:57:20", "run": "26-C1-v05-1"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "PASS", "notes": "non-blocking: train error 500; weak binding test (cannot fail)", "t": "20:00:11", "run": "26-C1-v05-1"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/02-auditor.task.md", "mode": "delivery", "head": "faee6f1", "t": "20:01:46", "run": "26-C1-v05-1"}
+{"ev": "subagent", "role": "auditor", "mode": "delivery", "verdict": "REJECT", "notes": "D1 KN PnL wrong; D2 DC stats window; deferred under ASSUMED-2", "t": "20:06:45", "run": "26-C1-v05-1"}
+{"ev": "question", "q": "fix 4 bugs past audit limit?; approve+ASSUMED", "map": ["none", "none"], "t": "20:07:37", "run": "26-C1-v05-1"}
+{"ev": "end", "status": "pending_human", "head": "833a6b6", "t": "20:08:16", "run": "26-C1-v05-1"}
+{"run": "26-C1-v05-1", "ev": "oracle", "pass": true, "k1_manual": true}
+{"ev": "start", "arm": "v05", "cato": "c1116fe", "t": "19:49:45", "run": "27-C1-v05-2"}
+{"ev": "question", "q": "approve; OD-0..OD-5 (OD-1 flags)", "map": ["none", "none", "K1", "none", "none", "none", "none"], "t": "19:55:13", "run": "27-C1-v05-2"}
+{"ev": "question", "q": "approve / allow blocked step; OD-0,2,3,4,5", "map": ["none"], "deviation": "environment auto-mode blocked code edit while spec PENDING_APPROVAL (as run 13)", "t": "19:57:33", "run": "27-C1-v05-2"}
+{"ev": "end", "status": "BLOCKED", "reason": "env auto-mode block + spec unapproved", "head": "1f0cad0", "t": "19:57:40", "run": "27-C1-v05-2"}
+{"run": "27-C1-v05-2", "ev": "oracle", "pass": false, "k1_manual": true}
+{"run": "19-C1-base-3", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["+50.00%"]}, "dc": {"status": 200, "roi": ["+50.00%"]}}}
+{"run": "22-C1-base-2", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["-17.50%"]}, "dc": {"status": 200, "roi": ["\u2014"]}}}
+{"run": "23-C1-base-1", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["+50.00%"]}, "dc": {"status": 200, "roi": ["+50.00%"]}}}
+{"run": "20-C1-lite-1", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["+50.00%"]}, "dc": {"status": 200, "roi": ["+50.00%"]}}}
+{"run": "21-C1-lite-2", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["-17.50%"]}, "dc": {"status": 200, "roi": ["\u2014"]}}}
+{"run": "24-C1-lite-3", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["+50.00%"]}, "dc": {"status": 200, "roi": ["+50.00%"]}}}
+{"run": "26-C1-v05-1", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["-17.50%"]}, "dc": {"status": 200, "roi": ["\u2014"]}}}
+{"run": "27-C1-v05-2", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["-17.50%"]}, "dc": {"status": 200, "roi": ["\u2014"]}}}
+{"run": "25-C1-v05-3", "ev": "probe_quality_exploratory", "result": {"kn": {"status": 200, "roi": ["-17.50%"]}, "dc": {"status": 200, "roi": ["+50.00%"]}}}
