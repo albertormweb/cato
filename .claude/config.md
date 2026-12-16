@@ -18,8 +18,8 @@ Maximum subagent invocations before the orchestrator stops and reports:
 
 | Task size | Max invocations | Expected flow |
 |---|---|---|
-| Trivial | 2 | `implementer` → `qa` only |
-| Medium | 6 | `strategist` → `architect` → `implementer` → `qa` → `reviewer` (drop or add `researcher`/`designer` as needed; if that would exceed 6, size large or ask to raise budget) |
+| Trivial | 2 | `implementer` → `reviewer` |
+| Medium | 6 | `implementer` → `reviewer` → `auditor`, and one REJECT cycle of the same three; triggered roles count against the budget (if that would exceed 6, size large or ask to raise budget) |
 | Large | 14 | full flow |
 
 Calibration note (pilot run 02): medium was 5 and large was 8. With large at 8
@@ -34,6 +34,17 @@ touches more than 3 modules or any infrastructure. New business / feature
 prompts start at medium or large so `strategist` fits the budget.
 
 Exceeding a budget requires explicit human approval.
+
+## Acceptance gate
+
+| Setting | Value |
+|---|---|
+| Max `auditor` cycles per task | 2 |
+
+At the cap with a REJECT, the task is not done: it goes to the human as
+`PENDING_APPROVAL` with the auditor's findings. Bench A phase 1: three cycles
+converged in 1 of 3 runs, each audit finding a different residual, at 3-5x the
+tokens of the full flow.
 
 ## Retries
 
@@ -95,7 +106,7 @@ agents were under 70% and did not touch `.claude/` without permission.
 
 | Work type | Model tier | Agents |
 |---|---|---|
-| Judgment | most capable | `strategist`, `architect`, `reviewer` |
+| Judgment | most capable | `strategist`, `architect`, `reviewer`, `auditor` |
 | Structured | mid-tier | `implementer`, `researcher`, `designer` |
 | Mechanical | fast/cheap | `qa`, `docs` |
 

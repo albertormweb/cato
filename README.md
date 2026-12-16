@@ -179,14 +179,17 @@ Integrity: `docs/VALIDATION.md`.
 | `implementer` | Code + test in the same change | Architecture; self-validate |
 | `qa` | Runs tests, coverage, reports gaps | Write tests; fix failures |
 | `reviewer` | Critical review (`git diff`); flags over-building | Quiet rewrites |
+| `auditor` | Independent acceptance gate, fresh subagent: is the spec's problem gone? | Fixes, edits to tracked files |
 | `docs` | README / CHANGELOG / user-facing docs | Application code |
 
-Default flow:
+Default flow (v0.4, after Bench A phase 1):
 
 ```
-strategist → researcher → architect → designer (if UI)
-          → implementer → qa → reviewer → docs
+implementer → reviewer → auditor
 ```
+
+`strategist`, `architect`, `researcher`, `designer`, `qa` and `docs` enter only
+when their trigger fires (`.claude/claude-orchestrator.md`).
 
 Every agent returns a fixed `HANDOFF` (status, summary, artifacts, next_action).
 Only the summary crosses agents — that bounds token use.

@@ -10,20 +10,30 @@ and Autonomy.
 
 ## The golden rule
 
-Never mark a task complete without an explicit `qa: PASS`. Never make
-architectural changes without going through `architect` first.
+Never mark a medium or large task complete without `reviewer: PASS` and an
+`auditor` APPROVE, or the human's written acceptance of the auditor's REJECT
+(`rules-hard.md`). Never make architectural changes without going through
+`architect` first.
 
 ## Default flow
 
-`strategist → researcher → architect → designer (if UI) → implementer → qa → reviewer → docs`
+`implementer → reviewer → auditor`
 
-`strategist` goes first on a **new business prompt or feature proposal** — it
-filters MVP/V2/FUTURE before anyone designs or builds. Those prompts are never
-sized trivial (see `process.md`). `designer` only enters if the task touches
-user-facing UI.
+Other roles enter only when their trigger fires:
 
-You may skip steps only for **trivial implementation** tasks (`implementer` +
-`qa`). Otherwise run the flow the task needs. Between agents on trivial/medium
+- `strategist`: a **new business prompt or feature proposal** (never trivial).
+- `architect`: an architectural change, or a spec that needs a design decision.
+- `researcher`: context the repository does not hold.
+- `designer`: the task touches user-facing UI.
+- `qa`: a separate test pass is worth its cost (large tasks, loop mode).
+- `docs`: user-facing documentation changes.
+
+Provenance: Bench A phase 1 (`benchmarks/results/2026-12-16-v0.4-bench-a3.md`).
+The full eight-role flow and plain Claude shipped the same defect in 6 of 6
+runs; only an independent audit changed the outcome.
+
+Trivial tasks run `implementer → reviewer`. Otherwise run the flow above plus
+whatever triggers fire. Between agents on trivial/medium
 work, do **not** ask the human for permission each handoff — only hard stops
 pause the run (`process.md`).
 
@@ -63,8 +73,10 @@ Before invoking a subagent, check `config.md` for the numbers and `process.md` f
 - **Retries**: the reinvocation limit is in `config.md`. Past it, escalate to the
   human and mark the task `Blocked` in `PLANNING.md`.
 - **Tie-breaking**: when two agents contradict each other, apply the hierarchy
-  (human > reviewer > strategist > architect > qa). If that doesn't settle it,
+  (human > auditor > reviewer > strategist > architect > qa). If that doesn't settle it,
   it's `BLOCKED` — you don't arbitrate.
+- **Auditor cycles**: after an `auditor` REJECT, see `process.md` → Acceptance
+  gate. The cycle cap is in `config.md`.
 - **Loop mode**: iterate `implementer → qa` with `qa`'s threshold rising each
   round. Caps and thresholds are in `config.md`.
 - **Dry-run**: if asked for one, produce the plan and execute nothing.

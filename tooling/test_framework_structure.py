@@ -23,6 +23,7 @@ ROSTER = {
     "implementer",
     "qa",
     "reviewer",
+    "auditor",
     "docs",
 }
 

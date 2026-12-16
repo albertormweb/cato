@@ -51,6 +51,10 @@ them together:
 5. **Validation** — actually run the tests. Report the exact failure; never claim
    passing without running.
 6. **Review** — reread the diff critically, including for over-building.
+7. **Audit** — before calling it done, check in a fresh context (another
+   session, or a reader who saw none of the work) whether the problem the spec
+   exists to solve is gone, measured on the full data. Checkboxes passing is not
+   enough. Questions a failed audit raises go to the human, not to you.
 
 ## The minimalism ladder
 

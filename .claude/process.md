@@ -10,7 +10,7 @@ as few human interruptions as safety allows.
 
 | Size | Human pauses | Behaviour |
 |---|---|---|
-| **Trivial** | None between agents | `implementer` → `qa` only. No `strategist`. Not for new feature proposals. |
+| **Trivial** | None between agents | `implementer` → `reviewer` only. No `strategist`. Not for new feature proposals. |
 | **Medium** | None between agents | Run the needed specialists end to end. Do not ask permission each handoff. |
 | **Large** | One summary pause **before** execution | Show the plan (agents, files, budget, approval needs); wait for go-ahead; then run without further pauses until a hard stop. |
 
@@ -87,6 +87,21 @@ ones. Read from the top; stop when the rest looks fine.
 It reports only. It does not block closing a session and does not start fixes.
 ADRs in `memory/adr/` are out of scope here (those were deliberate). The
 orchestrator writes the ledger at session close; see `claude-orchestrator.md`.
+
+## Acceptance gate
+
+On medium and large tasks, after `reviewer` PASS the orchestrator starts an
+`auditor` in a fresh subagent. Its task names the spec, the diff range and the
+data to check, and nothing from the HANDOFFs.
+
+- APPROVE: the task can close.
+- REJECT: fixes the spec already decides go back through `implementer →
+  reviewer → auditor`. Anything else goes to the human (`rules-hard.md`, "After
+  an auditor REJECT"), through the input tool so the answer lands in the human
+  ledger.
+- At the cycle cap in `config.md` with a REJECT: stop. The task goes to
+  `PLANNING.md` as `PENDING_APPROVAL` with the findings; the human accepts the
+  residual (ledger entry) or reopens the work.
 
 ## Loop mode
 

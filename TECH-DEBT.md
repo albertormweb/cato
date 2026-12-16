@@ -195,3 +195,5 @@ at 5-6x the tokens. Only the independent audit changed outcomes (1/3 runs clean,
 2/3 hit the 3-audit cap), and orchestrators decided human questions themselves.
 See `benchmarks/results/2026-12-16-v0.4-bench-a3.md`. Open: make the audit the
 default gate, route its follow-up decisions through the human ledger, cap cost.
+Status 2026-12-16: all three made default (CHANGELOG v0.4); untested until the
+Betmaths held-out run.

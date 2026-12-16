@@ -16,7 +16,9 @@ This file changes only by deliberate decision, never as a side effect of tuning.
 
 ## Always required
 
-- No `implementer` closes a task without `qa: PASS`
+- No `implementer` closes a task without `reviewer: PASS`, and no medium or large
+  task is done without an `auditor` APPROVE or the human's ledger-recorded
+  acceptance of its REJECT
 - No architectural change without going through `architect`
 - Every non-trivial design decision gets recorded as an ADR in `memory/adr/`
 - If an agent finds the spec ambiguous, it answers `BLOCKED` — it never assumes
@@ -26,7 +28,8 @@ This file changes only by deliberate decision, never as a side effect of tuning.
 ## No self-approval
 
 No agent validates its own output. `implementer` doesn't decide its code passes,
-`qa` decides. `qa` doesn't decide the change is mergeable, `reviewer` does. And
+`reviewer` decides. `reviewer` doesn't decide the spec's problem is gone, an
+`auditor` that saw none of the work does. And
 no agent — not `strategist`, not `architect`, not the orchestrator — moves an
 artifact from `PENDING_APPROVAL` to `APPROVED`. Only the human does that.
 
@@ -69,19 +72,32 @@ human's decision (see above), not the orchestrator's obedience to it:
 When two agents contradict each other, authority runs:
 
 1. **Human** — always wins.
-2. **`reviewer`** — its rejection blocks even if `qa` gave `PASS`. Tests validate
+2. **`auditor`** — its REJECT blocks acceptance even after `reviewer` PASS.
+3. **`reviewer`** — its rejection blocks even if `qa` gave `PASS`. Tests validate
    behaviour, not judgment.
-3. **`strategist`** — if it calls something over-engineering, `architect` doesn't
+4. **`strategist`** — if it calls something over-engineering, `architect` doesn't
    design it, however good the idea is technically.
-4. **`architect`** — over `implementer` on any design question.
-5. **`qa`** — its `FAIL` always blocks `implementer`.
+5. **`architect`** — over `implementer` on any design question.
+6. **`qa`** — its `FAIL` always blocks `implementer`.
 
 If the hierarchy doesn't settle it (say `reviewer` and `strategist` disagree),
 it's `BLOCKED` for the human. The orchestrator doesn't arbitrate.
 
+## After an auditor REJECT
+
+The orchestrator sends back to `implementer` only fixes that the spec, the ADRs
+and `memory/decisions.md` already decide. Every other choice a REJECT raises
+(accept a residual, widen the scope, change a rule, re-seed outside a window)
+goes to the human, and the answer is cited by its ledger entry. With no answer,
+the task is `BLOCKED`. The orchestrator never decides those questions itself,
+whatever the instruction it was given to keep going.
+
+Provenance: Bench A phase 1, where every REJECT raised such questions and the
+orchestrator answered them alone in 6 of 6 cases, over-correcting twice.
+
 ## Verification is not optional
 
-- `qa` never marks `PASS` without actually running the tests. If it can't run
+- Whoever reports tests passing (`qa`, `reviewer`) actually ran them. If it can't run
   them, that's `BLOCKED`, never `PASS` by default.
 - A HANDOFF claiming `PASS` with no verifiable `artifacts` is treated as
   suspicious and sent back for re-verification.

@@ -23,6 +23,31 @@ against the entries below and apply only the intervening changes.
    references introduced by a partial copy.
 6. Update your project's `.framework-version` when done.
 
+## Unreleased (v0.4) — default flow after Bench A phase 1 (2026-12-16)
+
+Bench A phase 1 (spec 0003, k = 3, relay harness): the full eight-role flow and
+plain Claude shipped the same defect in 6 of 6 runs. Only an independent audit
+changed the outcome; orchestrators then answered the questions it raised
+themselves and over-corrected. Changes, decided by the human before any
+held-out measurement:
+
+- New role `auditor` (`.claude/agents/auditor.md`): fresh subagent, the fixed
+  `/post-audit` method applied to one delivery before acceptance. APPROVE or
+  REJECT with witnesses; never fixes.
+- Default flow is `implementer → reviewer → auditor`. `strategist`,
+  `architect`, `researcher`, `designer`, `qa`, `docs` enter on triggers.
+  Trivial: `implementer → reviewer`.
+- `rules-hard.md`: a medium/large task is done only with `auditor` APPROVE or
+  the human's ledger-recorded acceptance of its REJECT. After a REJECT, the
+  orchestrator decides nothing the spec left open; those go to the human, and
+  without an answer the task is `BLOCKED`. Tie-breaking puts `auditor` under
+  the human.
+- `config.md`: max 2 auditor cycles per task; at the cap the task goes to the
+  human as `PENDING_APPROVAL`. Medium budget re-described for the new flow.
+- `AGENTS.md` (portable rules): an audit pass in a fresh context.
+
+Not yet measured. Held-out test: Betmaths (protocol to be registered first).
+
 ## Unreleased (v0.4) — human ledger (2026-12-15)
 
 Bench B, Amendment 2b: two auditors approved an accepted residual and noted

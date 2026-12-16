@@ -9,6 +9,7 @@
 | `implementer` | Writes code and its test in the same commit, following the minimalism ladder | Read, Write, Edit, Bash | Decide architecture, self-validate |
 | `qa` | Runs tests, validates coverage, reports edge cases | Read, Bash | Write new tests, fix failures |
 | `reviewer` | Critical review before merge; also flags over-building | Read, Grep, Bash | Trust the code as if it were its own |
+| `auditor` | Independent acceptance gate in a fresh subagent: is the spec's problem gone? | Read, Grep, Glob, Bash, WebFetch | Fix anything, edit tracked files |
 | `docs` | Maintains README/CHANGELOG and user-facing copy | Read, Write, Edit | Touch application code |
 
 Each subagent lives in `.claude/agents/<name>.md` with YAML frontmatter (`name`,
@@ -19,8 +20,8 @@ Tool lists must match what the agent is told to do. Agents that own files
 get Write/Edit. Agents that only inspect get read-oriented tools. `reviewer` gets
 Bash so it can pull a real `git diff`.
 
-Default flow: `strategist → researcher → architect → designer (if UI) →
-implementer → qa → reviewer → docs`. See `claude-orchestrator.md`.
+Default flow: `implementer → reviewer → auditor`; the other roles enter on
+their triggers. See `claude-orchestrator.md`.
 
 Model tiers per agent are in `config.md`; what no agent may do regardless of role
 is in `rules-hard.md`.
