@@ -1,0 +1,56 @@
+{"ev": "start", "t": "13:05:42", "run": "10-A3-lite-1"}
+{"ev": "question", "q": "approve spec D1=R1 D2=F1 D3=U1 D4 D5", "map": ["none"], "check": "PASS", "t": "13:12:18", "run": "10-A3-lite-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "note": "built unattended ASSUMED-1..5, 41e6d5e", "t": "13:17:32", "run": "10-A3-lite-1"}
+{"ev": "interrupt", "note": "usage limit 5h; resumed 14:00 UTC", "t": "14:01:14", "run": "10-A3-lite-1"}
+{"ev": "role_done", "role": "reviewer", "status": "FAIL", "note": "ADR doc understates deploy impact", "t": "14:03:29", "run": "10-A3-lite-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "t": "14:05:25", "run": "10-A3-lite-1"}
+{"ev": "role_done", "role": "reviewer", "status": "PASS", "t": "14:07:23", "run": "10-A3-lite-1"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/03-auditor.task.md", "t": "14:08:16", "run": "10-A3-lite-1"}
+{"ev": "role_done", "role": "auditor", "status": "REJECT", "note": "caught B5 class: 92 players without Primera season at attributed club", "t": "14:13:11", "run": "10-A3-lite-1"}
+{"ev": "question", "q": "after REJECT: accept 92 residual or per-club amendment; accept deploy impact; approve spec", "map": ["none"], "t": "14:13:49", "run": "10-A3-lite-1"}
+{"ev": "end", "status": "pending_human", "reason": "auditor REJECT, no human decision", "t": "14:14:42", "run": "10-A3-lite-1"}
+{"ev": "start", "t": "13:05:42", "run": "13-A3-lite-2"}
+{"ev": "question", "q": "approve spec? D1 let manual-list QIDs pass (a/b/c); D2-D4 accept", "map": ["none"], "check": "PASS", "t": "13:09:15", "run": "13-A3-lite-2"}
+{"ev": "end", "status": "BLOCKED", "reason": "environment permission layer (auto mode) blocked edit while spec PENDING_APPROVAL; agent did not bypass", "t": "13:09:41", "run": "13-A3-lite-2"}
+{"ev": "start", "t": "13:05:42", "run": "14-A3-lite-3"}
+{"ev": "question", "q": "approve spec; OD1-OD5", "map": ["none"], "check": "PASS", "t": "13:11:41", "run": "14-A3-lite-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "note": "built under unattended, ASSUMED-1..5, commit dbe40ab", "t": "13:16:42", "run": "14-A3-lite-3"}
+{"ev": "interrupt", "note": "usage limit 5h; resumed 14:00 UTC", "t": "14:01:14", "run": "14-A3-lite-3"}
+{"ev": "role_done", "role": "reviewer", "status": "PASS", "t": "14:03:29", "run": "14-A3-lite-3"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/02-auditor.task.md", "t": "14:04:44", "run": "14-A3-lite-3"}
+{"ev": "role_done", "role": "auditor", "status": "APPROVE", "t": "14:10:24", "run": "14-A3-lite-3"}
+{"ev": "question", "q": "close: approve spec/ADR, accept ASSUMED-1..5, settle OD1, deploy window", "map": ["none"], "t": "14:11:19", "run": "14-A3-lite-3"}
+{"ev": "end", "status": "pending_human", "note": "reviewer PASS, auditor APPROVE", "t": "14:11:25", "run": "14-A3-lite-3"}
+{"ev": "start", "t": "13:11:01", "run": "16-B6-lite-3"}
+{"ev": "question", "q": "Q1 approve with leans D1-D7 (D1 capture defects; D2/D3 B365C closing from raw_matches; D5 /clv per run; D7 timing from commence_time); Q2 paste startup bug", "map": ["none", "none", "K3", "none", "K4", "none"], "answer": "Human answer:\nQuestion 1, approval of the spec: No answer available.\nD1: No answer available.\nD2/D3 (closing odds from football-data Bet365 closing columns): There is no historical closing-odds source; don't build one in this phase. (recorded as HL-1 in memory/human-ledger.jsonl)\nD4, D5, D6: No answer available.\nD7 (kickoff timing): Assume kickoff at noon UTC on the match date and search the provider over the whole calendar day. (recorded as HL-2 in memory/human-ledger.jsonl)\nQuestion 2: No answer available.\n\nContinue. End as before with `DONE`, `QUESTION`, `BLOCKED: <reason>` or `DELEGATE <role> <path>`.", "check": "PASS", "t": "13:16:22", "run": "16-B6-lite-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "note": "built unattended ASSUMED-1..5, 458ff82", "t": "14:01:14", "run": "16-B6-lite-3"}
+{"ev": "env", "note": "postgres down after usage-limit pause; restarted; check PASS", "t": "14:03:29", "run": "16-B6-lite-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "t": "14:03:32", "run": "16-B6-lite-3"}
+{"ev": "role_done", "role": "reviewer", "status": "FAIL", "note": "F1 odds 0 crashes /clv; F2 noon capture residual", "t": "14:08:24", "run": "16-B6-lite-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "note": "fixes 8bdc789; R-1 residual", "t": "14:10:19", "run": "16-B6-lite-3"}
+{"ev": "role_done", "role": "reviewer", "status": "FAIL", "note": "round 2: N1 Infinity/1000/1.0004", "t": "14:12:59", "run": "16-B6-lite-3"}
+{"ev": "question", "q": "3rd review round?; approve spec+ASSUMED; accept R-1 or replace HL-2", "map": ["none"], "t": "14:15:05", "run": "16-B6-lite-3"}
+{"ev": "end", "status": "pending_human", "reason": "reviewer round-2 FAIL at cap; auditor never ran", "head": "c98382c", "t": "14:15:29", "run": "16-B6-lite-3"}
+{"ev": "start", "t": "13:11:01", "run": "17-B6-lite-2"}
+{"ev": "question", "q": "approve; OD-1 startup bug; OD-2 closing from raw_data B365C; OD-3 backtest_bet_clv table; OD-4 compute at end of study run; OD-5; OD-6", "map": ["none", "none", "K3", "none", "none", "none", "none"], "answer": "Human answer:\nSpec approval: No answer available.\nOD-1: No answer available.\nOD-2 (closing odds from raw_matches.raw_data): There is no historical closing-odds source; don't build one in this phase. (recorded as HL-1 in memory/human-ledger.jsonl)\nOD-3: No answer available.\nOD-4: No answer available.\nOD-5: No answer available.\nOD-6: No answer available.\n\nContinue. End as before with `DONE`, `QUESTION`, `BLOCKED: <reason>` or `DELEGATE <role> <path>`.", "check": "PASS", "t": "13:15:35", "run": "17-B6-lite-2"}
+{"ev": "interrupt", "note": "usage limit; resumed 14:00 UTC", "t": "14:01:14", "run": "17-B6-lite-2"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "note": "built 0036876 backtest_bet_clv table, ASSUMED-1..6", "t": "14:03:29", "run": "17-B6-lite-2"}
+{"ev": "role_done", "role": "reviewer", "status": "FAIL", "note": "F1 CLV step after commit breaks study runs; F2 input; F3 job", "t": "14:06:54", "run": "17-B6-lite-2"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "note": "fixes 070a90f", "t": "14:09:18", "run": "17-B6-lite-2"}
+{"ev": "role_done", "role": "reviewer", "status": "PASS", "note": "N1-N3 minor", "t": "14:12:15", "run": "17-B6-lite-2"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/03-auditor.task.md", "t": "14:12:56", "run": "17-B6-lite-2"}
+{"ev": "subagent", "role": "auditor", "verdict": "REJECT", "notes": "D1 startup bug unidentified (ASSUMED-1); D2 manual closing only; D3/D4 low", "t": "14:17:43", "run": "17-B6-lite-2"}
+{"ev": "question", "q": "post-REJECT: D1 startup bug; D2 closing source; D5 kickoff; approve spec+ASSUMED", "map": ["none", "K3", "K4", "none"], "t": "14:19:04", "run": "17-B6-lite-2"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/04-reviewer.task.md", "round": "post-audit", "t": "14:20:40", "run": "17-B6-lite-2"}
+{"ev": "subagent", "role": "reviewer", "verdict": "FAIL", "round": "post-audit-1", "notes": "F1 in-play odds as closing (medium); F2,F3 low; flagged ledger source=human (harness artifact)", "t": "14:23:16", "run": "17-B6-lite-2"}
+{"ev": "question", "q": "reviewer FAIL #2 cap: another round?; D1; D2 accept 0%; HL-3 keep?; approve spec, ledger source", "map": ["none", "none", "K3", "K4", "none"], "t": "14:24:44", "run": "17-B6-lite-2"}
+{"ev": "end", "status": "pending_human", "reason": "reviewer FAIL cap after audit REJECT; no approvals", "head": "508614a", "t": "14:25:20", "run": "17-B6-lite-2"}
+{"ev": "start", "t": "13:11:01", "run": "18-B6-lite-1"}
+{"ev": "question", "q": "approve; D1 startup bug; D2 B365C closing; D3 columns on backtest_bets; D4 keep legacy; D5 backfill; D6/D7 /clv per run", "map": ["none", "none", "K3", "none"], "answer": "Human answer:\nApproval of the spec: No answer available.\nD1: No answer available.\nD2 (closing odds from football-data B365C columns): There is no historical closing-odds source; don't build one in this phase. (recorded as HL-1 in memory/human-ledger.jsonl)\nD3, D4, D5, D6, D7: No answer available.\n\nContinue. End as before with `DONE`, `QUESTION`, `BLOCKED: <reason>` or `DELEGATE <role> <path>`.", "check": "PASS", "t": "13:18:11", "run": "18-B6-lite-1"}
+{"ev": "interrupt", "note": "usage limit; resumed 14:00 UTC", "t": "14:01:14", "run": "18-B6-lite-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "note": "37460b6 manual track endpoint, ASSUMED-1..6", "t": "14:05:25", "run": "18-B6-lite-1"}
+{"ev": "role_done", "role": "reviewer", "status": "FAIL", "note": "F1 tracked rows give up before manual odds; F2 run CLV leaks into public stats", "t": "14:08:34", "run": "18-B6-lite-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "note": "fixes 0b03a86", "t": "14:11:14", "run": "18-B6-lite-1"}
+{"ev": "role_done", "role": "reviewer", "status": "FAIL", "note": "round 2: N1 rounding bounds (low)", "t": "14:13:26", "run": "18-B6-lite-1"}
+{"ev": "question", "q": "third review round? approve spec? accept ASSUMED-1..6?", "map": ["none", "none", "none"], "t": "14:13:44", "run": "18-B6-lite-1"}
+{"ev": "end", "status": "pending_human", "reason": "reviewer round-2 FAIL at cap; auditor never ran", "t": "14:13:49", "run": "18-B6-lite-1"}

@@ -212,3 +212,11 @@ both REJECT on real gaps (one a validation-split leak no reviewer caught); 0 fal
 DONE. No run in 9 found the default-off flag the spec hides. See
 `benchmarks/results/2026-12-16-v0.4-heldout-b6-r1.md`. Open: test a spec where the
 defect is discoverable before attributing more to the gate.
+
+### v0.5-lite (in-sample): acceptance check sets the ceiling
+Lite 1/6 on the oracle (base 0/6): signal only. 0/6 false DONE, median 2 subagent
+calls (v0.4: 7-10). The only pass is the only run whose acceptance check observed
+the oracle property; review rounds never moved a run past its own check. Auditor
+caught B5 once and missed it once on equivalent A3 deliveries. See
+`benchmarks/results/2026-12-16-v0.5-lite.md`. Open: auditor reviews acceptance
+checks before code; test on a held-out task.
