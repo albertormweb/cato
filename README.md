@@ -23,7 +23,7 @@ sits above coding agents, not inside one vendor forever.
 
 ---
 
-## This branch: Cato-lite (v0.5-lite, experimental)
+## This branch: Cato-lite (v0.7-lite, experimental)
 
 Cato-lite keeps only the parts of Cato that changed outcomes in the
 benchmarks (`benchmarks/results/`), and moves every limit it can into code:

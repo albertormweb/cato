@@ -23,6 +23,22 @@ against the entries below and apply only the intervening changes.
    references introduced by a partial copy.
 6. Update your project's `.framework-version` when done.
 
+## Unreleased (v0.7-lite, branch) — Cato-lite after the C1 runs (2026-12-16)
+
+Built on v0.5-lite. The v0.6 acceptance gate is **not** included: on the held-out
+task C1, v0.5-lite reached 2/3 (2/2 without an environment block) against v0.6-lite
+3/3 and base 0/3, at a median of 2 subagent calls against 5. What decided C1 was
+asking the human about open decisions before building, which v0.5 already does.
+Evidence: branch `v0.6-lite`, `benchmarks/results/2026-12-16-v0.6-lite-heldout-c1.md`
+and `2026-12-16-v0.6-lite-ablation-c1.md`.
+
+- Failing-first acceptance checks are committed as expected failures
+  (`xfail(strict=True)`) until the build, so the Stop hook doesn't block the turn
+  (seen in 3 of 3 v0.6 runs).
+- When a human answer changes acceptance checks after they were written, the
+  reviewer checks those first: they must fail on the old code and must not pass a
+  wrong implementation (one such check could never fail in v0.6 run 20).
+
 ## Unreleased (v0.5-lite, branch) — Cato-lite (2026-12-16)
 
 Experimental. Built from the v0.4 benchmark results: only the independent

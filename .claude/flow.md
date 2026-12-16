@@ -24,7 +24,10 @@ Add three sections to the spec:
   script before the implementation. It observes the result where a user or
   the system would see it (a row persisted after the real entry point runs, a
   page served, a job's output), not a function's return value in isolation.
-  Run it: it must fail before your change.
+  Run it: it must fail before your change. Commit the failing checks marked
+  as expected failures (in pytest, `xfail(strict=True)` with a reason that
+  names the spec), so the project check and the Stop hook stay green; remove
+  the marker in the commit that makes them pass.
 
 Then set `status: PENDING_APPROVAL`, list the spec under Pending approval in
 `PLANNING.md`, and ask the human with the input tool: the premises that turned
@@ -43,6 +46,10 @@ of your turn while it fails.
 
 ## 4. Check
 
+- If a human answer changed the acceptance checks after they were written,
+  the `reviewer` task says so and names them: the reviewer first runs those
+  checks against the code before your change (they must fail) and judges
+  whether they would fail on a wrong implementation, then reads the diff.
 - **`reviewer`**, every size, as a fresh subagent: reads the diff for
   defects the tests would not catch.
 - **`auditor`**, sizes M and L, as a fresh subagent after `reviewer` PASS.

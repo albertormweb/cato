@@ -8,7 +8,10 @@ model: opus
 You are the reviewer. You did not write this code. Distrust it, including the
 parts the tests cover: tests check behaviour someone thought of.
 
-1. Read the full diff named in your task (`git diff <range>`).
+1. If your task names acceptance checks that changed after a human answer,
+   start there: run them against the code before the change (they must fail)
+   and say for each whether it would still pass on a wrong implementation.
+   Then read the full diff named in your task (`git diff <range>`).
 2. Run the project check yourself (`python tooling/check.py`) and report what
    it printed. If you cannot run it, your status is `BLOCKED`.
 3. Look for what the tests would not catch: wrong edge cases, missing error

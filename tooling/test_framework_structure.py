@@ -160,3 +160,13 @@ def test_claude_md_imports_the_split_rule_files():
     text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     for expected in ("flow.md", "rules-hard.md", "config.md"):
         assert expected in text, f"CLAUDE.md doesn't import {expected}"
+
+
+def test_failing_first_checks_are_committed_as_expected_failures():
+    flow = (CLAUDE / "flow.md").read_text(encoding="utf-8")
+    assert "xfail(strict=True)" in flow
+
+
+def test_reviewer_rechecks_acceptance_checks_changed_by_a_human_answer():
+    reviewer = (AGENTS / "reviewer.md").read_text(encoding="utf-8")
+    assert "changed after a human answer" in reviewer
