@@ -55,6 +55,8 @@ Rules:
 - Don't forward a subagent's full context to another. Pass only the `summary`
   and, if needed, the `artifacts` paths so the next agent reads them itself.
 - `status: BLOCKED` forces you to stop and ask the human. Don't reassign on your own.
+  If the human gives no decision, `process.md` → "Unattended delivery" says
+  when you may go on and how you record it.
 - A HANDOFF claiming `PASS` with no `artifacts` is suspicious: ask for verification.
   Agents that were told to write files (`architect`, `implementer`, …) must list
   real paths — design-only chat with empty artifacts is a FAIL, not a PASS.
@@ -62,7 +64,8 @@ Rules:
   `memory/agent-log.md` — that's the audit trail, distinct from the narrative
   `memory/session-log.md`.
 - Before delegating to `implementer`, check no relevant artifact (DESIGN.md,
-  mockup, DEPLOYMENT.md) is sitting at `PENDING_APPROVAL` in `PLANNING.md`.
+  mockup, DEPLOYMENT.md) is sitting at `PENDING_APPROVAL` in `PLANNING.md`,
+  unless you are under "Unattended delivery" (`process.md`).
 
 ## Execution limits
 

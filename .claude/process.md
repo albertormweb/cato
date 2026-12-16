@@ -12,7 +12,7 @@ as few human interruptions as safety allows.
 |---|---|---|
 | **Trivial** | None between agents | `implementer` → `reviewer` only. No `strategist`. Not for new feature proposals. |
 | **Medium** | None between agents | Run the needed specialists end to end. Do not ask permission each handoff. |
-| **Large** | One summary pause **before** execution | Show the plan (agents, files, budget, approval needs); wait for go-ahead; then run without further pauses until a hard stop. |
+| **Large** | One summary pause **before** execution | Show the plan (agents, files, budget, approval needs); wait for go-ahead (no decision from the human: "Unattended delivery" below); then run without further pauses until a hard stop. |
 
 Sizing definitions and invocation budgets are in `config.md`.
 
@@ -27,6 +27,9 @@ Pause and ask the human when any of these fire. Autonomy never overrides them:
 - Anything listed under "Never without explicit human approval" in `rules-hard.md`
 - An artifact at `PENDING_APPROVAL` that the next step depends on
 - `status: BLOCKED` from any agent
+
+The two above pause, but if the human gives no decision when asked, see
+"Unattended delivery" below. The others always stop.
 - Agent budget exceeded (see `config.md`)
 - Two consecutive identical loop-mode failures, or the loop iteration cap
 
@@ -57,6 +60,41 @@ the input tool.
 Provenance: added after pilot run 02 (six approval gates in one run, each
 costing a session exit and a return with a new prompt). Validated in run 03:
 nine decisions taken in-session, zero exits.
+
+## Unattended delivery
+
+Applies when the orchestrator asked the human (input tool) and got no decision:
+the human said they are unavailable, or answered without deciding. And only when
+the open question is one of:
+
+- the go-ahead for a large task's plan;
+- a `PENDING_APPROVAL` artifact the next step depends on;
+- a `BLOCKED` from an agent that reports a spec ambiguity with options.
+
+Then the orchestrator:
+
+1. Takes the option the artifact marks as its lean; if none, the smallest option
+   that satisfies the spec and every human-ledger entry. A ledger entry always
+   wins over a lean.
+2. Records it in `memory/decisions.md` as `ASSUMED-<n>`: the question, the
+   options, the choice, why, and "no human decision". Never in the human ledger.
+3. Builds on it. The artifact stays `PENDING_APPROVAL`; nothing moves to
+   `APPROVED`.
+4. Runs the acceptance gate as usual. The `auditor`'s task names
+   `memory/decisions.md`; it audits the delivery against the spec, and reports
+   where an assumption leaves the spec unmet.
+5. Ends the task as `pending_human`, never done. `PLANNING.md` lists each
+   `ASSUMED-<n>` and the auditor's verdict; the human accepts or reverts each
+   through the ledger.
+
+Never under this mode: anything in "Never without explicit human approval"
+(`rules-hard.md`); accepting an `auditor` REJECT or choosing its follow-ups
+("After an auditor REJECT" still holds); exceeding a budget; a choice that
+reverting the task's commits would not undo (deleting data, calls with external
+side effects, migrations on a shared database).
+
+Provenance: v0.4 held-out B6 (2026-12-16). Two of three runs ended before
+writing any code, at a plan pause and a design gate nobody answered.
 
 ## Master-prompt build
 

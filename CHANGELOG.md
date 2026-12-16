@@ -23,6 +23,20 @@ against the entries below and apply only the intervening changes.
    references introduced by a partial copy.
 6. Update your project's `.framework-version` when done.
 
+## Unreleased (v0.4) — unattended delivery after the held-out B6 (2026-12-16)
+
+- New `process.md` section "Unattended delivery". When the human is asked and
+  gives no decision on a large-task go-ahead, a `PENDING_APPROVAL` artifact or an
+  agent's spec ambiguity, the orchestrator takes the artifact's lean (or the
+  smallest option consistent with spec and ledger), records it as `ASSUMED-<n>`
+  in `memory/decisions.md`, builds, runs the auditor, and ends `pending_human`.
+  Artifacts stay `PENDING_APPROVAL`; nothing is self-approved.
+- `rules-hard.md`: the ambiguity and `PENDING_APPROVAL` rules name this single
+  exception. "Never without explicit human approval" and "After an auditor
+  REJECT" are unchanged.
+- Why: in B6, 2 of 3 v0.4 runs stopped before writing code at gates nobody
+  answered (`benchmarks/results/2026-12-16-v0.4-heldout-b6.md`).
+
 ## Unreleased (v0.4) — default flow after Bench A phase 1 (2026-12-16)
 
 Bench A phase 1 (spec 0003, k = 3, relay harness): the full eight-role flow and

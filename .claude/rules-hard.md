@@ -21,7 +21,10 @@ This file changes only by deliberate decision, never as a side effect of tuning.
   acceptance of its REJECT
 - No architectural change without going through `architect`
 - Every non-trivial design decision gets recorded as an ADR in `memory/adr/`
-- If an agent finds the spec ambiguous, it answers `BLOCKED` — it never assumes
+- If an agent finds the spec ambiguous, it answers `BLOCKED` with the options it
+  sees — it never assumes. Only the orchestrator may then go on, and only under
+  `process.md` → "Unattended delivery", which records the choice as an assumption
+  for the human to accept or revert
 - When an agent stops because information is missing, it says so plainly and the
   task parks. Stopping is correct; inventing the missing information is not.
 
@@ -63,7 +66,10 @@ human's decision (see above), not the orchestrator's obedience to it:
 - Artifacts needing human approval (DESIGN.md after a structural change,
   `designer` mockups, DEPLOYMENT.md) are marked `STATUS: PENDING_APPROVAL`.
 - The orchestrator cannot delegate to `implementer` over an artifact sitting at
-  `PENDING_APPROVAL`. It asks and waits.
+  `PENDING_APPROVAL`. It asks and waits. The one exception is `process.md` →
+  "Unattended delivery": the human was asked and gave no decision, so the
+  orchestrator builds on the artifact provisionally. The artifact stays
+  `PENDING_APPROVAL` and the task cannot close until the human decides.
 - Only the human moves `PENDING_APPROVAL` → `APPROVED`, and the line cites the
   human-ledger entry (`STATUS: APPROVED (HL-<n>)`).
 
