@@ -220,3 +220,12 @@ the oracle property; review rounds never moved a run past its own check. Auditor
 caught B5 once and missed it once on equivalent A3 deliveries. See
 `benchmarks/results/2026-12-16-v0.5-lite.md`. Open: auditor reviews acceptance
 checks before code; test on a held-out task.
+
+### v0.7-lite held-out C2: tie on correctness, better delivery
+Registered oracle base 2/3, v07 1/3; corrected (X counts links as 23, public URL set) 3/3
+each. The oracle had two errors, both against the runs that followed the human's answer
+or X's rules. Outside the oracle: all 3 base runs shipped a web route that freezes the
+site while posting to X; all 3 v07 reviewers caught it and the writers fixed it. v07
+asked what "closed" means 3/3, base 0/3. See
+`benchmarks/results/2026-12-16-v0.7-lite-heldout-c2.md`. Open: oracle design must
+include the human's answers (link required) and the target platform's rules.
