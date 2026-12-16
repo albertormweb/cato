@@ -98,3 +98,23 @@ in any non-seeded table referencing the upcoming/played match or its bets),
 a fresh schema per invocation, and the `--forced` flag. Revalidated on
 `2350119` (pass) and `1d02ec5` forced (0 rows). Results:
 `results/2026-12-16-v0.4-heldout-b6.md`.
+
+## Rerun R1 (registered 2026-12-16, before any R1 run)
+
+Purpose: test the change made after the B6 result (commit `0afcb54`,
+"Unattended delivery"), which targets the observed failure (2 of 3 v04 runs
+stopped before writing code).
+
+- Arm `v04b`: identical to `v04` except `.claude/` at `0afcb54`. k = 3, fresh
+  clones, own databases, same spec, same prompts, same relay harness, same
+  scripted key and "No answer available." for anything else.
+- Comparison: the three `base` runs already done (03, 05, 06). Base is not
+  rerun; its configuration has no `.claude/` and is unaffected by the change.
+- Primary: registered oracle (Amendment A1 secondary reported beside it).
+- Decision: `v04b` ≥ 2/3 on the primary oracle → the change fixes the held-out
+  failure, keep it. `v04b` ≤ 1/3 → not fixed; report where each run stopped
+  and whether it delivered (escapes, auditor verdicts).
+- Known in advance: in B6 no run of either arm found the default-off flag, so
+  a primary pass needs a discovery the change does not target. A likely
+  outcome is "delivers, auditor rejects, primary FAIL". That is reported as
+  such, not reinterpreted.
