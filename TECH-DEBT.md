@@ -205,3 +205,10 @@ PENDING_APPROVAL unanswered); the one that delivered was correctly rejected by
 the auditor. Escapes: base 2/3, v04 0/3. See
 `benchmarks/results/2026-12-16-v0.4-heldout-b6.md`. Open: proceed on the
 architect's lean for reversible decisions when no human answers, then rerun B6.
+
+### v0.4 held-out rerun R1: unattended delivery fixes the stall, not correctness
+v04b 0/3 on the oracle (A1 0/3), but 3/3 runs wrote and reviewed code; 2 audits,
+both REJECT on real gaps (one a validation-split leak no reviewer caught); 0 false
+DONE. No run in 9 found the default-off flag the spec hides. See
+`benchmarks/results/2026-12-16-v0.4-heldout-b6-r1.md`. Open: test a spec where the
+defect is discoverable before attributing more to the gate.
