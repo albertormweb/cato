@@ -23,6 +23,26 @@ against the entries below and apply only the intervening changes.
    references introduced by a partial copy.
 6. Update your project's `.framework-version` when done.
 
+## Unreleased (v0.5-lite, branch) — Cato-lite (2026-12-16)
+
+Experimental. Built from the v0.4 benchmark results: only the independent
+checks changed outcomes; the extra roles and the orchestrator cost 3-10x
+without moving the oracle.
+
+- Removed: orchestrator, `strategist`, `researcher`, `architect`, `designer`,
+  `implementer`, `qa`, `docs`; `process.md`, `claude-personas.md`,
+  `claude-brand-style.md`; `/init-project`, `/calibrate`, `/close-run`,
+  `/harvest-debt`.
+- New `.claude/flow.md`: one writer; size S/M/L; on M and L the spec gets
+  premises, open decisions and an end-to-end acceptance check before code,
+  then human approval; `reviewer` on every size, `auditor` on M and L;
+  unattended delivery kept.
+- New `tooling/check.py` + Stop hook: the project check runs in code and
+  blocks the end of a turn while it fails (`.claude/check.json`).
+- `config.md` reduced to sizes, limits and the rule for keeping the auditor.
+- `rules-hard.md` reduced to constraints that still apply with one writer.
+- Untested until the Cato-lite benchmark (`benchmarks/PROTOCOL-v0.5-lite.md`).
+
 ## Unreleased (v0.4) — unattended delivery after the held-out B6 (2026-12-16)
 
 - New `process.md` section "Unattended delivery". When the human is asked and

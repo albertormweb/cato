@@ -23,6 +23,26 @@ sits above coding agents, not inside one vendor forever.
 
 ---
 
+## This branch: Cato-lite (v0.5-lite, experimental)
+
+Cato-lite keeps only the parts of Cato that changed outcomes in the
+benchmarks (`benchmarks/results/`), and moves every limit it can into code:
+
+- **One agent writes**; `reviewer` and `auditor` check, each in a fresh
+  subagent. No orchestrator, no other roles.
+- **Size S/M/L** (`.claude/config.md`). On M and L the spec gets premises
+  checked against the code, open decisions, and an end-to-end acceptance check
+  written and failing before the implementation; the human approves it.
+- **Project check in code**: `tooling/check.py`, run by a Claude Code Stop
+  hook, blocks the end of a turn while it fails.
+- **Human decisions are ledger entries** (`tooling/human_ledger.py`); choices
+  taken without one are `ASSUMED-<n>` in `memory/decisions.md` and the task
+  ends `pending_human`.
+
+Flow: `.claude/flow.md`. Constraints: `.claude/rules-hard.md`. Portable copy:
+`AGENTS.md`. The sections below describe the full framework (v0.4, tag on
+`master`) and are kept for reference until the Cato-lite benchmark is in.
+
 ## The problem
 
 Coding agents can already write a lot of software. Capability alone does not
@@ -162,7 +182,7 @@ Build PLANNING.md Now; work in a loop until the first milestone ships.
 ```
 
 Intended loop: **master prompt → scope cut → approve once → agents build**.
-Details: `.claude/process.md`. Walkthrough: `docs/FIRST-PROJECT.md`. Vocabulary:
+Details (v0.4): `process.md` on `master`. Walkthrough: `docs/FIRST-PROJECT.md`. Vocabulary:
 `docs/CONCEPTS.md`. Positioning: `docs/POSITIONING.md`. Evals: `docs/EVALS.md`.
 Integrity: `docs/VALIDATION.md`.
 
@@ -189,7 +209,7 @@ implementer → reviewer → auditor
 ```
 
 `strategist`, `architect`, `researcher`, `designer`, `qa` and `docs` enter only
-when their trigger fires (`.claude/claude-orchestrator.md`).
+when their trigger fires (v0.4: `claude-orchestrator.md` on `master`).
 
 Every agent returns a fixed `HANDOFF` (status, summary, artifacts, next_action).
 Only the summary crosses agents — that bounds token use.
@@ -211,7 +231,7 @@ Validation, error handling, security and accessibility are never cut.
 **Autonomy (master-prompt build):** on trivial/medium work, do not pause between
 agents. On large work, one plan summary then run. Stop only for hard stops
 (secrets, merge to `master`, `.claude/` edits, new deps, `PENDING_APPROVAL`,
-`BLOCKED`, budget exceeded, loop failure). See `.claude/process.md`.
+`BLOCKED`, budget exceeded, loop failure). See v0.4 `process.md` on `master`.
 
 **What is mechanically checked today**
 

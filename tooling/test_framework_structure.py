@@ -16,15 +16,8 @@ AGENTS = CLAUDE / "agents"
 REQUIRED_FRONTMATTER = ("name", "description", "tools", "model")
 
 ROSTER = {
-    "strategist",
-    "researcher",
-    "architect",
-    "designer",
-    "implementer",
-    "qa",
     "reviewer",
     "auditor",
-    "docs",
 }
 
 
@@ -133,19 +126,11 @@ def test_minimalism_ladder_is_not_duplicated():
     )
 
 
-def test_agents_that_own_files_have_write_tools():
-    """Frontmatter tools must match write responsibilities (audit failure mode)."""
-    must_write = {
-        "architect": "Write",
-        "strategist": "Write",
-        "designer": "Write",
-        "implementer": "Write",
-        "docs": "Write",
-    }
-    for name, tool in must_write.items():
-        fields = _frontmatter(AGENTS / f"{name}.md")
-        tools = fields.get("tools", "")
-        assert tool in tools, f"{name}.md must include {tool} in tools (got {tools!r})"
+def test_checkers_cannot_write_and_reviewer_can_run_git():
+    """Checkers read and run; they never need to write tracked files."""
+    for name in ROSTER:
+        tools = _frontmatter(AGENTS / f"{name}.md")["tools"]
+        assert "Write" not in tools and "Edit" not in tools, f"{name}.md must not write"
 
     reviewer_tools = _frontmatter(AGENTS / "reviewer.md")["tools"]
     assert "Bash" in reviewer_tools, "reviewer needs Bash for git diff"
@@ -173,5 +158,5 @@ def test_hard_rules_contain_no_tuneable_numbers():
 
 def test_claude_md_imports_the_split_rule_files():
     text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    for expected in ("rules-hard.md", "config.md", "process.md"):
+    for expected in ("flow.md", "rules-hard.md", "config.md"):
         assert expected in text, f"CLAUDE.md doesn't import {expected}"

@@ -248,6 +248,7 @@ def test_settings_wire_every_hook_to_an_existing_subcommand():
     pre = hooks["PreToolUse"][0]["matcher"].split("|")
     assert set(pre) >= hl.WRITE_TOOLS | {"Bash"}
     assert hooks["PostToolUse"][0]["matcher"] == "AskUserQuestion"
-    for cmds in commands.values():
-        for c in cmds:
+    for event in ("UserPromptSubmit", "PostToolUse", "PreToolUse"):
+        for c in commands[event]:
             assert "tooling/human_ledger.py" in c
+    assert any("tooling/check.py" in c and "--hook" in c for c in commands.get("Stop", []))
