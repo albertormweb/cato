@@ -73,3 +73,10 @@ def test_known_failures_ignored_for_other_commands(tmp_path):
     (tmp_path / "known.txt").write_text("x\n", encoding="utf-8")
     cmd = check.build_command(tmp_path, {"command": ["make", "test"], "known_failures": "known.txt"})
     assert cmd == ["make", "test"]
+
+
+def test_missing_command_fails_instead_of_crashing(tmp_path):
+    root = _project(tmp_path, ["cato-no-such-binary-xyz"])
+    passed, out = check.run_check(root)
+    assert passed is False
+    assert "could not start" in out

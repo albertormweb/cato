@@ -25,6 +25,8 @@ against the entries below and apply only the intervening changes.
 
 ## Unreleased (v0.7-lite, branch) — Cato-lite after the C1 runs (2026-12-16)
 
+- `tooling/check.py`: a check command that cannot start (e.g. `docker` not on PATH) now reports CHECK FAIL instead of crashing the hook.
+
 Built on v0.5-lite. The v0.6 acceptance gate is **not** included: on the held-out
 task C1, v0.5-lite reached 2/3 (2/2 without an environment block) against v0.6-lite
 3/3 and base 0/3, at a median of 2 subagent calls against 5. What decided C1 was

@@ -98,7 +98,10 @@ def run_check(root: Path) -> tuple[bool | None, str]:
     cmd = build_command(root, load_config(root))
     if not cmd:
         return None, "No check command configured in .claude/check.json."
-    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+    except OSError as exc:
+        return False, f"Check command could not start ({cmd[0]}): {exc}"
     out = (proc.stdout + proc.stderr)[-TAIL:]
     return proc.returncode == 0, out
 
