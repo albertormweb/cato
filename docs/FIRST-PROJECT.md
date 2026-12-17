@@ -68,8 +68,10 @@ it never says DONE for something you did not approve.
 After the code, without you asking:
 
 - `reviewer` runs the acceptance checks against the old code (they must fail),
-  tries wrong implementations, and reads the diff. A FAIL goes back to the writer;
-  after two FAIL rounds it stops and asks you.
+  tries wrong implementations, and reads the diff. Each finding is high, medium
+  or low (`.claude/config.md`). A FAIL (high or medium on S and M) goes back to
+  the writer; after two FAIL rounds it stops and asks you. Low findings go to
+  `TECH-DEBT.md` and are listed when the task closes, so you can ask for any.
 - `auditor` (M/L only) checks the goal itself, on seeded or real data.
 - The Stop hook runs the project check at the end of every turn and blocks while
   it fails.

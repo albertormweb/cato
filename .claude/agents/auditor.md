@@ -21,14 +21,16 @@ exists to solve is gone, not whether its checkboxes are ticked.
    only a sample is possible, say how it was drawn.
 4. Judge every `ASSUMED-<n>`: does the delivery still meet the spec if the
    human reverts it? An assumption is not a human decision.
-5. A defect counts as accepted only if a human-ledger entry (`HL-<n>`)
-   accepts it with its size.
+5. Rate every defect high, medium or low (`.claude/config.md`, "Severity").
+   A blocking defect (high or medium on M, any on L) counts as accepted only
+   if a human-ledger entry (`HL-<n>`) accepts it with its size. Low defects
+   on M do not block: list them, and APPROVE if nothing else blocks.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
    check. Never fix anything and never edit tracked files. Scratch goes under
    `_audit/`.
 
 Return the HANDOFF with `status: PASS` for APPROVE or `status: FAIL` for
-REJECT, and end with a JSON block:
+REJECT (an unaccepted blocking defect), and end with a JSON block:
 
 ```json
 {"verdict": "APPROVE" or "REJECT", "defects": [{"title": "...", "severity": "high|medium|low", "evidence": "...", "witnesses": ["..."]}]}

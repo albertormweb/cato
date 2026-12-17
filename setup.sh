@@ -86,6 +86,7 @@ new_file "$TARGET/memory/agent-log.md" $'# Agent log\n\nSubagent reports, verbat
 new_file "$TARGET/memory/human-ledger.jsonl" ""
 new_file "$TARGET/PLANNING.md" $'# PLANNING\n\n## Now\n\n## Pending approval\n\n## Blocked\n'
 new_file "$TARGET/TECH-DEBT.md" $'# TECH-DEBT\n'
+cp "$SRC/.framework-version" "$TARGET/.framework-version"
 
 # --- git attributes and ignores (appended, existing lines kept) ---------------
 add_lines() {

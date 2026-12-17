@@ -38,6 +38,8 @@ Limits: small k, two projects, oracles and the scripted human written by the aut
 - **The human decides; the ledger remembers.** Answers are recorded by a hook in
   `memory/human-ledger.jsonl` (hash-chained; agents cannot write it). A choice made
   without an answer is `ASSUMED-n`, and the task ends `pending_human`, never DONE.
+- **Findings have a severity.** On S and M only high and medium findings block;
+  low ones go to `TECH-DEBT.md` and are listed when the task closes.
 - **The project check is code, not a promise.** `tooling/check.py` runs the tests
   from a Claude Code Stop hook and blocks the end of a turn while they fail.
 
@@ -68,10 +70,13 @@ describe the first task.
 2. M/L: it writes `specs/NNNN-*.md` with premises, open decisions and failing
    acceptance checks, commits them, and asks you. You answer in the terminal.
 3. It implements until the checks pass and the project check is green.
-4. `reviewer` tries to break it (mutants, the old code, edge cases). A FAIL goes back
-   to the writer, at most two rounds; then it stops and asks you.
+4. `reviewer` tries to break it (mutants, the old code, edge cases). Each finding is
+   high, medium or low. A blocking FAIL goes back to the writer, at most two
+   rounds; then it stops and asks you.
 5. `auditor` (M/L) checks the outcome against the goal on real or seeded data.
 6. It closes the spec, or ends `pending_human` with what is missing written down.
+   Low findings on S and M do not block: they go to `TECH-DEBT.md` and are listed
+   when the task closes.
 
 ## What CATO is not
 
@@ -93,8 +98,10 @@ memory/adr/0000-template.md
 
 Everything else is Cato's own development: `benchmarks/` (protocols, oracles,
 results), `specs/0001-cato-framework.md`, `PLANNING.md`, `memory/`, and the v0.4
-documents (`DESIGN.md`, `docs/CONCEPTS.md`, `docs/EVALS.md`, `docs/VALIDATION.md`,
-marked as such). The v0.4 multi-role framework stays in git history (`master` until PR #1, tag `CATO-experimental-v0.1`).
+measurement tooling (`docs/EVALS.md`, `tooling/evals.py`, `tooling/trust_score.py`).
+Design and rationale: `DESIGN.md`. Vocabulary: `docs/CONCEPTS.md`. How it is
+validated: `docs/VALIDATION.md`. The v0.4 multi-role framework stays in git
+history.
 
 Tests: `python -m pytest tooling/ -c tooling/pytest.ini` (CI runs them).
 

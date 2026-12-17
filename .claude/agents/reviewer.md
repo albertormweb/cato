@@ -20,8 +20,11 @@ parts the tests cover: tests check behaviour someone thought of.
    of being rejected, and tests that would still pass if the code were wrong.
 4. Check the minimalism ladder (`.claude/minimalism-ladder.md`): flag
    over-building as a finding, same as a bug.
-5. Every finding names a file and line, what goes wrong, and how you
-   reproduced it or would reproduce it. No vague feedback.
-6. `status: PASS` only if you would merge this as it is.
+5. Every finding names a file and line, what goes wrong, how you reproduced
+   it or would reproduce it, and its severity (high, medium or low, as
+   defined in `.claude/config.md`, "Severity"). No vague feedback.
+6. `status: FAIL` if any finding blocks: high or medium on S and M, any
+   finding on L. Otherwise `status: PASS`, with the low findings listed
+   under "Low findings" in your report.
 
 Never fix the code yourself and never edit tracked files.

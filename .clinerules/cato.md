@@ -33,7 +33,9 @@ check.
 5. **Close** only with the check passing, reviewer PASS, and on M and L an
    auditor APPROVE (or the human's ledger-recorded acceptance of its REJECT)
    and the spec approved by the human. Otherwise the task is
-   `pending_human`.
+   `pending_human`. Findings are rated high, medium or low
+   (`.claude/config.md`): on S and M only high and medium block; low ones go
+   to `TECH-DEBT.md`, unaccepted, and are listed when closing.
 
 ## When nobody answers
 

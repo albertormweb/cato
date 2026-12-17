@@ -171,3 +171,15 @@ def test_failing_first_checks_are_committed_as_expected_failures():
 def test_reviewer_rechecks_acceptance_checks_changed_by_a_human_answer():
     reviewer = (AGENTS / "reviewer.md").read_text(encoding="utf-8")
     assert "changed after a human answer" in reviewer
+
+
+def test_severity_is_defined_once_and_used_by_both_checkers():
+    config = (CLAUDE / "config.md").read_text(encoding="utf-8")
+    assert "## Severity" in config
+    for level in ("| high |", "| medium |", "| low |"):
+        assert level in config
+    for agent in ("reviewer", "auditor"):
+        text = (AGENTS / f"{agent}.md").read_text(encoding="utf-8")
+        assert '"Severity"' in text, f"{agent}.md must point to config.md, Severity"
+    flow = (CLAUDE / "flow.md").read_text(encoding="utf-8")
+    assert "TECH-DEBT.md" in flow and "low" in flow

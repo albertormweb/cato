@@ -5,6 +5,8 @@
 ## Now
 
 - Merge PR #1 (`v0.7-lite` → `master`): Cato-lite becomes the main line.
+- Measure the severity rule on the next real tasks: rounds per task, and low
+  findings a human later asked to fix.
 
 ## Next
 
@@ -16,12 +18,8 @@
 
 ## Pending approval
 
-Artifacts waiting on a human decision. While something sits here, work depending
-on it is blocked and the orchestrator cannot delegate around it.
-
-Only the human moves an entry from `PENDING_APPROVAL` to `APPROVED`. No agent
-does, including the orchestrator.
+Artifacts waiting on a human decision. Only the human moves an entry from
+`PENDING_APPROVAL` to `APPROVED`, citing the ledger entry.
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
-| First product E2E of this template | PENDING_APPROVAL (human schedules run) | 2026-08-20 | Closing “unvalidated” in `TECH-DEBT.md` |

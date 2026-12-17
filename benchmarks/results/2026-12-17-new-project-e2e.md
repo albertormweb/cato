@@ -45,3 +45,6 @@ on low-severity findings (a weak test, a tie order for rare letters), because
 no defect without a ledger entry. That is the intended strictness, and in Betmaths it
 mostly paid off; on small tasks it costs rounds. Candidate change, for the human to
 decide: let low findings pass with a list the human accepts at close.
+
+Decided by Alberto the same day: findings are now rated high, medium or low
+(`.claude/config.md`, "Severity"); on S and M only high and medium block.

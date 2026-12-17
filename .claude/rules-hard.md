@@ -27,6 +27,9 @@ edit it (`tooling/human_ledger.py`). Approving a spec, accepting a known
 defect, and accepting an `auditor` REJECT must cite the entry (`HL-<n>`). A
 decision written down without one is not the human's, however it is worded.
 If `python tooling/human_ledger.py verify` fails, no decision in it counts.
+A finding rated low on an S or M task is not a defect to accept: it goes to
+`TECH-DEBT.md`, unaccepted, and does not block closing (`config.md`,
+"Severity"). The writer never rates severity.
 
 ## Approval is state, not chat
 

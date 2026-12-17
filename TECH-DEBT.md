@@ -1,16 +1,42 @@
 # Tech Debt — Cato
 
-> Known gaps in the framework itself, plus shortcuts harvested from project code
-> via `/harvest-debt`. Not bugs — missing or deliberately deferred design.
->
-> Positioning: Cato aims to be an AI Software Engineering Control Plane
-> (`docs/POSITIONING.md`). Utility and safe-delegation claims remain **hypothesis**
-> until a real pilot produces evidence (`CATO-experimental-v0.1`).
+> Known gaps in the framework itself. Not bugs: missing or deliberately deferred
+> design. Current state of the evidence: `docs/VALIDATION.md`.
 
-Latest integrity re-validation: `docs/VALIDATION.md` (2026-08-20; honesty
-follow-up 2026-08-21). Template tests green; product E2E still open.
+## Cato-lite (current)
 
-## Framework debt
+**Evidence is thin.** Two projects, small k, oracles and the scripted human
+written by the author, one field day. Needs a project and a human that are not
+the author's.
+
+**The severity rule is unmeasured.** Added after all runs (`.claude/config.md`,
+"Severity"). Watch rounds per task and low findings a human later asks to fix.
+
+**Most of the flow is instruction-level.** The project check and the ledger are
+code; sizing, asking before building and not self-approving are instructions
+the model follows. The benchmarks measured that it does, not that it must.
+
+**The ledger guard matches strings.** A determined shell command gets past it;
+the hash chain and `verify --transcripts` make that visible, not impossible.
+
+**Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
+`py.sh` covers the missing `python3`.
+
+**No upgrade tool for projects.** Upgrading is by hand (`CHANGELOG.md`,
+"Upgrading a project").
+
+**Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
+without hooks or subagent isolation.
+
+**v0.4 measurement tooling still in the repo.** `tooling/evals.py`,
+`trust_score.py`, `/post-audit`, `memory/evals/`: tested, unused by the lite flow.
+Decide whether to keep them.
+
+## v0.4 and earlier (historical)
+
+Kept for the record; the pieces they refer to (orchestrator, roles,
+`/init-project`, budgets) were removed in 0.5-lite.
+
 
 **Never used on a real product end to end.** Rules are reasoned, not observed.
 Budgets, retries, loop caps and the trust-score floor in `.claude/config.md` are

@@ -56,6 +56,9 @@ of your turn while it fails.
   Its task names only the spec, the diff range, the data or database to
   check, `memory/decisions.md` and the human ledger. Never your summary or a
   HANDOFF.
+- Findings carry a severity (`config.md`, "Severity"). On S and M only high
+  and medium block; low findings go to `TECH-DEBT.md` under the spec,
+  unaccepted.
 - `reviewer` FAIL: fix and send it back, within the limits in `config.md`.
 - `auditor` REJECT: see `rules-hard.md`, "After an auditor REJECT".
 
@@ -73,6 +76,9 @@ A task is done only when all of these hold:
 
 Otherwise the task ends as `pending_human`, with the missing items listed in
 `PLANNING.md`. Never report `pending_human` as done.
+
+The closing message lists the low findings left in `TECH-DEBT.md`, so the
+human can ask for any of them.
 
 ## Unattended delivery
 

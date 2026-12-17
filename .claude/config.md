@@ -21,6 +21,25 @@ Project-specific. List here what makes a change at least L in this project
 
 - <none yet>
 
+## Severity
+
+Every `reviewer` finding and `auditor` defect carries one of these. On S and M,
+only high and medium block the task; on L, every finding blocks.
+
+| Severity | When |
+|---|---|
+| high | The spec's goal is not met, a wrong result in normal use, data loss, a security or privacy leak |
+| medium | A wrong result or a crash on a realistic input; a test that would pass a wrong implementation of the core behaviour; a human-ledger decision not applied |
+| low | Rare inputs, cosmetics, docs, a weak test on a secondary path, a performance cost the spec did not bound |
+
+Low findings on S and M do not block and need no acceptance to close: the
+writer copies them to `TECH-DEBT.md` under the spec's number, unaccepted, and
+lists them in the closing message so the human can ask for any of them.
+Severity comes from the reviewer or auditor, never from the writer.
+
+Origin: in the end-to-end test of a new project (2026-12-17), low findings
+alone cost three reviewer rounds and an auditor REJECT on a 90-line CLI.
+
 ## Limits
 
 | Setting | Value |

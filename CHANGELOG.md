@@ -6,24 +6,36 @@ Already-cloned projects don't get upgrades automatically. This changelog exists
 so you can apply them by hand: compare your project's `.framework-version`
 against the entries below and apply only the intervening changes.
 
-## Upgrading an already-cloned project
+## Upgrading a project
 
-1. Check your project's `.framework-version`. It holds the version without the
-   `v` (`0.3`). A value of `0.0.1` predates this numbering: the file was not
-   bumped for v0.2, so treat it as v0.1 and read the v0.2 entry too.
-2. Read the entries below newer than that version.
-3. Copy the new `.claude/` and root files that apply. Never overwrite
-   `PLANNING.md`, `DESIGN.md`, `specs/`, `domain/`, `design/`, `memory/` or
-   `CHANGELOG.md` — those are project-owned content, not framework files. In a
-   cloned project `CHANGELOG.md` is the product's own changelog, kept by
-   `docs`: read the framework's entries in the Cato repository instead of
-   copying this file over it.
-4. Run `python tooling/sync_rules.py --fix` if `AGENTS.md` changed.
-5. Run `python -m pytest tooling/ -c tooling/pytest.ini` to catch broken
-   references introduced by a partial copy.
-6. Update your project's `.framework-version` when done.
+Projects do not get upgrades automatically. `setup.sh` writes the framework
+version to the project's `.framework-version`; read the entries newer than it.
 
-## Unreleased (v0.7-lite, branch) — Cato-lite after the C1 runs (2026-12-16)
+1. Copy the framework files that changed: `.claude/flow.md`, `.claude/rules-hard.md`,
+   `.claude/minimalism-ladder.md`, `.claude/agents/`, `.claude/settings.json`,
+   `tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh`, `specs/TEMPLATE.md`.
+2. Merge `.claude/config.md` by hand: keep the project's "Critical areas" and any
+   tuned values, take the new sections.
+3. Never overwrite project content: `CLAUDE.md` below the imports, `.claude/check.json`,
+   `PLANNING.md`, `TECH-DEBT.md`, `specs/`, `memory/`.
+4. Run the project check and `python tooling/human_ledger.py verify`, then update
+   `.framework-version`. Do it in a worktree if an agent is working in the project.
+
+Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
+after moving their `.claude/` aside (`docs/ADOPT.md`).
+
+## 0.7 (Cato-lite) — 2026-12-17
+
+Merged to `master`: Cato-lite replaces the v0.4 multi-role flow. Evidence:
+`docs/VALIDATION.md`.
+
+- Findings are rated high, medium or low (`.claude/config.md`, "Severity").
+  On S and M only high and medium block the reviewer and the auditor; low
+  findings go to `TECH-DEBT.md`, unaccepted, and are listed when the task
+  closes. On L every finding still blocks.
+- Docs rewritten for Cato-lite: `DESIGN.md`, `docs/CONCEPTS.md`,
+  `docs/VALIDATION.md`, `tooling/README.md`; `docs/POSITIONING.md` updated;
+  `docs/EVALS.md` marked as v0.4 tooling. `setup.sh` writes `.framework-version`.
 
 - `setup.sh` rewritten for Cato-lite: installs only the framework files into a new or existing
   directory (never Cato's own specs, memory or benchmarks), writes `check.json` from the
@@ -56,7 +68,7 @@ and `2026-12-16-v0.6-lite-ablation-c1.md`.
   reviewer checks those first: they must fail on the old code and must not pass a
   wrong implementation (one such check could never fail in v0.6 run 20).
 
-## Unreleased (v0.5-lite, branch) — Cato-lite (2026-12-16)
+## 0.5-lite (branch) — Cato-lite (2026-12-16)
 
 Experimental. Built from the v0.4 benchmark results: only the independent
 checks changed outcomes; the extra roles and the orchestrator cost 3-10x

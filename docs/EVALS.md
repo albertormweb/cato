@@ -1,6 +1,6 @@
 # Evals v0.1 and Feedback Loop v0
 
-> **v0.4 document.** Describes the multi-role flow that Cato-lite replaced. For the current flow see `.claude/flow.md`; to set up a project see `docs/FIRST-PROJECT.md` and `docs/ADOPT.md`.
+> **v0.4 measurement tooling.** `tooling/evals.py`, `trust_score.py` and `/post-audit` still work, but the Cato-lite flow does not use them and `setup.sh` does not install them. How Cato-lite is measured now: `docs/VALIDATION.md`.
 
 Experimental measurement for CATO’s control-plane hypothesis: whether structured
 Harness Engineering can increase **delegation** to coding agents while reducing
