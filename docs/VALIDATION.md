@@ -1,12 +1,12 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2026-12-17, branch `v0.7-lite`.
+Date of this page: 2026-12-17, Cato 0.7.1.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 123 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 91 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -14,7 +14,8 @@ They check the framework itself: agent frontmatter and tools, internal file
 references, tunable numbers only in `config.md`, severity defined once and used
 by both checkers, the ledger's chain, guard and hooks, `check.py`
 (known failures, scratch directories, pytest with no tests, a command that
-cannot start), `py.sh` on a machine without `python3`.
+cannot start), `py.sh` on a machine without `python3`, and `stats.py` on a
+sample agent log.
 
 They do not show that an agent follows the flow.
 
@@ -50,5 +51,8 @@ bugs (fixed) and led to the severity rule.
 
 - Results on projects the author did not write, or with another human.
 - Cost: only subagent call counts are measured, not tokens or time.
-- The severity rule's effect: introduced after the runs above.
+- The severity rule's effect: introduced after the runs above. Measured from now
+  on with `python tooling/stats.py <project>` (Betmaths baseline before the rule:
+  9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
+  auditor REJECT).
 - Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).

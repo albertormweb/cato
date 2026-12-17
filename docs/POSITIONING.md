@@ -2,8 +2,7 @@
 
 Conceptual map of what CATO is aiming at. This is **not** a claim that every
 capability below is fully implemented or proven. For maturity labels, see the
-tables in `README.md` and the honesty notes in `docs/VALIDATION.md` /
-`docs/EVALS.md`.
+tables in `README.md` and the honesty notes in `docs/VALIDATION.md`.
 
 ## Discipline: Harness Engineering
 
@@ -94,7 +93,7 @@ detect automatically today):
 - Sends an email successfully to the wrong customer  
 - Updates a database successfully under the wrong business rule  
 
-Specs, tests, QA, independent review, post-audits, and evals exist to catch
+Specs, tests, independent review, the auditor and benchmarks exist to catch
 **semantic** failure — not merely “the tool call returned OK.”
 
 ## Safe Delegation
@@ -102,18 +101,19 @@ Specs, tests, QA, independent review, post-audits, and evals exist to catch
 | Term | Meaning |
 |---|---|
 | **Delegation** | Accepted without exhaustive manual review |
-| **Safe Delegation** | Delegated **and** later independent post-audit found no material defect |
-| **False Trust** | Delegated, later post-audit found a material defect |
+| **Safe Delegation** | Delegated **and** a later independent check found no material defect |
+| **False Trust** | Delegated, a later check found a material defect |
 
-Feeling confident ≠ evidence that confidence was justified. Instrumentation:
-`docs/EVALS.md` (experimental).
+Feeling confident ≠ evidence that confidence was justified. In Cato-lite the
+auditor is that independent check before closing; a defect found after closing is
+a false-trust case. Review statistics per project: `tooling/stats.py`.
 
 ## CATO PASS
 
 Means only: **internal CATO controls passed.**
 
 Does **not** mean objectively correct, bug-free, safely delegated, or that
-post-audit is unnecessary.
+an independent check is unnecessary.
 
 ## Evals and “observability”
 
@@ -122,9 +122,9 @@ Observability here means **engineering evidence** for the question:
 > Can this software engineering work safely be delegated?
 
 It is **not** “Datadog for agents,” and this repo does not ship a complete
-enterprise agent-observability platform. Evals v0.1 record task runs, human
-supervision, post-audits, and derived rates — see `docs/EVALS.md` for what
-actually exists.
+enterprise agent-observability platform. What exists: the human ledger, the
+agent log, `tooling/stats.py` over it, and the benchmarks (`docs/VALIDATION.md`).
+The v0.4 evals tooling was removed in 0.7.1 (tag `v0.4-evals`).
 
 ## Feedback Loop principle
 

@@ -14,8 +14,8 @@ hands:
   `verify`.
 - A `PreToolUse` guard blocks the agents' Write/Edit and shell commands that
   touch the ledger, the hook configuration or this script.
-- Approvals cite an entry by id (`HL-<n>`); `evals.py set-status` and
-  `/post-audit` check the citation.
+- Approvals cite an entry by id (`HL-<n>`); the auditor and the flow check
+  that the citation exists.
 
 What this is not: a security boundary. The agent runs as the same OS user, and a
 determined shell command can get past a string-matching guard. The chain makes

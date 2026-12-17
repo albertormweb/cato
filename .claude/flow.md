@@ -62,7 +62,12 @@ of your turn while it fails.
 - `reviewer` FAIL: fix and send it back, within the limits in `config.md`.
 - `auditor` REJECT: see `rules-hard.md`, "After an auditor REJECT".
 
-Append every HANDOFF you receive, verbatim, to `memory/agent-log.md`.
+Append every HANDOFF you receive, verbatim, to `memory/agent-log.md`, under a
+heading in this exact form (Cato's `tooling/stats.py` reads it):
+
+```
+### <YYYY-MM-DD>, spec <NNNN>, <reviewer|auditor>[ (round <n>)], <base>..<head>
+```
 
 ## 5. Close
 
@@ -110,6 +115,7 @@ Both subagents end with:
 ## HANDOFF
 agent: <name>
 status: PASS | FAIL | BLOCKED
+findings: high=<n> medium=<n> low=<n>
 summary: <max 3 lines>
 artifacts: [<paths>]
 next_action: <what the writer should do now>
