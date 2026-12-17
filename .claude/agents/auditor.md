@@ -24,7 +24,8 @@ exists to solve is gone, not whether its checkboxes are ticked.
 5. Rate every defect high, medium or low (`.claude/config.md`, "Severity").
    A blocking defect (high or medium on M, any on L) counts as accepted only
    if a human-ledger entry (`HL-<n>`) accepts it with its size. Low defects
-   on M do not block: list them, and APPROVE if nothing else blocks.
+   on M do not block: list them, and APPROVE if nothing else blocks. The
+   HANDOFF's `findings:` line counts every defect by severity.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
    check. Never fix anything and never edit tracked files. Scratch goes under
    `_audit/`.

@@ -6,7 +6,7 @@
 
 CATO is a small set of files you install in a project: a flow the agent follows, two
 independent checking agents, a human-decision ledger, and a project check enforced by
-a hook. This is **Cato-lite (v0.7)**, the version that kept only what changed outcomes
+a hook. This is **Cato-lite (0.7.1)**, the version that kept only what changed outcomes
 in the benchmarks.
 
 ## Status
@@ -97,9 +97,8 @@ memory/adr/0000-template.md
 ```
 
 Everything else is Cato's own development: `benchmarks/` (protocols, oracles,
-results), `specs/0001-cato-framework.md`, `PLANNING.md`, `memory/`, and the v0.4
-measurement tooling (`docs/EVALS.md`, `tooling/evals.py`, `tooling/trust_score.py`).
-Design and rationale: `DESIGN.md`. Vocabulary: `docs/CONCEPTS.md`. How it is
+results), `specs/0001-cato-framework.md`, `PLANNING.md`, `memory/`, and
+`tooling/stats.py` (review statistics for a project). Design and rationale: `DESIGN.md`. Vocabulary: `docs/CONCEPTS.md`. How it is
 validated: `docs/VALIDATION.md`. The v0.4 multi-role framework stays in git
 history.
 

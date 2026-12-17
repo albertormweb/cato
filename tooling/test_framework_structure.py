@@ -144,7 +144,6 @@ def test_docs_exist_and_are_linked():
         "docs/FIRST-PROJECT.md",
         "docs/ADOPT.md",
         "docs/VALIDATION.md",
-        "docs/EVALS.md",
         "docs/POSITIONING.md",
     ):
         assert (ROOT / doc).exists(), f"Missing {doc}"
@@ -183,3 +182,11 @@ def test_severity_is_defined_once_and_used_by_both_checkers():
         assert '"Severity"' in text, f"{agent}.md must point to config.md, Severity"
     flow = (CLAUDE / "flow.md").read_text(encoding="utf-8")
     assert "TECH-DEBT.md" in flow and "low" in flow
+
+
+def test_handoff_counts_findings_by_severity():
+    flow = (CLAUDE / "flow.md").read_text(encoding="utf-8")
+    assert "findings: high=<n> medium=<n> low=<n>" in flow
+    assert "### <YYYY-MM-DD>, spec <NNNN>, <reviewer|auditor>" in flow
+    for agent in ("reviewer", "auditor"):
+        assert "`findings:` line" in (AGENTS / f"{agent}.md").read_text(encoding="utf-8")

@@ -11,8 +11,9 @@
 ## Next
 
 - A second project adopted with `setup.sh` (not by hand), to check the guide.
-- Decide what stays of the v0.4 eval tooling (`tooling/evals.py`, `trust_score.py`,
-  `/post-audit`, `memory/evals/`); it is not part of the lite flow.
+- Betmaths on 0.7.1, then `python tooling/stats.py ../beteando2` every 10 M/L tasks
+  to judge the severity rule (keep if no low finding escapes as a real bug and
+  rounds per task do not rise).
 
 ## Blocked
 

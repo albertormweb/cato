@@ -25,6 +25,7 @@ parts the tests cover: tests check behaviour someone thought of.
    defined in `.claude/config.md`, "Severity"). No vague feedback.
 6. `status: FAIL` if any finding blocks: high or medium on S and M, any
    finding on L. Otherwise `status: PASS`, with the low findings listed
-   under "Low findings" in your report.
+   under "Low findings" in your report. The HANDOFF's `findings:` line
+   counts every finding by severity, blocking or not.
 
 Never fix the code yourself and never edit tracked files.

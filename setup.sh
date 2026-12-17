@@ -48,11 +48,11 @@ done
 
 # --- framework files --------------------------------------------------------
 mkdir -p "$TARGET/tooling" "$TARGET/specs" "$TARGET/memory/adr"
-# Local state is never copied; /post-audit needs Cato's eval tooling, not installed here.
+# Local state is never copied.
 python3 - "$SRC/.claude" "$TARGET/.claude" <<'PY'
 import shutil, sys
 shutil.copytree(sys.argv[1], sys.argv[2], dirs_exist_ok=True,
-                ignore=shutil.ignore_patterns("settings.local.json", ".check-state.json", "post-audit.md"))
+                ignore=shutil.ignore_patterns("settings.local.json", ".check-state.json"))
 PY
 cp "$SRC/tooling/check.py" "$SRC/tooling/human_ledger.py" "$SRC/tooling/py.sh" "$TARGET/tooling/"
 cp "$SRC/specs/TEMPLATE.md" "$TARGET/specs/TEMPLATE.md"

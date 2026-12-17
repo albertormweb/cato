@@ -24,6 +24,19 @@ version to the project's `.framework-version`; read the entries newer than it.
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## 0.7.1 — 2026-12-17
+
+- HANDOFFs count findings by severity (`findings: high=<n> medium=<n> low=<n>`),
+  and the agent-log heading has a fixed form (`.claude/flow.md`).
+- New `tooling/stats.py` (Cato only): review rounds, FAILs, auditor verdicts and
+  findings by severity per task, from a project's agent log. Measures the
+  severity rule.
+- Removed the v0.4 measurement tooling: `tooling/evals.py`, `trust_score.py`,
+  their tests, `/post-audit`, `docs/EVALS.md`, `memory/evals/`,
+  `memory/trust-score.md`. Never used with Cato-lite and no data recorded; tag
+  `v0.4-evals` keeps them. `bench_a.py` already loads `/post-audit` from a fixed
+  commit.
+
 ## 0.7 (Cato-lite) — 2026-12-17
 
 Merged to `master`: Cato-lite replaces the v0.4 multi-role flow. Evidence:

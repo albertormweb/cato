@@ -28,9 +28,9 @@ the hash chain and `verify --transcripts` make that visible, not impossible.
 **Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
 without hooks or subagent isolation.
 
-**v0.4 measurement tooling still in the repo.** `tooling/evals.py`,
-`trust_score.py`, `/post-audit`, `memory/evals/`: tested, unused by the lite flow.
-Decide whether to keep them.
+**Escaped defects are counted by hand.** `tooling/stats.py` counts rounds and
+findings; whether a low finding later turned out to be a real bug is still a
+human check against `TECH-DEBT.md`.
 
 ## v0.4 and earlier (historical)
 

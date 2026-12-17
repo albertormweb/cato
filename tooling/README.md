@@ -1,7 +1,7 @@
 # Tooling
 
 Scripts that enforce what instructions cannot. `setup.sh` copies the first three
-into every project; the rest maintain this repository.
+into every project; the rest maintain or measure from this repository.
 
 ## `check.py` (installed in projects)
 
@@ -55,12 +55,20 @@ python tooling/sync_rules.py          # check; exit 1 if stale
 python tooling/sync_rules.py --fix    # rewrite the copies
 ```
 
-## v0.4 measurement tooling
+## `stats.py` (Cato only)
 
-`evals.py` (task evidence, interventions, post-audits, metrics; see
-`docs/EVALS.md`), `trust_score.py` and the `/post-audit` command belong to the
-v0.4 flow. They still work and are tested, but the lite flow does not use them
-and `setup.sh` does not install them.
+Review statistics for a project, read from its `memory/agent-log.md`: per task,
+reviewer rounds and FAILs, the auditor's verdicts, and findings by severity (from
+the HANDOFF `findings:` line, Cato 0.7.1+). It is how the severity rule is
+measured; it is not installed in projects.
+
+```bash
+python tooling/stats.py ../my-project          # table
+python tooling/stats.py ../my-project --json
+```
+
+The v0.4 measurement tooling (`evals.py`, `trust_score.py`, `/post-audit`) was
+removed in 0.7.1; tag `v0.4-evals` keeps it.
 
 ## Tests
 
