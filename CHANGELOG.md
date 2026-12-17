@@ -25,6 +25,7 @@ against the entries below and apply only the intervening changes.
 
 ## Unreleased (v0.7-lite, branch) — Cato-lite after the C1 runs (2026-12-16)
 
+- `tooling/human_ledger.py`: the prompt hook no longer records messages the harness injects (subagent hand-backs, task notifications); in Betmaths an auditor report had been recorded as a human decision. Hook input is read as UTF-8, so accents survive on Windows.
 - `tooling/check.py`: a check command that cannot start (e.g. `docker` not on PATH) now reports CHECK FAIL instead of crashing the hook.
 
 Built on v0.5-lite. The v0.6 acceptance gate is **not** included: on the held-out

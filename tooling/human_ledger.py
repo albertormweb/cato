@@ -59,6 +59,13 @@ GENESIS = "0" * 64
 
 # A human message is recorded only if it states a decision. Everything else
 # stays out of the repo (messages can hold pasted secrets).
+# Messages the harness injects into the user turn (subagent hand-backs, task
+# notifications, reminders). They reach UserPromptSubmit but were not typed by
+# the human, so they are never recorded, whatever words they contain.
+HARNESS_MESSAGE = re.compile(
+    r"^\s*<(agent-message|task-notification|system-reminder|local-command-[a-z]+|command-[a-z]+)\b"
+)
+
 DECISION_WORDS = re.compile(
     r"\b(approve|approved|accept|accepted|reject|rejected|"
     r"apruebo|aprobado|aprobada|acepto|aceptado|aceptada|rechazo|rechazado|rechazada)\b",
@@ -218,14 +225,16 @@ def _project_root(payload: dict[str, Any]) -> Path:
 
 
 def _read_payload() -> dict[str, Any]:
-    raw = sys.stdin.read()
+    # Claude Code sends UTF-8; on Windows sys.stdin would decode it with the
+    # console code page and garble accents (e.g. "Â¿Apruebas").
+    raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
     return json.loads(raw) if raw.strip() else {}
 
 
 def hook_prompt(payload: dict[str, Any]) -> str | None:
     """UserPromptSubmit: record a human message that states a decision."""
     prompt = str(payload.get("prompt") or "")
-    if not DECISION_WORDS.search(prompt):
+    if HARNESS_MESSAGE.match(prompt) or not DECISION_WORDS.search(prompt):
         return None
     root = _project_root(payload)
     entry = append_entry(

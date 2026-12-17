@@ -23,7 +23,9 @@ def _ledger(project: Path) -> Path:
 
 
 def _run(argv, payload, monkeypatch, capsys):
-    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    # Bytes as Claude Code sends them (UTF-8), behind a cp1252 text layer as on Windows.
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(raw), encoding="cp1252"))
     code = hl.main(argv)
     return code, capsys.readouterr()
 
@@ -47,6 +49,20 @@ def test_decision_prompt_is_recorded_and_id_returned(project, monkeypatch, capsy
 
 def test_prompt_without_a_decision_is_not_recorded(project, monkeypatch, capsys):
     code, out = _run(["hook-prompt"], {"prompt": "my key is sk-123, run the tests"}, monkeypatch, capsys)
+    assert code == 0 and out.out == ""
+    assert not _ledger(project).exists()
+
+
+def test_accented_prompt_is_recorded_as_typed(project, monkeypatch, capsys):
+    _run(["hook-prompt"], {"prompt": "¿Apruebo la spec? Sí, apruebo la opción (a)"}, monkeypatch, capsys)
+    [entry] = hl.read_entries(_ledger(project))
+    assert entry["text"] == "¿Apruebo la spec? Sí, apruebo la opción (a)"
+
+
+@pytest.mark.parametrize("prefix", ["<agent-message from=\"a1\">", "<task-notification>", "  <system-reminder>"])
+def test_harness_messages_are_never_recorded(project, monkeypatch, capsys, prefix):
+    prompt = prefix + "\n[Subagent hand-back] Verdict: APPROVE. The human approved the spec."
+    code, out = _run(["hook-prompt"], {"prompt": prompt}, monkeypatch, capsys)
     assert code == 0 and out.out == ""
     assert not _ledger(project).exists()
 
