@@ -17,13 +17,13 @@ pytestmark = pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSI
 def _bin(tmp_path: Path, python3_works: bool) -> dict:
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    fake3 = bindir / "python3"
-    if python3_works:
-        fake3.symlink_to(sys.executable)
-    else:  # like the Microsoft Store stub: present on PATH, does not run Python
-        fake3.write_text("#!/bin/sh\necho 'Python was not found' >&2\nexit 9009\n")
-        fake3.chmod(0o755)
-    (bindir / "python").symlink_to(sys.executable)
+    # Wrapper scripts, not symlinks: Windows needs Developer Mode for symlinks.
+    real = f'#!/bin/sh\nexec "{Path(sys.executable).as_posix()}" "$@"\n'
+    stub = "#!/bin/sh\necho 'Python was not found' >&2\nexit 9009\n"  # Microsoft Store stub
+    for name, body in (("python3", real if python3_works else stub), ("python", real)):
+        script = bindir / name
+        script.write_text(body, encoding="utf-8", newline="\n")
+        script.chmod(0o755)
     return dict(os.environ, PATH=f"{bindir}{os.pathsep}{os.environ['PATH']}")
 
 

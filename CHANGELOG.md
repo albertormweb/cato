@@ -26,6 +26,9 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 
 ## 0.7.1 — 2026-12-17
 
+- `tooling/test_py_sh.py` uses wrapper scripts instead of symlinks, which Windows
+  refuses without Developer Mode (WinError 1314). Test-only change.
+
 - HANDOFFs count findings by severity (`findings: high=<n> medium=<n> low=<n>`),
   and the agent-log heading has a fixed form (`.claude/flow.md`).
 - New `tooling/stats.py` (Cato only): review rounds, FAILs, auditor verdicts and
