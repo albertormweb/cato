@@ -229,3 +229,12 @@ site while posting to X; all 3 v07 reviewers caught it and the writers fixed it.
 asked what "closed" means 3/3, base 0/3. See
 `benchmarks/results/2026-12-16-v0.7-lite-heldout-c2.md`. Open: oracle design must
 include the human's answers (link required) and the target platform's rules.
+
+### v0.7-lite consolidation C3: threshold met
+Míticos, rivals without repeats, k = 5. Oracle base 5/5, v07 5/5; v07 false DONE 0/5;
+median subagent calls 2. Threshold met → recommend v0.7-lite in Betmaths on a separate
+branch, with Alberto's approval. Outside the rule: all 5 base runs also kept the draft
+pool out of the rivals without asking (against K1); v07 0/5. Reviewers failed 2/5 v07
+runs for tests that let human decisions break silently. See
+`benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3.md`. Open: the oracle should
+check every human answer, not only the visible goal (same lesson as C2).
