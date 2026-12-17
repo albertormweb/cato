@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tooling/human_ledger.py\" hook-prompt"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/tooling/py.sh\" \"$CLAUDE_PROJECT_DIR/tooling/human_ledger.py\" hook-prompt"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tooling/human_ledger.py\" hook-answer"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/tooling/py.sh\" \"$CLAUDE_PROJECT_DIR/tooling/human_ledger.py\" hook-answer"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tooling/human_ledger.py\" guard"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/tooling/py.sh\" \"$CLAUDE_PROJECT_DIR/tooling/human_ledger.py\" guard"
           }
         ]
       }
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tooling/check.py\" --hook"
+            "command": "sh \"$CLAUDE_PROJECT_DIR/tooling/py.sh\" \"$CLAUDE_PROJECT_DIR/tooling/check.py\" --hook"
           }
         ]
       }

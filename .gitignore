@@ -34,7 +34,13 @@ Thumbs.db
 *.swp
 
 # Claude Code — local session state, not the project config
-.claude/settings.local.json
+**/.claude/settings.local.json
+.claude/.check-state.json
+
+# Agents' scratch (reviewer, auditor)
+_review/
+_audit/
+.relay/
 
 # Local scratch (not part of the template)
 downloaded_files/

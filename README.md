@@ -185,6 +185,7 @@ Intended loop: **master prompt → scope cut → approve once → agents build**
 Details (v0.4): `process.md` on `master`. Walkthrough: `docs/FIRST-PROJECT.md`. Vocabulary:
 `docs/CONCEPTS.md`. Positioning: `docs/POSITIONING.md`. Evals: `docs/EVALS.md`.
 Integrity: `docs/VALIDATION.md`.
+Existing project: `docs/ADOPT.md` (first real use: `benchmarks/results/2026-12-17-betmaths-field.md`).
 
 ---
 

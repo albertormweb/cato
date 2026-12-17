@@ -25,6 +25,8 @@ against the entries below and apply only the intervening changes.
 
 ## Unreleased (v0.7-lite, branch) — Cato-lite after the C1 runs (2026-12-16)
 
+- Hooks run through `tooling/py.sh`, which uses `python3` or `python` (Windows often has only `python`); `py.sh` is protected like the ledger. `.gitattributes` keeps `*.sh` and `*.jsonl` LF.
+- `docs/ADOPT.md`: adopting cato-lite in an existing project. `benchmarks/results/2026-12-17-betmaths-field.md`: first day of real use (6 specs).
 - `tooling/human_ledger.py`: the prompt hook no longer records messages the harness injects (subagent hand-backs, task notifications); in Betmaths an auditor report had been recorded as a human decision. Hook input is read as UTF-8, so accents survive on Windows.
 - `tooling/check.py`: a check command that cannot start (e.g. `docker` not on PATH) now reports CHECK FAIL instead of crashing the hook.
 

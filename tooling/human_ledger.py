@@ -51,7 +51,7 @@ LEDGER_PATH = ROOT / LEDGER_REL
 
 # Files the agents must not write: the record, the hooks that feed it, and the
 # script that verifies it.
-PROTECTED_REL = (LEDGER_REL, ".claude/settings.json", "tooling/human_ledger.py")
+PROTECTED_REL = (LEDGER_REL, ".claude/settings.json", "tooling/human_ledger.py", "tooling/py.sh")
 
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 
@@ -298,7 +298,7 @@ def guard(payload: dict[str, Any]) -> str | None:
 
     if tool == "Bash":
         cmd = str(tool_input.get("command") or "")
-        names = ("human-ledger", "human_ledger", ".claude/settings.json")
+        names = ("human-ledger", "human_ledger", ".claude/settings.json", "tooling/py.sh")
         if any(n in cmd for n in names) and not READ_ONLY_SELF.match(cmd):
             return (
                 "Shell commands may not touch the human ledger, the hook configuration "
