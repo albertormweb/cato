@@ -41,6 +41,12 @@ production. It found four bugs in Cato that the benchmarks could not (a subagent
 message recorded as a human decision, Windows encoding, `python3` missing on
 Windows, a crash in `check.py`), all fixed with tests.
 
+After Cato 0.7.1, ten more specs (0007–0016), all through deploy. The last seven
+cleared the project's technical debt: the three tests excluded from the check now
+pass, and `TECH-DEBT.md` is empty. With `stats.py ../beteando2`: 16 tasks, 21
+reviewer rounds (mean 1.31), 3 tasks with a FAIL, none at the round limit, no
+auditor REJECT.
+
 ## 4. New project, end to end (`benchmarks/results/2026-12-17-new-project-e2e.md`)
 
 `setup.sh` on an empty directory, then one M task through writer, reviewer,
@@ -51,8 +57,12 @@ bugs (fixed) and led to the severity rule.
 
 - Results on projects the author did not write, or with another human.
 - Cost: only subagent call counts are measured, not tokens or time.
-- The severity rule's effect: introduced after the runs above. Measured from now
-  on with `python tooling/stats.py <project>` (Betmaths baseline before the rule:
-  9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
-  auditor REJECT).
+- The severity rule's effect, only partly. Betmaths baseline before the rule: 9
+  tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
+  auditor REJECT. First 7 tasks under it (0010–0016): 14 findings, all low, so
+  no FAIL and no round spent on them; all 14 were closed by later specs. One low
+  finding was a real production defect, pre-existing and outside the diff (a
+  database error in one league lost the whole ingestion); it went to
+  `TECH-DEBT.md` and spec 0014 fixed it. Too few tasks to judge: the decision
+  criterion stays the one in `PLANNING.md`, at 10 M/L tasks.
 - Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).
