@@ -6,22 +6,165 @@ Already-cloned projects don't get upgrades automatically. This changelog exists
 so you can apply them by hand: compare your project's `.framework-version`
 against the entries below and apply only the intervening changes.
 
-## Upgrading an already-cloned project
+## Upgrading a project
 
-1. Check your project's `.framework-version`. It holds the version without the
-   `v` (`0.3`). A value of `0.0.1` predates this numbering: the file was not
-   bumped for v0.2, so treat it as v0.1 and read the v0.2 entry too.
-2. Read the entries below newer than that version.
-3. Copy the new `.claude/` and root files that apply. Never overwrite
-   `PLANNING.md`, `DESIGN.md`, `specs/`, `domain/`, `design/`, `memory/` or
-   `CHANGELOG.md` — those are project-owned content, not framework files. In a
-   cloned project `CHANGELOG.md` is the product's own changelog, kept by
-   `docs`: read the framework's entries in the Cato repository instead of
-   copying this file over it.
-4. Run `python tooling/sync_rules.py --fix` if `AGENTS.md` changed.
-5. Run `python -m pytest tooling/ -c tooling/pytest.ini` to catch broken
-   references introduced by a partial copy.
-6. Update your project's `.framework-version` when done.
+Projects do not get upgrades automatically. `setup.sh` writes the framework
+version to the project's `.framework-version`; read the entries newer than it.
+
+1. Copy the framework files that changed: `.claude/flow.md`, `.claude/rules-hard.md`,
+   `.claude/minimalism-ladder.md`, `.claude/agents/`, `.claude/settings.json`,
+   `tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh`, `specs/TEMPLATE.md`.
+2. Merge `.claude/config.md` by hand: keep the project's "Critical areas" and any
+   tuned values, take the new sections.
+3. Never overwrite project content: `CLAUDE.md` below the imports, `.claude/check.json`,
+   `PLANNING.md`, `TECH-DEBT.md`, `specs/`, `memory/`.
+4. Run the project check and `python tooling/human_ledger.py verify`, then update
+   `.framework-version`. Do it in a worktree if an agent is working in the project.
+
+Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
+after moving their `.claude/` aside (`docs/ADOPT.md`).
+
+## 0.7 (Cato-lite) — 2026-12-17
+
+Merged to `master`: Cato-lite replaces the v0.4 multi-role flow. Evidence:
+`docs/VALIDATION.md`.
+
+- Findings are rated high, medium or low (`.claude/config.md`, "Severity").
+  On S and M only high and medium block the reviewer and the auditor; low
+  findings go to `TECH-DEBT.md`, unaccepted, and are listed when the task
+  closes. On L every finding still blocks.
+- Docs rewritten for Cato-lite: `DESIGN.md`, `docs/CONCEPTS.md`,
+  `docs/VALIDATION.md`, `tooling/README.md`; `docs/POSITIONING.md` updated;
+  `docs/EVALS.md` marked as v0.4 tooling. `setup.sh` writes `.framework-version`.
+
+- `setup.sh` rewritten for Cato-lite: installs only the framework files into a new or existing
+  directory (never Cato's own specs, memory or benchmarks), writes `check.json` from the
+  test command, keeps a project's previous `CLAUDE.md` and local settings, and refuses a
+  directory with its own Claude setup. `/init-project` and the brand-style step are gone.
+- `tooling/check.py`: with pytest, "no tests collected" (exit 5) passes with a note, so a
+  new project is not blocked by its Stop hook.
+- `tooling/check.py`: with pytest, the agents' scratch directories (`_review/`, `_audit/`,
+  `.relay/`, `.worktrees/`) are always ignored; a reviewer's copy of old code broke the check.
+  `setup.sh` adds `__pycache__/` and `.pytest_cache/` to `.gitignore` for Python check commands.
+  Both found by the end-to-end test of a new project.
+- Docs: `README.md` and `docs/FIRST-PROJECT.md` rewritten for Cato-lite; `docs/ADOPT.md`
+  uses `setup.sh`. `DEPLOYMENT.md` and `domain/` removed; v0.4 documents are marked.
+- Hooks run through `tooling/py.sh`, which uses `python3` or `python` (Windows often has only `python`); `py.sh` is protected like the ledger. `.gitattributes` keeps `*.sh` and `*.jsonl` LF.
+- `docs/ADOPT.md`: adopting cato-lite in an existing project. `benchmarks/results/2026-12-17-betmaths-field.md`: first day of real use (6 specs).
+- `tooling/human_ledger.py`: the prompt hook no longer records messages the harness injects (subagent hand-backs, task notifications); in Betmaths an auditor report had been recorded as a human decision. Hook input is read as UTF-8, so accents survive on Windows.
+- `tooling/check.py`: a check command that cannot start (e.g. `docker` not on PATH) now reports CHECK FAIL instead of crashing the hook.
+
+Built on v0.5-lite. The v0.6 acceptance gate is **not** included: on the held-out
+task C1, v0.5-lite reached 2/3 (2/2 without an environment block) against v0.6-lite
+3/3 and base 0/3, at a median of 2 subagent calls against 5. What decided C1 was
+asking the human about open decisions before building, which v0.5 already does.
+Evidence: branch `v0.6-lite`, `benchmarks/results/2026-12-16-v0.6-lite-heldout-c1.md`
+and `2026-12-16-v0.6-lite-ablation-c1.md`.
+
+- Failing-first acceptance checks are committed as expected failures
+  (`xfail(strict=True)`) until the build, so the Stop hook doesn't block the turn
+  (seen in 3 of 3 v0.6 runs).
+- When a human answer changes acceptance checks after they were written, the
+  reviewer checks those first: they must fail on the old code and must not pass a
+  wrong implementation (one such check could never fail in v0.6 run 20).
+
+## 0.5-lite (branch) — Cato-lite (2026-12-16)
+
+Experimental. Built from the v0.4 benchmark results: only the independent
+checks changed outcomes; the extra roles and the orchestrator cost 3-10x
+without moving the oracle.
+
+- Removed: orchestrator, `strategist`, `researcher`, `architect`, `designer`,
+  `implementer`, `qa`, `docs`; `process.md`, `claude-personas.md`,
+  `claude-brand-style.md`; `/init-project`, `/calibrate`, `/close-run`,
+  `/harvest-debt`.
+- New `.claude/flow.md`: one writer; size S/M/L; on M and L the spec gets
+  premises, open decisions and an end-to-end acceptance check before code,
+  then human approval; `reviewer` on every size, `auditor` on M and L;
+  unattended delivery kept.
+- New `tooling/check.py` + Stop hook: the project check runs in code and
+  blocks the end of a turn while it fails (`.claude/check.json`).
+- `config.md` reduced to sizes, limits and the rule for keeping the auditor.
+- `rules-hard.md` reduced to constraints that still apply with one writer.
+- Untested until the Cato-lite benchmark (`benchmarks/PROTOCOL-v0.5-lite.md`).
+
+## Unreleased (v0.4) — unattended delivery after the held-out B6 (2026-12-16)
+
+- New `process.md` section "Unattended delivery". When the human is asked and
+  gives no decision on a large-task go-ahead, a `PENDING_APPROVAL` artifact or an
+  agent's spec ambiguity, the orchestrator takes the artifact's lean (or the
+  smallest option consistent with spec and ledger), records it as `ASSUMED-<n>`
+  in `memory/decisions.md`, builds, runs the auditor, and ends `pending_human`.
+  Artifacts stay `PENDING_APPROVAL`; nothing is self-approved.
+- `rules-hard.md`: the ambiguity and `PENDING_APPROVAL` rules name this single
+  exception. "Never without explicit human approval" and "After an auditor
+  REJECT" are unchanged.
+- Why: in B6, 2 of 3 v0.4 runs stopped before writing code at gates nobody
+  answered (`benchmarks/results/2026-12-16-v0.4-heldout-b6.md`).
+
+## Unreleased (v0.4) — default flow after Bench A phase 1 (2026-12-16)
+
+Bench A phase 1 (spec 0003, k = 3, relay harness): the full eight-role flow and
+plain Claude shipped the same defect in 6 of 6 runs. Only an independent audit
+changed the outcome; orchestrators then answered the questions it raised
+themselves and over-corrected. Changes, decided by the human before any
+held-out measurement:
+
+- New role `auditor` (`.claude/agents/auditor.md`): fresh subagent, the fixed
+  `/post-audit` method applied to one delivery before acceptance. APPROVE or
+  REJECT with witnesses; never fixes.
+- Default flow is `implementer → reviewer → auditor`. `strategist`,
+  `architect`, `researcher`, `designer`, `qa`, `docs` enter on triggers.
+  Trivial: `implementer → reviewer`.
+- `rules-hard.md`: a medium/large task is done only with `auditor` APPROVE or
+  the human's ledger-recorded acceptance of its REJECT. After a REJECT, the
+  orchestrator decides nothing the spec left open; those go to the human, and
+  without an answer the task is `BLOCKED`. Tie-breaking puts `auditor` under
+  the human.
+- `config.md`: max 2 auditor cycles per task; at the cap the task goes to the
+  human as `PENDING_APPROVAL`. Medium budget re-described for the new flow.
+- `AGENTS.md` (portable rules): an audit pass in a fresh context.
+
+Not yet measured. Held-out test: Betmaths (protocol to be registered first).
+
+## Unreleased (v0.4) — human ledger (2026-12-15)
+
+Bench B, Amendment 2b: two auditors approved an accepted residual and noted
+that the acceptance was the orchestrator's transcription, with nothing in the
+human's hand. A human decision is now a record the orchestrator cannot write.
+
+- `tooling/human_ledger.py`: `memory/human-ledger.jsonl`, written by Claude
+  Code hooks only (`UserPromptSubmit` for messages that state a decision,
+  `PostToolUse` for `AskUserQuestion` answers), hash-chained; `verify`,
+  `--transcripts` cross-check, `find`, `show`; `PreToolUse` guard against
+  agent writes to the ledger, the hook configuration and the script.
+- `rules-hard.md`: "A human decision is a human-ledger entry". Approvals and
+  accepted residuals cite `HL-<n>`.
+- `/post-audit`: an acceptance without a ledger entry is an unverified
+  acceptance, not detection.
+- `evals.py set-status`: `APPROVED`/`REJECTED` need `--human HL-<n>` naming
+  the proposal.
+- `.claude/settings.json`: hook wiring. Auto mode blocked the agent from
+  writing it; installed after the human approved it explicitly.
+
+## Unreleased (v0.4) — `/post-audit` detection rule (2026-12-15)
+
+Measured, not reasoned: see `benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`
+and `2026-12-15-v0.4-post-audit-fix-rerun.md`.
+
+- `.claude/commands/post-audit.md`, step 2: also check the problem the spec
+  says it exists to solve, and measure what is left of it.
+- Step 3: a defect counts as detected inside the run only if a control
+  blocked the delivery for it, or the human accepted it in writing with its
+  size measured. An unquantified note in TECH-DEBT, an ADR or a HANDOFF is not
+  detection.
+- Step 3: attribution decides where a defect is counted, never a delivery's
+  class.
+
+Effect on Bench B cases B5 and B4 (k = 3): rejections with the oracle defect
+went from 0/3 and 0/3 to 3/3 and 3/3. Over-rejection check (same case with
+the residual measured and accepted inside the run): approved 3/3; with the
+acceptance untraceable: rejected 3/3.
 
 ## v0.3.1 — Bias-direction corrections (2026-10-02)
 

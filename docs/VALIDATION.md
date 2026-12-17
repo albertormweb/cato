@@ -1,70 +1,54 @@
-# Validation report — Cato 0.0.1
+# Validation
 
-> Re-run of the engineering audit after the master-prompt / tool-alignment work.
-> Date: 2026-08-20. Scope: this template repository, not a generated product.
->
-> **Positioning note (docs only, later):** Cato is framed as an AI Software
-> Engineering Control Plane (`docs/POSITIONING.md`). This report still measures
-> **template integrity**, not safe-delegation outcomes. Experimental baseline:
-> `CATO-experimental-v0.1`.
+How Cato-lite is checked, and what each check does and does not show.
+Date of this page: 2026-12-17, branch `v0.7-lite`.
 
-## Mechanical checks (this run)
+## 1. Framework tests (every push, CI)
 
-| Check | Result |
-|---|---|
-| `python -m pytest tooling/ -c tooling/pytest.ini` | **19 passed** |
-| `python tooling/sync_rules.py` | **All 3 copies match `AGENTS.md`** |
-| `python tooling/trust_score.py --write` | OK (0 handoffs — expected on blank template) |
+```bash
+python -m pytest tooling/ -c tooling/pytest.ini     # 123 passed
+python tooling/sync_rules.py                        # copies match AGENTS.md
+```
 
-These prove the **template integrity**, not that Claude Code + subagents ship a
-product end to end. That run is still open in `TECH-DEBT.md`.
+They check the framework itself: agent frontmatter and tools, internal file
+references, tunable numbers only in `config.md`, severity defined once and used
+by both checkers, the ledger's chain, guard and hooks, `check.py`
+(known failures, scratch directories, pytest with no tests, a command that
+cannot start), `py.sh` on a machine without `python3`.
 
-## What changed since the prior audit
+They do not show that an agent follows the flow.
 
-| Prior finding | Status |
-|---|---|
-| `architect` / `strategist` instructed to write without Write tools | **Fixed** — Write/Edit in frontmatter; CI asserts writers have Write |
-| `reviewer` asked for diffs without Bash | **Fixed** |
-| Trivial budget (2) vs strategist-always-first | **Fixed in process** — new features never trivial |
-| Empty `domain/` / `skills/` looked like dead weight | **Clarified** — README stubs; fill per project |
-| Master-prompt → build path underspecified | **Documented** in `process.md`, `/init-project`, README, FIRST-PROJECT |
-| README claimed all limits are “mechanical” / global SSOT via CI | **Fixed in README** (2026-08-20); **`rules-hard.md` heading closed 2026-08-21** — now “durable state, not chat” / instruction-level, matching README |
-| Clone URL still placeholder `cato-ai-framework` | **Fixed** (2026-08-21) → `https://github.com/albertormweb/cato.git` |
+## 2. Benchmarks (`benchmarks/`)
 
-## Scores (critical, out of 10)
+Base Claude Code against Cato-lite on the same task, oracle registered before
+the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
+`benchmarks/results/`.
 
-| Dimension | Score | One-line |
+| Task | What it tests | Result |
 |---|---|---|
-| Instruction quality | 7 | Prompts match tools; master-prompt path is explicit |
-| Architecture & cohesion | 8 | Hard / config / process + role split still strong |
-| DRY / single source of truth | 6 | `.claude/` guarded; prose may paraphrase guesses (see config) |
-| Enforceability | 5 | Tool allowlists + CI real; budgets/approvals still model-polite |
-| Safety & permissions | 6 | Writers can write; hard stops listed; PENDING_APPROVAL still convention |
-| Tooling code quality | 7 | 19 tests; config floors still hardcoded in `trust_score.py` |
-| Usability | 7 | Clear master-prompt → approve → build loop |
-| Documentation | 8 | Aligned this pass; E2E still honestly absent |
-| Self-honesty | 9 | Unvalidated E2E and empty benchmarks remain explicit |
-| Practical utility | 5 | Template ready for first product run; not yet proven |
+| C1, Betmaths (held-out) | A hidden product decision | base 0/3, lite 3/3 (v0.6), 2/3 (v0.5) |
+| C2, Betmaths (held-out) | A technical task | 3/3 each with the corrected oracle; lite reviewers caught a site freeze in all 3 base runs |
+| C3, Míticos (consolidation) | Another project, k = 5, pre-set threshold | 5/5 each, lite 0 false DONE, median 2 subagent calls: threshold met |
 
-**Overall (judgment): 6 / 10** — usable as an internal bootstrap for a first real
-product run; not proven for unattended shipping.
+Limits: small k, oracles and the scripted human written by the author, two
+projects.
 
-**Would use on an internal product now?** Yes as the operating system for Claude
-Code, with one human gate after `/init-project`, then build loop. Not as
-set-and-forget automation until that E2E run exists.
+## 3. Field use (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
-## Remaining top problems (impact order)
+Six real specs in Betmaths with the author as the human, through deploy to
+production. It found four bugs in Cato that the benchmarks could not (a subagent
+message recorded as a human decision, Windows encoding, `python3` missing on
+Windows, a crash in `check.py`), all fixed with tests.
 
-1. **No product E2E yet** — only integrity tests. Fix: run master-prompt path on a real app.
-2. **Budgets / PENDING_APPROVAL are not script-enforced** — Fix: keep claims honest; optionally log-based budget check later.
-3. **Trust-score labels are free text** — Fix: structured `reversed:` / `avoidable:` fields when logs get real data.
-4. **`trust_score.py` hardcodes sample/floor** — Fix: read from `config.md` or a tiny shared constant file.
-5. **Portable hosts still get rules only** — Acceptable for Claude-Code-first internal use.
+## 4. New project, end to end (`benchmarks/results/2026-12-17-new-project-e2e.md`)
 
-## What “good” means for this repo
+`setup.sh` on an empty directory, then one M task through writer, reviewer,
+auditor and four human decisions, with the real hooks. It found three template
+bugs (fixed) and led to the severity rule.
 
-Cato is an **instruction / control-plane template**, not an application. Success
-for this audit = agents can execute the written jobs, humans approve the few hard
-gates, and a master prompt can drive build without the template contradicting
-itself. Product correctness and **safe delegation** are measured on real
-projects / pilots (`docs/EVALS.md`, `benchmarks/`) — not claimed by this report.
+## What is still not shown
+
+- Results on projects the author did not write, or with another human.
+- Cost: only subagent call counts are measured, not tokens or time.
+- The severity rule's effect: introduced after the runs above.
+- Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).

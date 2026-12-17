@@ -1,60 +1,58 @@
 # Design
 
-> Framework design for **Cato** (this repository). Edited only by the `architect`
-> agent for structural changes, with an ADR when non-trivial. Product apps
-> generated from this template replace this file via `/init-project`.
+How Cato-lite is built and why each piece is there. The flow itself is
+`.claude/flow.md`; the evidence is in `benchmarks/results/`.
 
-CATO is positioned as an **AI Software Engineering Control Plane** (Harness
-Engineering applied to coding agents). This file describes the **template
-architecture as implemented**, not proven product outcomes. Thesis and honesty
-labels: `docs/POSITIONING.md`, `README.md`.
+## What it is
 
-## Stack
+Markdown instructions that Claude Code reads (`CLAUDE.md`, `.claude/`), two small
+Python scripts that enforce what instructions cannot (`tooling/check.py`,
+`tooling/human_ledger.py`), and Claude Code hooks that run them
+(`.claude/settings.json`, through `tooling/py.sh`). No service, no package, no
+runtime of its own. `AGENTS.md` carries the same rules for other agent hosts,
+without the hooks.
 
-- **Product surface:** Markdown instructions consumed primarily by Claude Code
-  (orchestrator + subagents), plus a portable subset via `AGENTS.md` for other
-  hosts. Claude Code is the current execution environment, not the conceptual
-  definition of Cato.
-- **Optional enforcement:** Python 3 + pytest under `tooling/` (trust score,
-  ruleset sync, structure tests, evals instrumentation). CI runs those checks.
-- **Not in scope as a runtime:** no application server, no package to install for
-  end users of generated products; not an observability SaaS.
+## Pieces
 
-## Main modules
+| Piece | Where | Why it exists |
+|---|---|---|
+| One writer | `.claude/flow.md` | Coordinators and specialist roles (v0.4) added cost without changing outcomes in Bench A |
+| Size S/M/L | `.claude/config.md` | Spends review and human time where a task can go wrong |
+| Spec before code (M/L): premises, open decisions, failing acceptance checks | `.claude/flow.md`, `specs/TEMPLATE.md` | Base Claude Code built the wrong thing when a product decision was hidden (C1: 0/3); asking first fixed it (3/3) |
+| Human ledger | `tooling/human_ledger.py`, `memory/human-ledger.jsonl` | A decision is the human's only if a hook recorded it; agents cannot write it. Without it, "the human approved" is just text |
+| Unattended delivery (`ASSUMED-n`, `pending_human`) | `.claude/flow.md` | Base runs said DONE without approval in every benchmark; lite runs never did |
+| `reviewer`, every size, fresh subagent | `.claude/agents/reviewer.md` | Caught a site-freezing route in all three C2 base deliveries, and weak tests in Betmaths |
+| `auditor`, M/L, fresh subagent, verifies the goal | `.claude/agents/auditor.md` | Caught defects the tests and the reviewer passed (Bench A, B6). Kept on probation: `.claude/config.md` |
+| Severity (high/medium/low) | `.claude/config.md` | Low findings alone cost three review rounds on a small task; on S and M they go to `TECH-DEBT.md` instead of blocking |
+| Project check in a Stop hook | `tooling/check.py`, `.claude/check.json` | "Tests pass" becomes a fact the turn cannot end without |
+| Hard rules | `.claude/rules-hard.md` | The few constraints that must not be retuned (no self-approval, human gates) |
+| Minimalism ladder | `.claude/minimalism-ladder.md` | The reviewer flags over-building as a defect |
+| `setup.sh` | repository root | Installs only the framework files, in new or existing projects |
 
-| Area | Responsibility |
-|---|---|
-| `.claude/rules-hard.md` | Non-tuneable constraints (approvals, no self-validation) |
-| `.claude/config.md` | Single place for budgets, retries, loop caps, coverage floors |
-| `.claude/process.md` | Autonomy, master-prompt build, loop mode, dry-run, observability |
-| `.claude/claude-orchestrator.md` | Coordinator behaviour and HANDOFF protocol |
-| `.claude/agents/*.md` | Eight specialists with tools matching their write/read jobs |
-| `.claude/commands/` | `/init-project`, `/harvest-debt`, `/calibrate`, `/close-run`, `/post-audit` |
-| `memory/` | ADRs, session log, agent audit log, generated trust score |
-| `tooling/` | Scripts + tests that enforce what prose cannot |
-| `docs/` | Positioning, concepts, first-project, evals, validation |
-| `domain/`, `.claude/skills/` | Per-project fill (stubs only in the template) |
+## Decisions
 
-## Key architectural decisions
+1. **Keep only what changed outcomes.** Every piece above has a benchmark or
+   field result behind it; pieces without one were removed in v0.5
+   (`CHANGELOG.md`). The v0.6 acceptance gate was measured and dropped.
+2. **Limits in code where possible.** The project check and the ledger are
+   scripts run by hooks, not promises in prose. The rest (sizing, asking
+   first, not self-approving) stays instruction-level, and the docs say so.
+3. **Fresh context for checkers.** The reviewer and the auditor never see the
+   writer's reasoning, only the spec, the diff and the data.
+4. **Tunable numbers in one file.** `.claude/config.md`; structure tests fail if
+   a number is restated elsewhere.
+5. **Honest about tamper resistance.** The ledger is hash-chained and guarded,
+   so edits are evident, not impossible: agents run as the same OS user.
 
-1. **Instructions are the product.** Judge markdown as code: cohesion, SSOT,
-   tool/frontmatter consistency.
-2. **Hard vs config vs process.** Calibration may retune numbers; it must not
-   quietly rewrite constraints.
-3. **No self-approval.** Implementer ≠ qa ≠ reviewer; only the human moves
-   `PENDING_APPROVAL` → `APPROVED`.
-4. **Master-prompt build.** One descriptive prompt bootstraps MVP cut + design;
-   one human gate; then agents drain `PLANNING.md` with hard stops only.
-5. **Isolated subagent context + summary HANDOFFs.** Cost control and role
-   separation; full transcripts do not cross agents.
-6. **Mechanical where we can, honest where we cannot.** CI/tool allowlists/scripts
-   for sync, structure, score math; budgets and approval labels remain
-   orchestrator discipline until proven otherwise.
+## Out of scope
 
-## Out of scope (for now)
+- Unattended merge to `master` or deploy without a human decision.
+- Hosts other than Claude Code getting hooks or subagent isolation.
+- Measuring cost per task beyond subagent call counts.
 
-- Selling Cato as a hosted product
-- Guaranteeing unattended merge-to-`master` without a human
-- Non-Claude-Code hosts getting full subagent isolation
-- Published benchmark numbers (method only, in `benchmarks/`)
-- A dedicated content-production agent (see `TECH-DEBT.md`)
+## History
+
+v0.4 (multi-role: orchestrator, architect, implementer, qa and others) is in git
+history and summarised in `CHANGELOG.md`. `docs/EVALS.md` and `tooling/evals.py`,
+`tooling/trust_score.py` are its measurement tooling, kept but not part of the
+lite flow.

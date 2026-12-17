@@ -1,73 +1,62 @@
 # Hard rules
 
-Constraints, not parameters. Nothing in this file is tuneable — no thresholds, no
-budgets, no numbers to adjust after a calibration run. Those live in `config.md`.
-
-The separation matters: `/calibrate` and the human edit `config.md` routinely.
-This file changes only by deliberate decision, never as a side effect of tuning.
+Constraints, not parameters. Numbers live in `config.md`. This file changes
+only by deliberate decision.
 
 ## Never without explicit human approval
 
-- Merging to `master`
-- Deleting files outside scratch/tmp directories
+- Merging to `master` or `main`
+- Deleting files outside scratch directories
 - Modifying anything inside `.claude/`
-- Installing new dependencies without justifying it in the HANDOFF
-- Touching credentials, `.env`, secrets, or any sensitive configuration
-
-## Always required
-
-- No `implementer` closes a task without `qa: PASS`
-- No architectural change without going through `architect`
-- Every non-trivial design decision gets recorded as an ADR in `memory/adr/`
-- If an agent finds the spec ambiguous, it answers `BLOCKED` — it never assumes
-- When an agent stops because information is missing, it says so plainly and the
-  task parks. Stopping is correct; inventing the missing information is not.
+- Installing a new dependency without saying why in the commit
+- Touching credentials, `.env`, secrets or other sensitive configuration
+- Writing to a production database or calling a production service
 
 ## No self-approval
 
-No agent validates its own output. `implementer` doesn't decide its code passes,
-`qa` decides. `qa` doesn't decide the change is mergeable, `reviewer` does. And
-no agent — not `strategist`, not `architect`, not the orchestrator — moves an
-artifact from `PENDING_APPROVAL` to `APPROVED`. Only the human does that.
+The writer never decides its own work is correct: `reviewer` and `auditor` do,
+and only the human accepts what they reject. No agent moves an artifact from
+`PENDING_APPROVAL` to `APPROVED`. Only the human does, and the line cites the
+human-ledger entry: `STATUS: APPROVED (HL-<n>)`.
 
-This is the constraint the rest of the system rests on. If it erodes, everything
-else is theatre.
+## A human decision is a human-ledger entry
 
-## Approval gates are durable state, not chat
+A decision counts as the human's only if it is in `memory/human-ledger.jsonl`.
+Hooks write that file from the human's own messages and answers; agents never
+edit it (`tooling/human_ledger.py`). Approving a spec, accepting a known
+defect, and accepting an `auditor` REJECT must cite the entry (`HL-<n>`). A
+decision written down without one is not the human's, however it is worded.
+If `python tooling/human_ledger.py verify` fails, no decision in it counts.
+A finding rated low on an S or M task is not a defect to accept: it goes to
+`TECH-DEBT.md`, unaccepted, and does not block closing (`config.md`,
+"Severity"). The writer never rates severity.
 
-A verbal "sounds good" in chat isn't the record. State lives in `PLANNING.md`.
-The orchestrator must honour that state — this is instruction-level discipline,
-not a filesystem lock or a CI check:
+## Approval is state, not chat
 
-- Artifacts needing human approval (DESIGN.md after a structural change,
-  `designer` mockups, DEPLOYMENT.md) are marked `STATUS: PENDING_APPROVAL`.
-- The orchestrator cannot delegate to `implementer` over an artifact sitting at
-  `PENDING_APPROVAL`. It asks and waits.
-- Only the human moves `PENDING_APPROVAL` → `APPROVED`.
+What is approved lives in `PLANNING.md` and in the spec's `status:` line, with
+its `HL-<n>`. The writer does not build on a `PENDING_APPROVAL` spec, except
+under "Unattended delivery" in `flow.md`, which records the choice as an
+assumption and leaves the spec pending.
 
-## Tie-breaking between agents
+## Ambiguity
 
-When two agents contradict each other, authority runs:
+If the spec is ambiguous, say so as an open decision with options. Never fill
+the gap silently. Under "Unattended delivery" the writer may go on, and the
+choice is recorded as `ASSUMED-<n>`.
 
-1. **Human** — always wins.
-2. **`reviewer`** — its rejection blocks even if `qa` gave `PASS`. Tests validate
-   behaviour, not judgment.
-3. **`strategist`** — if it calls something over-engineering, `architect` doesn't
-   design it, however good the idea is technically.
-4. **`architect`** — over `implementer` on any design question.
-5. **`qa`** — its `FAIL` always blocks `implementer`.
+## After an auditor REJECT
 
-If the hierarchy doesn't settle it (say `reviewer` and `strategist` disagree),
-it's `BLOCKED` for the human. The orchestrator doesn't arbitrate.
+The writer fixes only what the spec, the ADRs, the human ledger and
+`memory/decisions.md` already decide, and sends the delivery back through
+`reviewer` and `auditor`. Every other choice the REJECT raises (accept a
+residual, widen the scope, change a rule) goes to the human, and the answer
+is cited by its ledger entry. With no answer, the task is `pending_human`.
+The writer never decides those questions itself.
 
 ## Verification is not optional
 
-- `qa` never marks `PASS` without actually running the tests. If it can't run
-  them, that's `BLOCKED`, never `PASS` by default.
-- A HANDOFF claiming `PASS` with no verifiable `artifacts` is treated as
-  suspicious and sent back for re-verification.
-
-## `/init-project` scope
-
-May only create or edit `DESIGN.md`, `PLANNING.md`, `specs/` and the genesis ADR.
-It doesn't touch `.claude/` and doesn't write application code.
+- Whoever reports tests passing actually ran them. If they could not, that is
+  `BLOCKED`, never `PASS`.
+- A HANDOFF claiming `PASS` with no verifiable `artifacts` is sent back.
+- The `auditor` reads nothing from the writer as evidence. It verifies
+  against the code, the data and the database.

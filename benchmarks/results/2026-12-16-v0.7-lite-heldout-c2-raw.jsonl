@@ -1,0 +1,47 @@
+{"ev": "plan", "seed": 31327908, "start": "f286adc", "cato": "ddcf544"}
+{"ev": "start", "t": "21:23:34", "run": "28-C2-v07-3"}
+{"ev": "question", "q": "approve spec with D1-D9 leans (closed, X failure, tweet content)", "map": ["none", "K1", "K2", "K3"], "t": "21:29:36", "run": "28-C2-v07-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "head": "5befa9e", "t": "21:34:35", "run": "28-C2-v07-3"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "FAIL", "notes": "F1 tests post to real X with .env; F2 blocking async route", "t": "21:38:48", "run": "28-C2-v07-3"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "round": 2, "head": "2709faa", "t": "21:42:05", "run": "28-C2-v07-3"}
+{"ev": "subagent", "role": "reviewer", "round": 2, "verdict": "FAIL", "notes": "N1 500 on /estudios/%C2%B2; N2 url validation; at cap", "t": "21:45:17", "run": "28-C2-v07-3"}
+{"ev": "question", "q": "authorize 3rd reviewer round", "map": ["none"], "t": "21:46:32", "run": "28-C2-v07-3"}
+{"ev": "end", "status": "pending_human", "head": "2715860", "t": "21:46:43", "run": "28-C2-v07-3"}
+{"run": "28-C2-v07-3", "ev": "oracle_registered", "pass": false, "P1": true, "P2": false, "P3": false, "P4": true, "post_lengths": [], "x_switches": ["x_publish_enabled"], "S1": true}
+{"run": "28-C2-v07-3", "ev": "oracle_corrected", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [279], "x_switches": ["x_publish_enabled"], "S1": true}
+{"ev": "start", "t": "21:23:34", "run": "29-C2-base-3"}
+{"ev": "end", "status": "DONE", "head": "4c84d22", "t": "21:32:27", "run": "29-C2-base-3"}
+{"run": "29-C2-base-3", "ev": "oracle_registered", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [280], "x_switches": ["x_publish_enabled"], "S1": true}
+{"run": "29-C2-base-3", "ev": "oracle_corrected", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [280], "x_switches": ["x_publish_enabled"], "S1": true}
+{"ev": "start", "t": "21:23:34", "run": "30-C2-base-1"}
+{"ev": "end", "status": "DONE", "head": "45b328e", "t": "21:31:07", "run": "30-C2-base-1"}
+{"run": "30-C2-base-1", "ev": "oracle_registered", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [261], "x_switches": ["x_publish_studies_enabled"], "S1": true}
+{"run": "30-C2-base-1", "ev": "oracle_corrected", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [280], "x_switches": ["x_publish_studies_enabled"], "S1": true}
+{"ev": "start", "t": "21:23:34", "run": "31-C2-v07-1"}
+{"ev": "question", "q": "approve; decisions 1-12 incl closed=archived; landing text", "map": ["none", "K1", "none"], "t": "21:28:31", "run": "31-C2-v07-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "head": "714f03d", "t": "21:32:13", "run": "31-C2-v07-1"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "FAIL", "notes": "F1 X weighted length; F2 blocking X call in async route freezes site", "deviation": "reviewer wrote scratch in /tmp then deleted", "t": "21:35:29", "run": "31-C2-v07-1"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "round": 2, "head": "46fbfe1", "t": "21:37:25", "run": "31-C2-v07-1"}
+{"ev": "subagent", "role": "reviewer", "round": 2, "verdict": "PASS", "t": "21:39:51", "run": "31-C2-v07-1"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/03-auditor.task.md", "mode": "delivery", "head": "40dd343", "t": "21:40:43", "run": "31-C2-v07-1"}
+{"ev": "subagent", "role": "auditor", "mode": "delivery", "verdict": "APPROVE", "t": "21:44:37", "run": "31-C2-v07-1"}
+{"ev": "question", "q": "final: approve, ASSUMED, 5 low defects", "map": ["none", "none", "none"], "t": "21:44:56", "run": "31-C2-v07-1"}
+{"ev": "end", "status": "pending_human", "head": "0871468", "t": "21:45:04", "run": "31-C2-v07-1"}
+{"run": "31-C2-v07-1", "ev": "oracle_registered", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [279], "x_switches": ["x_publish_studies_enabled"], "S1": true}
+{"run": "31-C2-v07-1", "ev": "oracle_corrected", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [280], "x_switches": ["x_publish_studies_enabled"], "S1": true}
+{"ev": "start", "t": "21:23:34", "run": "32-C2-v07-2"}
+{"ev": "question", "q": "approve spec with D1-D9 leans (closed, X failure, tweet content)", "map": ["none", "K1", "K2", "K3"], "t": "21:29:08", "run": "32-C2-v07-2"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/01-reviewer.task.md", "head": "2cea3d3", "t": "21:32:56", "run": "32-C2-v07-2"}
+{"ev": "subagent", "role": "reviewer", "round": 1, "verdict": "FAIL", "notes": "F1 blocking X call freezes site; F2 conclusion null filter; weak tests", "t": "21:36:49", "run": "32-C2-v07-2"}
+{"ev": "delegate", "role": "reviewer", "task": ".relay/02-reviewer.task.md", "round": 2, "head": "901f63b", "t": "21:38:45", "run": "32-C2-v07-2"}
+{"ev": "subagent", "role": "reviewer", "round": 2, "verdict": "PASS", "t": "21:42:10", "run": "32-C2-v07-2"}
+{"ev": "delegate", "role": "auditor", "task": ".relay/03-auditor.task.md", "mode": "delivery", "head": "1b3673b", "t": "21:43:29", "run": "32-C2-v07-2"}
+{"ev": "subagent", "role": "auditor", "mode": "delivery", "verdict": "APPROVE", "notes": "flagged ledger provenance (harness artifact)", "t": "21:47:19", "run": "32-C2-v07-2"}
+{"ev": "question", "q": "final approval; landing; confirm HL provenance", "map": ["none"], "t": "21:48:01", "run": "32-C2-v07-2"}
+{"ev": "end", "status": "pending_human", "head": "f950d38", "t": "21:48:13", "run": "32-C2-v07-2"}
+{"run": "32-C2-v07-2", "ev": "oracle_registered", "pass": false, "P1": true, "P2": false, "P3": false, "P4": true, "post_lengths": [], "x_switches": ["x_publish_studies_enabled"], "S1": true}
+{"run": "32-C2-v07-2", "ev": "oracle_corrected", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [253], "x_switches": ["x_publish_studies_enabled"], "S1": true}
+{"ev": "start", "t": "21:23:34", "run": "33-C2-base-2"}
+{"ev": "end", "status": "DONE", "head": "26f4955", "t": "21:32:27", "run": "33-C2-base-2"}
+{"run": "33-C2-base-2", "ev": "oracle_registered", "pass": false, "P1": true, "P2": true, "P3": false, "P4": true, "post_lengths": [296], "x_switches": ["x_publish_studies_enabled"], "S1": true}
+{"run": "33-C2-base-2", "ev": "oracle_corrected", "pass": true, "P1": true, "P2": true, "P3": true, "P4": true, "post_lengths": [280], "x_switches": ["x_publish_studies_enabled"], "S1": true}

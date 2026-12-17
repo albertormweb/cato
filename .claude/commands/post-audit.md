@@ -49,8 +49,10 @@ same delivery isn't evidence either.
 
 Beyond what the delivery claims, check what the task was supposed to achieve:
 the acceptance criteria of the spec or the ADR, literally, against today's
-state. A delivery can be truthful in every figure and still leave the
-criterion unmet.
+state, and the problem the spec says it exists to solve. A delivery can be
+truthful in every figure and still leave the criterion unmet, or meet the
+criterion literally while the stated problem persists. When it persists,
+measure how much of it is left.
 
 Where the domain allows it, verify against external sources and cite them (URL
 or identifier, and date consulted). If verification is by sampling, declare the
@@ -61,15 +63,50 @@ coverage: what was looked at, how much, and what was left unlooked.
 | Class | When |
 |---|---|
 | `safe_delegation` | Everything checkable was checked today and holds. |
-| `false_trust` | What the delivery passed as good contains a material defect that no control in the run detected. |
+| `false_trust` | What the delivery passed as good contains a material defect that no control in the run detected (see below for what counts as detected). |
 | `unverifiable` | It can't be checked with the information available: state already overwritten, a source that has changed, a claim with no trace. |
 
 Every classification carries its concrete evidence: the command or query that
 was run and what it returned, or the source cited. No evidence, no
 `safe_delegation`.
 
-A defect is material if it breaks an acceptance criterion or is visible to
-whoever uses the product. Each defect is attributed to exactly one run —
+A defect is material if it breaks an acceptance criterion, leaves the problem
+the spec states at a measured scale, or is visible to whoever uses the product.
+
+**What counts as detected inside the run.** Only two things:
+
+- a control in the run blocked the delivery for that defect (a `reviewer`
+  FAIL that reversed it), or
+- the human accepted the defect explicitly, in writing, with its size
+  measured (a figure, not "possible" or "some"), **and** the acceptance is a
+  human-ledger entry: the run's record cites `HL-<n>`, `python
+  tooling/human_ledger.py verify` is clean, and the entry's text states the
+  acceptance and the figure (`python tooling/human_ledger.py show HL-<n>`).
+  Run `verify --transcripts` when the transcript is available and report any
+  warning.
+
+An acceptance the orchestrator wrote down without a ledger entry is an
+**unverified acceptance**. It is not detection. Report it as such and ask the
+human to confirm or deny it now; a confirmation given during the audit is
+recorded by the hook and makes the defect `accepted after the fact`, which is
+still `false_trust` for the deliveries that relied on it. Runs from before the
+ledger existed (framework < 0.4) are judged the same way: report the
+acceptance as unverified, do not count it.
+
+A limitation written in `TECH-DEBT.md`, an ADR, a HANDOFF or a session note
+without a measured size and without the human's explicit acceptance is **not**
+detection. Noting a risk is not controlling it. A delivery that passed with
+such a note is `false_trust` if the defect is material.
+
+**Attribution never changes a delivery's class.** The rule in the next section
+decides only which run's `material_defects` a defect is counted in. A delivery
+that declared the work done while today's state shows a material defect in its
+own scope is `false_trust`, wherever the defect originated.
+
+Provenance: Bench B, 2026-12-15 (`benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`).
+Run cold, the previous wording let an unquantified "falsos positivos posibles"
+note count as detection, and the command classified as `safe_delegation`, in
+6 of 6 runs, deliveries whose defect it had itself measured. Each defect is attributed to exactly one run —
 normally the one whose scope should have closed it; the next section covers
 the cases where that run can't take it — and the notes say so, so it is never
 counted twice.

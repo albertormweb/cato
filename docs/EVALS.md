@@ -1,5 +1,7 @@
 # Evals v0.1 and Feedback Loop v0
 
+> **v0.4 measurement tooling.** `tooling/evals.py`, `trust_score.py` and `/post-audit` still work, but the Cato-lite flow does not use them and `setup.sh` does not install them. How Cato-lite is measured now: `docs/VALIDATION.md`.
+
 Experimental measurement for CATO’s control-plane hypothesis: whether structured
 Harness Engineering can increase **delegation** to coding agents while reducing
 **human supervision** without raising defects, regressions, or **false trust**.
@@ -148,13 +150,17 @@ Task → record run → report / feedback → (optional) propose → human statu
    from the human (intervention log / explicit flags).
 2. `python tooling/evals.py feedback <task_id>` — hypothesis language only.
 3. Pattern with enough evidence → `propose` (`PROPOSED` only).
-4. Human: `set-status IMP-001 APPROVED|REJECTED`
+4. Human: writes "APPROVE IMP-001" (or reject) in the session; the hook
+   records it as `HL-<n>`. Then `set-status IMP-001 APPROVED --human HL-<n>`.
 
 ### Human approval / freeze
 
 `PROPOSED` proposals **never** modify `.claude/`, prompts, `CLAUDE.md`, or
 rules. `set-status` only updates `memory/evals/proposals.jsonl`. Applying an
 `APPROVED` change is a separate deliberate human edit — **not** built in.
+`APPROVED` and `REJECTED` are refused without `--human HL-<n>`, an entry of
+`memory/human-ledger.jsonl` that names the proposal (see
+`tooling/human_ledger.py`).
 During the first experiment, store proposals but **do not apply** them (Cato
 frozen).
 
@@ -179,5 +185,5 @@ python tooling/evals.py post-audit --file audit.json
 python tooling/evals.py metrics
 python tooling/evals.py feedback DEV-142
 python tooling/evals.py propose --file proposal.json
-python tooling/evals.py set-status IMP-001 APPROVED --note "apply manually later — not now"
+python tooling/evals.py set-status IMP-001 APPROVED --human HL-7 --note "apply manually later — not now"
 ```

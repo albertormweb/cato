@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 import evals as ev
+import human_ledger as hl
 
 
 @pytest.fixture
@@ -22,6 +23,10 @@ def eval_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(ev, "PROPOSALS_PATH", props)
     monkeypatch.setattr(ev, "INTERVENTIONS_PATH", interventions)
     monkeypatch.setattr(ev, "POST_AUDITS_PATH", post_audits)
+    ledger = tmp_path / "human-ledger.jsonl"
+    monkeypatch.setattr(ev, "HUMAN_LEDGER_PATH", ledger)
+    for text in ("APPROVE IMP-001", "reject IMP-002", "approve IMP-ENC"):
+        hl.append_entry(source="prompt", text=text, path=ledger)
     return {
         "runs": runs,
         "props": props,
@@ -420,6 +425,7 @@ def test_proposal_persists_and_unapproved_does_not_modify_claude(
         "IMP-001",
         "APPROVED",
         note="ok to apply manually later",
+        human_ref="HL-1",
         proposals_path=props,
         framework_root=tmp_path,
     )
@@ -440,7 +446,7 @@ def test_rejected_proposal_also_leaves_framework_alone(eval_paths, tmp_path: Pat
             "proposed_change": "change config",
         }
     )
-    ev.set_proposal_status("IMP-002", "REJECTED", framework_root=tmp_path)
+    ev.set_proposal_status("IMP-002", "REJECTED", human_ref="HL-2", framework_root=tmp_path)
     assert claude_file.read_text(encoding="utf-8") == "70%\n"
 
 
@@ -587,7 +593,7 @@ def test_cli_set_status_message_is_ascii_on_cp1252_stdout(eval_paths, monkeypatc
         }
     )
     out = _cp1252_stdout(monkeypatch)
-    assert ev.main(["set-status", "IMP-ENC", "APPROVED"]) == 0
+    assert ev.main(["set-status", "IMP-ENC", "APPROVED", "--human", "HL-3"]) == 0
     _assert_clean_cp1252(out, "IMP-ENC -> APPROVED")
 
 
@@ -607,3 +613,52 @@ def test_cli_ledger_text_is_escaped_not_lost_on_cp1252_stdout(eval_paths, monkey
     assert ev.main(["feedback", "T-enc2"]) == 0
     text = _read_out(out)
     assert "snowman " + chr(92) + "u2603 in ledger text" in text
+
+
+def _proposal(pid):
+    ev.record_proposal(
+        {
+            "id": pid,
+            "observed_pattern": "p",
+            "evidence_task_ids": ["A", "B", "C"],
+            "evidence_count": 3,
+            "confidence": "MEDIUM",
+            "counterexamples": [],
+            "proposed_change": "c",
+            "expected_benefit": "b",
+            "risk": "r",
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "ref, match",
+    [
+        (None, "human decision"),
+        ("HL-9", "not in the human ledger"),
+        ("HL-2", "does not mention"),
+        ("the human said yes", "not a ledger id"),
+    ],
+)
+def test_approval_without_a_valid_human_citation_is_refused(eval_paths, ref, match):
+    _proposal("IMP-001")
+    with pytest.raises(ValueError, match=match):
+        ev.set_proposal_status("IMP-001", "APPROVED", human_ref=ref)
+    assert ev._read_jsonl(eval_paths["props"])[0]["status"] == "PROPOSED"
+
+
+def test_approval_cites_the_ledger_entry(eval_paths):
+    _proposal("IMP-001")
+    row = ev.set_proposal_status("IMP-001", "APPROVED", human_ref="HL-1")
+    assert row["status"] == "APPROVED" and row["human_ref"] == "HL-1"
+
+
+def test_back_to_proposed_needs_no_citation(eval_paths):
+    _proposal("IMP-001")
+    assert ev.set_proposal_status("IMP-001", "PROPOSED")["status"] == "PROPOSED"
+
+
+def test_cli_refuses_approval_without_citation(eval_paths, capsys):
+    _proposal("IMP-001")
+    assert ev.main(["set-status", "IMP-001", "APPROVED"]) == 2
+    assert "refused" in capsys.readouterr().err

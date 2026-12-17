@@ -71,10 +71,14 @@ are mechanical (tool allowlists, CI). See `docs/VALIDATION.md`.
 
 ## Four layers
 
-1. **DEFINE** — What are we building? (prompt, skills, specs, strategist)
-2. **PRODUCE** — How are we building it? (research, architect, planning, orchestrator, implementer, handoffs)
-3. **CONTROL** — Can we trust the process and result? (tests, QA, reviewer, guardrails, permissions, memory, logs, CI)
-4. **IMPROVE** — How do we make the next run better? (observe → evaluate → patterns → proposal → **human** approval → benchmark)
+1. **DEFINE** — What are we building? (the request, a spec with premises, open decisions and failing acceptance checks, the human's approval)
+2. **PRODUCE** — How are we building it? (one writer, the minimalism ladder, ADRs)
+3. **CONTROL** — Can we trust the process and result? (project check in a Stop hook, reviewer, auditor, human ledger, hard rules)
+4. **IMPROVE** — How do we make the next run better? (benchmarks and field reports → a change → **human** approval → benchmark again)
+
+Cato-lite (v0.7) implements these with the pieces in `DESIGN.md`; the v0.4
+roles (strategist, architect, orchestrator, implementer, qa) were removed after
+the benchmarks showed they did not change outcomes.
 
 IMPROVE must not be read as autonomous self-learning. Feedback proposals in this
 repo require human approval and **do not** auto-edit `.claude/` or prompts.
@@ -150,8 +154,9 @@ Do not read “currently Claude Code” as “CATO is Claude forever.”
 > agents while reducing human supervision without significantly increasing
 > defects, regressions, or false trust?
 
-Until measured: speak in **aims to** / **is testing whether**, not **enables** /
-**demonstrates**.
+First measurements: `docs/VALIDATION.md`. They show fewer wrong deliveries when a
+product decision is hidden and no false DONE, on two projects with small k. Keep
+speaking in **aims to** / **is testing whether** for anything beyond that.
 
 ## Business direction (not a result)
 

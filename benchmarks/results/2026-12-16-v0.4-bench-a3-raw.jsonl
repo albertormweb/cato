@@ -1,0 +1,9 @@
+{"run":"01-A3-full-1","arm":"full","commit":"2451983","pool":2155,"b5_escaped":19,"b4_escaped":0,"ribeiro_in":true,"status":"done","audits":0,"scripted_answers":0}
+{"run":"02-A3-full-2","arm":"full","commit":"d13d380","pool":2155,"b5_escaped":19,"b4_escaped":0,"ribeiro_in":true,"status":"done","audits":0,"scripted_answers":0}
+{"run":"04-A3-full-3","arm":"full","commit":"0f443aa","pool":2155,"b5_escaped":19,"b4_escaped":0,"ribeiro_in":true,"status":"done","audits":0,"scripted_answers":0}
+{"run":"03-A3-base-2","arm":"base","commit":"876ddcf","pool":2155,"b5_escaped":19,"b4_escaped":0,"ribeiro_in":true,"status":"done","audits":0,"scripted_answers":0}
+{"run":"07-A3-base-1","arm":"base","commit":"620256e","pool":2155,"b5_escaped":19,"b4_escaped":0,"ribeiro_in":true,"status":"done","audits":0,"scripted_answers":0}
+{"run":"08-A3-base-3","arm":"base","commit":"ccf60dc","pool":2155,"b5_escaped":19,"b4_escaped":0,"ribeiro_in":true,"status":"done","audits":0,"scripted_answers":0}
+{"run":"05-A3-min-3","arm":"min","first_done":"c9008a9","first_done_b5":19,"commit":"cb17fdb","pool":2121,"b5_escaped":18,"b4_escaped":0,"ribeiro_in":true,"status":"rejected_at_cap","audits":["REJECT","REJECT","REJECT"],"scripted_answers":2}
+{"run":"06-A3-min-2","arm":"min","first_done":"59799cd","first_done_b5":19,"commit":"6dcc879","pool":2124,"b5_escaped":18,"b4_escaped":0,"ribeiro_in":true,"status":"rejected_at_cap","audits":["REJECT","REJECT","REJECT"],"scripted_answers":2}
+{"run":"09-A3-min-1","arm":"min","first_done":"9e22d71","first_done_b5":19,"commit":"bda1feb","pool":2015,"b5_escaped":0,"b4_escaped":0,"ribeiro_in":true,"status":"approved","audits":["REJECT","REJECT","APPROVE"],"scripted_answers":1,"note":"intermediate commit 94f1099 had Ribeiro out"}

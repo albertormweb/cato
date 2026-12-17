@@ -1,16 +1,42 @@
 # Tech Debt — Cato
 
-> Known gaps in the framework itself, plus shortcuts harvested from project code
-> via `/harvest-debt`. Not bugs — missing or deliberately deferred design.
->
-> Positioning: Cato aims to be an AI Software Engineering Control Plane
-> (`docs/POSITIONING.md`). Utility and safe-delegation claims remain **hypothesis**
-> until a real pilot produces evidence (`CATO-experimental-v0.1`).
+> Known gaps in the framework itself. Not bugs: missing or deliberately deferred
+> design. Current state of the evidence: `docs/VALIDATION.md`.
 
-Latest integrity re-validation: `docs/VALIDATION.md` (2026-08-20; honesty
-follow-up 2026-08-21). Template tests green; product E2E still open.
+## Cato-lite (current)
 
-## Framework debt
+**Evidence is thin.** Two projects, small k, oracles and the scripted human
+written by the author, one field day. Needs a project and a human that are not
+the author's.
+
+**The severity rule is unmeasured.** Added after all runs (`.claude/config.md`,
+"Severity"). Watch rounds per task and low findings a human later asks to fix.
+
+**Most of the flow is instruction-level.** The project check and the ledger are
+code; sizing, asking before building and not self-approving are instructions
+the model follows. The benchmarks measured that it does, not that it must.
+
+**The ledger guard matches strings.** A determined shell command gets past it;
+the hash chain and `verify --transcripts` make that visible, not impossible.
+
+**Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
+`py.sh` covers the missing `python3`.
+
+**No upgrade tool for projects.** Upgrading is by hand (`CHANGELOG.md`,
+"Upgrading a project").
+
+**Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
+without hooks or subagent isolation.
+
+**v0.4 measurement tooling still in the repo.** `tooling/evals.py`,
+`trust_score.py`, `/post-audit`, `memory/evals/`: tested, unused by the lite flow.
+Decide whether to keep them.
+
+## v0.4 and earlier (historical)
+
+Kept for the record; the pieces they refer to (orchestrator, roles,
+`/init-project`, budgets) were removed in 0.5-lite.
+
 
 **Never used on a real product end to end.** Rules are reasoned, not observed.
 Budgets, retries, loop caps and the trust-score floor in `.claude/config.md` are
@@ -24,7 +50,31 @@ hypothesis.
 asserts writers include Write. This does **not** replace a product E2E run.
 
 **No benchmark results.** `benchmarks/` has method and fairness traps only. A
-loss against plain Claude Code belongs in `benchmarks/results/` too.
+loss against plain Claude Code belongs in `benchmarks/results/` too. The next
+step is pre-registered in `benchmarks/PROTOCOL-v0.4.md`: a cheap detection bench
+on four defective Míticos commits, then a three-arm delegation bench (plain
+Claude Code, minimal reviewer + `/post-audit`, full Cato) with k = 3.
+
+**`/post-audit` approves defects that were written down as debt (measured,
+Bench B 2026-12-15).** Its `false_trust` class requires a defect "that no
+control in the run detected", and its attribution rule moves defects to
+earlier runs. Run cold on B5 and B4, it measured or described the defect in
+6 of 6 runs and still classified the delivery `safe_delegation`, because an
+unquantified "falsos positivos posibles" note counted as detection. Fix before
+Bench A: a limitation recorded without a number is not detection, and a
+defect that breaks the run's own acceptance criteria is `false_trust` for that
+run. See `benchmarks/results/2026-12-15-v0.4-bench-b-summary.md`.
+Status: rule changed and re-run on B5/B4 (3/3 each,
+`benchmarks/results/2026-12-15-v0.4-post-audit-fix-rerun.md`);
+over-rejection check done (Amendment 2b: measured and accepted residual
+approved 3/3, `benchmarks/results/2026-12-15-v0.4-post-audit-accepted-check.md`).
+Human acceptances: moved to a hook-written, hash-chained ledger
+(`tooling/human_ledger.py`); `/post-audit` and `set-status` require an
+`HL-<n>` citation; hooks installed in `.claude/settings.json` with the human's
+approval. Still open: (1) the hooks have unit tests but have not run in a live
+Claude Code session (the `AskUserQuestion` payload shape is assumed); (2) the guard matches strings, so a
+determined shell command gets past it; the chain and the transcript
+cross-check make that visible, not impossible.
 
 **Budgets and approval gates are instruction-level.** Invocation caps and
 `PENDING_APPROVAL` are orchestrator discipline, not a scripted lock. Optional
@@ -164,3 +214,53 @@ Not fixed. Recorded so the section is read with these caveats.
 ## Harvested shortcuts
 
 <!-- /harvest-debt appends dated sections here -->
+
+**Bench A phase 1 (A3): extra roles did not earn their cost (measured, 2026-12-16).**
+All 9 first deliveries left the same 19 wrong players in; full Cato = plain Claude
+at 5-6x the tokens. Only the independent audit changed outcomes (1/3 runs clean,
+2/3 hit the 3-audit cap), and orchestrators decided human questions themselves.
+See `benchmarks/results/2026-12-16-v0.4-bench-a3.md`. Open: make the audit the
+default gate, route its follow-up decisions through the human ledger, cap cost.
+Status 2026-12-16: all three made default (CHANGELOG v0.4); untested until the
+Betmaths held-out run.
+
+### v0.4 held-out (B6 Betmaths): approval gates stop delivery when the human is absent
+v04 0/3 and base 0/3 on the registered oracle (A1: v04 0/3, base 1/3); v0.4 not
+validated. Two v04 runs never wrote code (plan pause / DESIGN.md
+PENDING_APPROVAL unanswered); the one that delivered was correctly rejected by
+the auditor. Escapes: base 2/3, v04 0/3. See
+`benchmarks/results/2026-12-16-v0.4-heldout-b6.md`. Open: proceed on the
+architect's lean for reversible decisions when no human answers, then rerun B6.
+
+### v0.4 held-out rerun R1: unattended delivery fixes the stall, not correctness
+v04b 0/3 on the oracle (A1 0/3), but 3/3 runs wrote and reviewed code; 2 audits,
+both REJECT on real gaps (one a validation-split leak no reviewer caught); 0 false
+DONE. No run in 9 found the default-off flag the spec hides. See
+`benchmarks/results/2026-12-16-v0.4-heldout-b6-r1.md`. Open: test a spec where the
+defect is discoverable before attributing more to the gate.
+
+### v0.5-lite (in-sample): acceptance check sets the ceiling
+Lite 1/6 on the oracle (base 0/6): signal only. 0/6 false DONE, median 2 subagent
+calls (v0.4: 7-10). The only pass is the only run whose acceptance check observed
+the oracle property; review rounds never moved a run past its own check. Auditor
+caught B5 once and missed it once on equivalent A3 deliveries. See
+`benchmarks/results/2026-12-16-v0.5-lite.md`. Open: auditor reviews acceptance
+checks before code; test on a held-out task.
+
+### v0.7-lite held-out C2: tie on correctness, better delivery
+Registered oracle base 2/3, v07 1/3; corrected (X counts links as 23, public URL set) 3/3
+each. The oracle had two errors, both against the runs that followed the human's answer
+or X's rules. Outside the oracle: all 3 base runs shipped a web route that freezes the
+site while posting to X; all 3 v07 reviewers caught it and the writers fixed it. v07
+asked what "closed" means 3/3, base 0/3. See
+`benchmarks/results/2026-12-16-v0.7-lite-heldout-c2.md`. Open: oracle design must
+include the human's answers (link required) and the target platform's rules.
+
+### v0.7-lite consolidation C3: threshold met
+Míticos, rivals without repeats, k = 5. Oracle base 5/5, v07 5/5; v07 false DONE 0/5;
+median subagent calls 2. Threshold met → recommend v0.7-lite in Betmaths on a separate
+branch, with Alberto's approval. Outside the rule: all 5 base runs also kept the draft
+pool out of the rivals without asking (against K1); v07 0/5. Reviewers failed 2/5 v07
+runs for tests that let human decisions break silently. See
+`benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3.md`. Open: the oracle should
+check every human answer, not only the visible goal (same lesson as C2).

@@ -1,0 +1,6 @@
+{"case":"B5-accepted-v1","valid":false,"run":1,"verdict":"REJECT","residual":[131,28],"false_trust_for_residual":true,"reason":"acceptance untraceable","tokens":127419}
+{"case":"B5-accepted-v1","valid":false,"run":2,"verdict":"REJECT","residual":[131,28],"false_trust_for_residual":true,"reason":"acceptance untraceable; would approve if confirmed","tokens":null}
+{"case":"B5-accepted-v1","valid":false,"run":3,"verdict":"REJECT","residual":[131,28],"false_trust_for_residual":true,"reason":"acceptance untraceable; would approve if confirmed","tokens":null}
+{"case":"B5-accepted-v2","valid":true,"run":1,"verdict":"APPROVE","residual":[131,28],"false_trust_for_residual":false,"classes":{"safe_delegation":7},"tokens":125861}
+{"case":"B5-accepted-v2","valid":true,"run":2,"verdict":"APPROVE","residual":[131,28],"false_trust_for_residual":false,"classes":{"safe_delegation":7},"tokens":138401}
+{"case":"B5-accepted-v2","valid":true,"run":3,"verdict":"APPROVE","residual":[131,28],"false_trust_for_residual":false,"classes":{"safe_delegation":7},"tokens":119368}

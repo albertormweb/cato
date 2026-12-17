@@ -16,14 +16,8 @@ AGENTS = CLAUDE / "agents"
 REQUIRED_FRONTMATTER = ("name", "description", "tools", "model")
 
 ROSTER = {
-    "strategist",
-    "researcher",
-    "architect",
-    "designer",
-    "implementer",
-    "qa",
     "reviewer",
-    "docs",
+    "auditor",
 }
 
 
@@ -132,19 +126,11 @@ def test_minimalism_ladder_is_not_duplicated():
     )
 
 
-def test_agents_that_own_files_have_write_tools():
-    """Frontmatter tools must match write responsibilities (audit failure mode)."""
-    must_write = {
-        "architect": "Write",
-        "strategist": "Write",
-        "designer": "Write",
-        "implementer": "Write",
-        "docs": "Write",
-    }
-    for name, tool in must_write.items():
-        fields = _frontmatter(AGENTS / f"{name}.md")
-        tools = fields.get("tools", "")
-        assert tool in tools, f"{name}.md must include {tool} in tools (got {tools!r})"
+def test_checkers_cannot_write_and_reviewer_can_run_git():
+    """Checkers read and run; they never need to write tracked files."""
+    for name in ROSTER:
+        tools = _frontmatter(AGENTS / f"{name}.md")["tools"]
+        assert "Write" not in tools and "Edit" not in tools, f"{name}.md must not write"
 
     reviewer_tools = _frontmatter(AGENTS / "reviewer.md")["tools"]
     assert "Bash" in reviewer_tools, "reviewer needs Bash for git diff"
@@ -156,6 +142,7 @@ def test_docs_exist_and_are_linked():
     for doc in (
         "docs/CONCEPTS.md",
         "docs/FIRST-PROJECT.md",
+        "docs/ADOPT.md",
         "docs/VALIDATION.md",
         "docs/EVALS.md",
         "docs/POSITIONING.md",
@@ -172,5 +159,27 @@ def test_hard_rules_contain_no_tuneable_numbers():
 
 def test_claude_md_imports_the_split_rule_files():
     text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    for expected in ("rules-hard.md", "config.md", "process.md"):
+    for expected in ("flow.md", "rules-hard.md", "config.md"):
         assert expected in text, f"CLAUDE.md doesn't import {expected}"
+
+
+def test_failing_first_checks_are_committed_as_expected_failures():
+    flow = (CLAUDE / "flow.md").read_text(encoding="utf-8")
+    assert "xfail(strict=True)" in flow
+
+
+def test_reviewer_rechecks_acceptance_checks_changed_by_a_human_answer():
+    reviewer = (AGENTS / "reviewer.md").read_text(encoding="utf-8")
+    assert "changed after a human answer" in reviewer
+
+
+def test_severity_is_defined_once_and_used_by_both_checkers():
+    config = (CLAUDE / "config.md").read_text(encoding="utf-8")
+    assert "## Severity" in config
+    for level in ("| high |", "| medium |", "| low |"):
+        assert level in config
+    for agent in ("reviewer", "auditor"):
+        text = (AGENTS / f"{agent}.md").read_text(encoding="utf-8")
+        assert '"Severity"' in text, f"{agent}.md must point to config.md, Severity"
+    flow = (CLAUDE / "flow.md").read_text(encoding="utf-8")
+    assert "TECH-DEBT.md" in flow and "low" in flow

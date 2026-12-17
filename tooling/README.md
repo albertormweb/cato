@@ -1,54 +1,66 @@
 # Tooling
 
-Scripts that maintain the **framework template**. Optional for building a product
-with Cato; used by CI and anyone who cares that instructions stay consistent.
-Product positioning (Harness Engineering / control plane) lives in
-`docs/POSITIONING.md` and `README.md` — this folder does not assert outcome claims.
+Scripts that enforce what instructions cannot. `setup.sh` copies the first three
+into every project; the rest maintain this repository.
 
-They exist because some jobs should not rely on an LLM being honest with itself:
-deriving the trust score from the audit log, keeping portable rule copies in
-sync, and computing eval metrics / proposal status from JSONL without inventing
-numbers. Structure tests catch silent instruction rot (stale tools, broken refs,
-duplicated ladders, writers without Write).
+## `check.py` (installed in projects)
 
-## `trust_score.py`
+Runs the project check from `.claude/check.json` and, with `--hook`, acts as the
+Claude Code Stop hook: blocks the end of a turn while the check fails, up to a cap.
 
 ```bash
-python tooling/trust_score.py           # print the table
-python tooling/trust_score.py --write   # rewrite memory/trust-score.md
+python tooling/check.py          # print CHECK PASS / CHECK FAIL
+python tooling/check.py --hook   # what the Stop hook runs
 ```
 
-Labels (`avoidable`, `reversed`) in `memory/agent-log.md` matter — see
-`.claude/process.md`.
+`.claude/check.json`:
 
-## `evals.py`
+```json
+{"command": ["python", "-m", "pytest", "-q"], "known_failures": ".claude/check-known-failures.txt"}
+```
 
-Evals v0.1 + Feedback Loop v0 — append task evidence, human interventions,
-post-audits, trust reports, metrics (including Safe Delegation / False Trust),
-improvement proposals (never auto-apply to `.claude/`).
+With pytest it deselects the known failures (one test id per line), ignores the
+agents' scratch directories (`_review/`, `_audit/`, `.relay/`, `.worktrees/`) and
+treats "no tests collected" as a pass with a note. A command that cannot start
+is a CHECK FAIL, not a crash.
+
+## `human_ledger.py` (installed in projects)
+
+The record of human decisions, written by hooks (`.claude/settings.json`), never
+by agents: decision messages (`UserPromptSubmit`) and `AskUserQuestion` answers
+(`PostToolUse`), hash-chained in `memory/human-ledger.jsonl`. Messages the
+harness injects (subagent hand-backs, task notifications) are never recorded.
+A `PreToolUse` guard blocks agent writes to the ledger, the hook configuration,
+this script and `py.sh`. Tamper-evident, not tamper-proof: agents run as the
+same OS user.
 
 ```bash
-python tooling/evals.py intervention --file intervention.json
-python tooling/evals.py record --file run.json
-python tooling/evals.py report TASK_ID
-python tooling/evals.py post-audit --file audit.json
-python tooling/evals.py metrics
-python tooling/evals.py feedback TASK_ID
-python tooling/evals.py propose --file proposal.json
-python tooling/evals.py set-status IMP-001 APPROVED
+python tooling/human_ledger.py verify [--transcripts]
+python tooling/human_ledger.py find "131"
+python tooling/human_ledger.py show HL-3
 ```
 
-See `docs/EVALS.md` and `memory/evals/`.
+## `py.sh` (installed in projects)
+
+Runs a hook script with the first working Python 3 (`python3`, then `python`),
+because many Windows machines have only `python` or a `python3` stub.
 
 ## `sync_rules.py`
 
+Keeps the portable copies of `AGENTS.md` identical:
+`.cursor/rules/cato.md`, `.clinerules/cato.md`, `.github/copilot-instructions.md`.
+
 ```bash
 python tooling/sync_rules.py          # check; exit 1 if stale
-python tooling/sync_rules.py --fix    # rewrite copies from AGENTS.md
+python tooling/sync_rules.py --fix    # rewrite the copies
 ```
 
-Copies: `.cursor/rules/cato.md`, `.clinerules/cato.md`,
-`.github/copilot-instructions.md`.
+## v0.4 measurement tooling
+
+`evals.py` (task evidence, interventions, post-audits, metrics; see
+`docs/EVALS.md`), `trust_score.py` and the `/post-audit` command belong to the
+v0.4 flow. They still work and are tested, but the lite flow does not use them
+and `setup.sh` does not install them.
 
 ## Tests
 
@@ -56,10 +68,4 @@ Copies: `.cursor/rules/cato.md`, `.clinerules/cato.md`,
 python -m pytest tooling/ -c tooling/pytest.ini
 ```
 
-Covers: roster + frontmatter, **writers must include Write**, reviewer Bash,
-internal `` `*.md` `` references, tuneable literals not restated under `.claude/`
-(except `config.md` / `calibrate.md`), ladder not duplicated outside the accepted
-pair, docs linked from README, hard rules free of percentage knobs, `CLAUDE.md`
-imports the split files, ruleset sync, trust-score parsing.
-
-Requires `pytest` only.
+Requires `pytest` and a POSIX `sh` (for `py.sh`; skipped without one).

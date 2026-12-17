@@ -1,185 +1,126 @@
 # Concepts
 
-Vocabulary for day-to-day use of Cato. Positioning thesis (Harness Engineering,
-control plane, Safe Delegation): **`POSITIONING.md`**. First run:
-`FIRST-PROJECT.md`. Measurement: `EVALS.md`. Template health: `VALIDATION.md`.
+The words Cato-lite uses, in the order you meet them. Where each one is defined
+for the agent: `.claude/flow.md`, `.claude/config.md`, `.claude/rules-hard.md`.
 
-## The basic idea
+## Harness
 
-Left alone, a coding agent tends to forget last week’s decisions, build things
-nobody asked for, and claim “done” without checking — including **silent agent
-failures** (technically successful, semantically wrong). That is missing
-engineering structure around the model, not proof that models cannot write code.
-
-CATO aims to be that structure: an **AI Software Engineering Control Plane** —
-roles, process, controls, verification, memory, and measurement — so teams can
-**delegate** more work without relying on hope.
-
-Intended internal loop today: **master prompt → approve once → build** (Claude
-Code as primary host).
-
-> The model is the worker. The harness is the engineering system around it.
-
-## Harness Engineering
-
-Discipline of designing the system around an AI model so it can operate with
-greater autonomy inside a controlled, verifiable, and traceable process. CATO
-applies it to software development with coding agents. Details: `POSITIONING.md`.
+Everything around the model that decides what it may do and how its work is
+checked: instructions, checking agents, hooks, scripts, records. The model is
+the worker; the harness is the engineering system around it. CATO is a harness
+for Claude Code.
 
 ## Prompt vs control
 
-**Instructions influence behavior. Controls constrain what can happen.**
+A prompt asks ("run the tests"). A control makes it so (the Stop hook runs them
+and the turn cannot end while they fail). Cato-lite turns into controls what it
+can, and says plainly what is still only an instruction.
 
-“Do not change the schema” is an instruction. Withholding write permission or
-requiring human approval is a control. Cato mixes both; many gates remain
-instruction-level — see Enforcement honesty below.
+## Writer
 
-## Agent
+The one agent that writes the code: the Claude Code session you talk to. There
+is no coordinator and no specialist roles.
 
-A role with instructions and a limited tool set. In Claude Code, subagents run in
-**isolated context** (clean slate). The test runner does not inherit the strategy
-debate — only what it must run. That keeps cost down.
+## Size: S, M, L
 
-Eight agents; each has an explicit *doesn't*. Tool lists must match write jobs:
-file owners get Write/Edit; `reviewer` gets Bash for `git diff`.
-
-## Orchestrator
-
-Coordinates; does not implement by default. When you talk to Cato on Claude Code,
-you talk to the orchestrator.
-
-## Handoff
-
-Fixed return block:
-
-```
-status: PASS | FAIL | BLOCKED
-summary: two or three lines
-artifacts: which files were touched
-next_action: what should happen now
-```
-
-Only this crosses between agents. Empty `artifacts` after a write job is
-suspicious.
-
-## BLOCKED
-
-"I need something I don't have." Not a failure. Ambiguous specs should BLOCK
-rather than guess.
-
-## ADR
-
-One file per decision in `memory/adr/` — why, and what was ruled out — so agents
-don't relitigate settled choices.
+How much checking a task gets (`.claude/config.md`). S: one file, no business
+logic. L: several modules, data or schema, infrastructure, or a critical area of
+the project. M: everything else. New features are never S. When unsure, larger.
 
 ## Spec
 
-What a feature should do, plus **out of scope** and why. The out-of-scope half
-stops platform sprawl. Specs are DEFINE-layer artifacts: what “done” means.
+`specs/NNNN-*.md`: what the task must achieve. On M and L, before any code, it
+gets three sections:
 
-## MVP / V2 / FUTURE
+- **Premises**: each claim the work depends on, checked against the code
+  (`path:line`): confirmed, false or nuanced.
+- **Open decisions**: what the request leaves unsaid, with options and the
+  writer's lean.
+- **Acceptance checks**: end-to-end tests written first, which fail before the
+  change, committed as expected failures (`xfail(strict=True)`).
 
-`strategist` taxonomy. MVP = needed to test the main hypothesis. Burden of proof
-is on the feature.
+## PENDING_APPROVAL / APPROVED (HL-n)
+
+A spec's `status:`. Only the human moves it to `APPROVED`, and the line cites
+the ledger entry that records the approval.
+
+## Human ledger, HL-n
+
+`memory/human-ledger.jsonl`. Hooks record the human's decision messages and
+answers there, hash-chained; agents cannot write it. A decision counts as the
+human's only if it has an `HL-n`. Check it with
+`python tooling/human_ledger.py verify`.
+
+## ASSUMED-n and pending_human
+
+When the human does not answer, the writer takes the spec's lean, records it in
+`memory/decisions.md` as `ASSUMED-n`, builds, and ends the task as
+`pending_human`: done as far as it can go, not done. The human accepts or
+reverts each assumption.
+
+## Reviewer
+
+A fresh subagent that did not write the code. On every size it reads the diff,
+runs the project check and tries to break the change. Returns PASS or FAIL, at
+most two FAIL rounds before the human decides.
+
+## Auditor
+
+A fresh subagent on M and L, after the reviewer passes. It gets only the spec,
+the diff range, the data, `memory/decisions.md` and the ledger, and checks that
+the problem the spec exists for is gone. Returns APPROVE or REJECT. Only the
+human accepts a REJECT.
+
+## Severity
+
+Every finding is high, medium or low (`.claude/config.md`). On S and M only high
+and medium block; low ones go to `TECH-DEBT.md`, unaccepted, and are listed when
+the task closes. On L every finding blocks.
+
+## HANDOFF
+
+The block each checker ends with: agent, status, summary, artifacts, next
+action. The writer copies every HANDOFF verbatim to `memory/agent-log.md`.
+
+## Project check
+
+The project's test command in `.claude/check.json`, run by `tooling/check.py`.
+The Stop hook runs it at the end of every turn and blocks while it fails. Tests
+that already failed before Cato are listed as known failures.
 
 ## Minimalism ladder
 
-Seven rungs before writing code (`.claude/minimalism-ladder.md`). Validation and
-error handling are never the thing you cut.
+`.claude/minimalism-ladder.md`: before writing something, check whether it
+needs to exist, already exists, or is in the standard library. The reviewer
+treats over-building as a defect.
 
-## SHORTCUT marker
+## SHORTCUT
 
-Inline deferral comment; `/harvest-debt` collects into `TECH-DEBT.md`.
+A comment that marks a deliberate simplification in code, so the reviewer and
+the next reader know it was chosen, not missed.
 
-## PENDING_APPROVAL
+## ADR
 
-Label in `PLANNING.md`. Dependent work stops. Only the human moves it to
-`APPROVED`. This is durable state, not chat vibes — but it is still a convention
-agents must honour, not a filesystem lock.
+`memory/adr/`: a short record of an architectural decision and why.
 
-## Autonomy / hard stops
+## Done
 
-Trivial and medium work continues between agents without asking. Large work gets
-one plan pause. Always stop for hard rules (secrets, merge to `master`,
-`.claude/`, new deps), `PENDING_APPROVAL`, `BLOCKED`, budget exceeded, or
-repeated loop failure.
-See `.claude/process.md`.
-
-## Loop mode
-
-Repeated `implementer → qa` with a rising bar. Caps and identical-failure early
-exit live in `config.md`.
-
-## Dry-run
-
-`--dry-run`: plan only, no writes, no subagent invocations.
-
-## Master-prompt build
-
-One descriptive `/init-project` prompt → genesis at `PENDING_APPROVAL` → human
-approves → `Build PLANNING.md Now; work in a loop`. That is the default product
-path for this template.
-
-## Decision ledger
-
-`memory/decisions.md` lists undeliberated choices from a session — places the
-spec was silent and someone picked anyway — ranked least-confident first. It
-reports; it does not block or auto-fix. Deliberate decisions belong in
-`memory/adr/`, not here.
-
-## CATO PASS
-
-Internal Cato controls passed. **Not** objective correctness, bug-freedom, or
-safe delegation. Independent post-audit is separate evidence. See `EVALS.md`.
-
-## Delegation / Safe Delegation
-
-- **Delegation** — human accepted without exhaustive manual review  
-- **Safe Delegation** — delegated **and** later independent post-audit found no
-  material defect  
-- **False Trust** — delegated, post-audit found a material defect  
-
-## Evals / feedback (v0.1) — experimental
-
-`memory/evals/` stores per-task evidence, human intervention logs, post-audits,
-and improvement proposals. Tooling prints trust reports and metrics (Human
-Supervision, Delegation, Safe Delegation, False Trust). Human supervision
-minutes are human-owned; post-audit time is experimental verification and must
-not inflate them. Proposals need human approval and never auto-edit Cato. This is
-a **measurement instrument**, not proof that Cato improves outcomes. See
-`docs/EVALS.md`.
-
-## Trust score
-
-Table in `memory/trust-score.md`, generated from `agent-log.md` by
-`tooling/trust_score.py` (per-agent HANDOFF reliability). Separate from task
-Evals. Needs honest `avoidable` / `reversed` labels.
-
-## Calibration
-
-`/calibrate` compares `config.md` guesses to a real log and proposes edits at
-`PENDING_APPROVAL`.
-
-## Enforcement honesty
-
-**Mechanical today:** CI structure tests, ruleset sync, trust-score math, Claude
-Code tool allowlists. **Instruction-level today:** budgets, honouring
-`PENDING_APPROVAL`, qa actually running tests. See `docs/VALIDATION.md`.
+A task is done when the project check passes, the reviewer passes, and on M and
+L the auditor approves (or the human accepts its REJECT) and the spec is
+approved by the human. Anything less is `pending_human`.
 
 ## Where things live
 
-| You want | Look at |
+| What | Where |
 |---|---|
-| What Cato is / hypothesis | `docs/POSITIONING.md`, `README.md` |
-| What's happening now | `PLANNING.md` |
-| How it's built | `DESIGN.md` |
-| Why it's built that way | `memory/adr/` |
-| Undeliberated session choices | `memory/decisions.md` |
-| Task eval evidence / proposals | `memory/evals/` (`docs/EVALS.md`) |
-| What a feature should do | `specs/` |
-| Latest template validation | `docs/VALIDATION.md` |
-| What each agent may do | `.claude/agents/` |
-| Which numbers to adjust | `.claude/config.md` |
-| What can never happen without you | `.claude/rules-hard.md` |
-| What went wrong and when | `memory/agent-log.md` |
-| What's known to be missing | `TECH-DEBT.md` |
+| The flow | `.claude/flow.md` |
+| Constraints | `.claude/rules-hard.md` |
+| Sizes, limits, severity | `.claude/config.md` |
+| Checkers | `.claude/agents/` |
+| Hooks | `.claude/settings.json` |
+| Specs | `specs/` |
+| Waiting for the human | `PLANNING.md` |
+| Human decisions | `memory/human-ledger.jsonl` |
+| Assumptions | `memory/decisions.md` |
+| Checker reports | `memory/agent-log.md` |
+| Known debt and low findings | `TECH-DEBT.md` |
