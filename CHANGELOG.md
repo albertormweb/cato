@@ -25,6 +25,18 @@ against the entries below and apply only the intervening changes.
 
 ## Unreleased (v0.7-lite, branch) — Cato-lite after the C1 runs (2026-12-16)
 
+- `setup.sh` rewritten for Cato-lite: installs only the framework files into a new or existing
+  directory (never Cato's own specs, memory or benchmarks), writes `check.json` from the
+  test command, keeps a project's previous `CLAUDE.md` and local settings, and refuses a
+  directory with its own Claude setup. `/init-project` and the brand-style step are gone.
+- `tooling/check.py`: with pytest, "no tests collected" (exit 5) passes with a note, so a
+  new project is not blocked by its Stop hook.
+- `tooling/check.py`: with pytest, the agents' scratch directories (`_review/`, `_audit/`,
+  `.relay/`, `.worktrees/`) are always ignored; a reviewer's copy of old code broke the check.
+  `setup.sh` adds `__pycache__/` and `.pytest_cache/` to `.gitignore` for Python check commands.
+  Both found by the end-to-end test of a new project.
+- Docs: `README.md` and `docs/FIRST-PROJECT.md` rewritten for Cato-lite; `docs/ADOPT.md`
+  uses `setup.sh`. `DEPLOYMENT.md` and `domain/` removed; v0.4 documents are marked.
 - Hooks run through `tooling/py.sh`, which uses `python3` or `python` (Windows often has only `python`); `py.sh` is protected like the ledger. `.gitattributes` keeps `*.sh` and `*.jsonl` LF.
 - `docs/ADOPT.md`: adopting cato-lite in an existing project. `benchmarks/results/2026-12-17-betmaths-field.md`: first day of real use (6 specs).
 - `tooling/human_ledger.py`: the prompt hook no longer records messages the harness injects (subagent hand-backs, task notifications); in Betmaths an auditor report had been recorded as a human decision. Hook input is read as UTF-8, so accents survive on Windows.

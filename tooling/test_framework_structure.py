@@ -142,6 +142,7 @@ def test_docs_exist_and_are_linked():
     for doc in (
         "docs/CONCEPTS.md",
         "docs/FIRST-PROJECT.md",
+        "docs/ADOPT.md",
         "docs/VALIDATION.md",
         "docs/EVALS.md",
         "docs/POSITIONING.md",

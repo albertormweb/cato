@@ -1,5 +1,7 @@
 # Concepts
 
+> **v0.4 document.** Describes the multi-role flow that Cato-lite replaced. For the current flow see `.claude/flow.md`; to set up a project see `docs/FIRST-PROJECT.md` and `docs/ADOPT.md`.
+
 Vocabulary for day-to-day use of Cato. Positioning thesis (Harness Engineering,
 control plane, Safe Delegation): **`POSITIONING.md`**. First run:
 `FIRST-PROJECT.md`. Measurement: `EVALS.md`. Template health: `VALIDATION.md`.

@@ -1,20 +1,29 @@
 # Adopting cato-lite in an existing project
 
-`setup.sh` starts a new project from this template. For a project that already exists,
-copy the flow in by hand, on a branch. This is what was done in Betmaths (2026-12-17).
+What changes when the project already has code, tests and habits. Learned in
+Betmaths (2026-12-17), where it was first done by hand.
 
-## Files to copy
+## Install
 
-| From this repo | To the project | Notes |
-|---|---|---|
-| `.claude/` (flow, rules, config, agents, commands, settings.json) | `.claude/` | Replaces the project's own subagents and skills. Keep what they knew in `CLAUDE.md` or `docs/`, not in deleted files (Betmaths lost its deploy procedure this way). |
-| `tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh` | `tooling/` | |
-| `specs/TEMPLATE.md` | `specs/` | |
-| `CLAUDE.md` | `CLAUDE.md` | Fill `<PROJECT_NAME>` and `<STACK>`, then append the project's previous CLAUDE.md under `## Project details`. |
-| `.gitattributes` lines for `*.sh` and `*.jsonl` | `.gitattributes` | On Windows, CRLF breaks `py.sh` and the ledger. |
+On a branch of the project:
 
-Create `memory/adr/`, `memory/decisions.md`, `memory/agent-log.md`,
-`memory/human-ledger.jsonl` (empty), `PLANNING.md` and `TECH-DEBT.md`.
+```bash
+git checkout -b cato-lite
+/path/to/cato/setup.sh .
+```
+
+`setup.sh` copies the framework files (`.claude/`, `tooling/check.py`,
+`tooling/human_ledger.py`, `tooling/py.sh`, `specs/TEMPLATE.md`), writes `CLAUDE.md`
+with the project's previous one appended under `## Project details`, creates
+`memory/`, `PLANNING.md` and `TECH-DEBT.md` if missing, adds the `.gitattributes` and
+`.gitignore` lines, and removes a `.gitignore` line that ignores all of `.claude/`.
+It refuses to run if the project already has its own Claude setup (`.claude/settings.json`,
+agents, skills or commands) or `tooling/check.py`; a `.claude/settings.local.json` alone
+is kept as it is.
+
+If the project had its own subagents or skills in `.claude/`, move them aside first
+and keep what they knew in `CLAUDE.md` or `docs/`. Betmaths lost its deploy
+procedure by deleting its old skills.
 
 ## Project check
 
@@ -25,16 +34,10 @@ blocks only on new failures. If the tests only run in Docker, use
 `["docker", "compose", "exec", "-T", "<service>", "python", "-m", "pytest", "-q"]`
 and keep the containers up while you work.
 
-## .gitignore
-
-If the project ignores `.claude/` entirely, replace that line with
-`**/.claude/settings.local.json` and `.claude/.check-state.json`, and add `_review/`,
-`_audit/` and `.relay/`.
-
 ## Before the first session
 
-- A local `.claude/settings.json` that is not tracked blocks the checkout: move its
-  content (plugins, permissions) to `.claude/settings.local.json`.
+- A local, untracked `.claude/settings.json` (plugins, permissions): move its content
+  to `.claude/settings.local.json` before running `setup.sh`.
 - Plugins that bring their own process (for example `superpowers`) still load. They
   did not conflict with the flow in Betmaths, but they are not part of it.
 - Check that `python tooling/human_ledger.py verify` prints `OK 0 entries`.

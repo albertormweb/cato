@@ -1,5 +1,7 @@
 # Validation report — Cato 0.0.1
 
+> **v0.4 document.** Describes the multi-role flow that Cato-lite replaced. For the current flow see `.claude/flow.md`; to set up a project see `docs/FIRST-PROJECT.md` and `docs/ADOPT.md`.
+
 > Re-run of the engineering audit after the master-prompt / tool-alignment work.
 > Date: 2026-08-20. Scope: this template repository, not a generated product.
 >

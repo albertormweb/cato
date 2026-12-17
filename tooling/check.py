@@ -49,10 +49,17 @@ def load_config(root: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# Agents' scratch (reviewer copies of old code, auditor probes): never part of the suite.
+SCRATCH_DIRS = ("_review", "_audit", ".relay", ".worktrees")
+
+
 def build_command(root: Path, cfg: dict) -> list[str]:
     cmd = list(cfg.get("command") or [])
+    is_pytest = any("pytest" in part for part in cmd)
+    if is_pytest:
+        cmd += [f"--ignore={d}" for d in SCRATCH_DIRS if (root / d).exists()]
     known = cfg.get("known_failures")
-    if cmd and known and any("pytest" in part for part in cmd):
+    if cmd and known and is_pytest:
         path = root / known
         if path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
@@ -93,6 +100,9 @@ def write_state(root: Path, state: dict) -> None:
     state_path(root).write_text(json.dumps(state, indent=1), encoding="utf-8")
 
 
+PYTEST_NO_TESTS = 5  # pytest exit code: no tests were collected
+
+
 def run_check(root: Path) -> tuple[bool | None, str]:
     """Return (passed, output). passed is None when no command is configured."""
     cmd = build_command(root, load_config(root))
@@ -103,6 +113,9 @@ def run_check(root: Path) -> tuple[bool | None, str]:
     except OSError as exc:
         return False, f"Check command could not start ({cmd[0]}): {exc}"
     out = (proc.stdout + proc.stderr)[-TAIL:]
+    if proc.returncode == PYTEST_NO_TESTS and any("pytest" in part for part in cmd):
+        # A new project has no tests yet: that is not a failure, but say so.
+        return True, out + "\nNote: pytest collected no tests.\n"
     return proc.returncode == 0, out
 
 

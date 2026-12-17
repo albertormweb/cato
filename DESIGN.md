@@ -1,5 +1,7 @@
 # Design
 
+> **v0.4 document.** Describes the multi-role flow that Cato-lite replaced. For the current flow see `.claude/flow.md`; to set up a project see `docs/FIRST-PROJECT.md` and `docs/ADOPT.md`.
+
 > Framework design for **Cato** (this repository). Edited only by the `architect`
 > agent for structural changes, with an ADR when non-trivial. Product apps
 > generated from this template replace this file via `/init-project`.

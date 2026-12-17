@@ -1,5 +1,7 @@
 # Evals v0.1 and Feedback Loop v0
 
+> **v0.4 document.** Describes the multi-role flow that Cato-lite replaced. For the current flow see `.claude/flow.md`; to set up a project see `docs/FIRST-PROJECT.md` and `docs/ADOPT.md`.
+
 Experimental measurement for CATO’s control-plane hypothesis: whether structured
 Harness Engineering can increase **delegation** to coding agents while reducing
 **human supervision** without raising defects, regressions, or **false trust**.

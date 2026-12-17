@@ -1,118 +1,101 @@
-# Your first project
+# Your first project with Cato-lite
 
-Walkthrough start to finish. Positioning: `POSITIONING.md`. Terms: `CONCEPTS.md`.
-Template health: `VALIDATION.md`. Measurement (experimental): `EVALS.md`.
+From an empty directory to a first task closed with review. For a codebase that
+already exists, read `docs/ADOPT.md` as well.
 
-CATO is an **AI Software Engineering Control Plane** — a harness around coding
-agents. This walkthrough uses **Claude Code** as the primary host today. Template
-integrity is tested; whether Cato improves **safe delegation** is a hypothesis
-under experimental validation, not a demonstrated result.
-
-## Before you start
-
-Claude Code installed. The template is markdown — no app build. Optional Python in
-`tooling/` maintains the framework (CI uses it).
-
-## 1. Clone and initialise
+## 1. Install
 
 ```bash
-git clone https://github.com/albertormweb/cato.git my-project
-cd my-project
-./setup.sh
+git clone https://github.com/albertormweb/cato.git
+cato/setup.sh ~/code/word-counter
 ```
 
-Provide a name, stack, and **master prompt** (what you're building, for whom,
-uncertainties). Or in Claude Code:
+It asks three things:
 
-```
-/init-project "a tool that watches public tender feeds and alerts small firms about relevant ones"
-```
+| Question | Example | Where it goes |
+|---|---|---|
+| Project name | `Word counter` | `CLAUDE.md` |
+| Stack | `Python 3.12, pytest` | `CLAUDE.md` |
+| Test command | `python -m pytest -q` | `.claude/check.json` |
 
-Use `--dry-run` first if you want the plan without writes. Use `--interview` if
-you want gaps asked before generation.
+No tests yet is fine: with pytest, "no tests collected" counts as a pass. With another
+runner, leave the command empty until there are tests.
 
-## 2. Approve once, then build
-
-After generation, read the MVP cut (especially out of scope), then:
-
-1. Move genesis `DESIGN.md` (and any listed artifacts) to `APPROVED` in
-   `PLANNING.md`.
-2. Fill `tests/README.md` (fast + full commands, or "no tests yet").
-3. Fill `.claude/claude-brand-style.md` if there is user-facing UI/copy.
-4. Say:
-
-```
-Build PLANNING.md Now; work in a loop until the first milestone ships.
-```
-
-That is the whole loop: one prompt, one approval gate, then agents build under
-autonomy rules (hard stops only). Details: `.claude/process.md`.
-
-## 3. Expect to be argued with
-
-`strategist` cuts scope. Notifications + dashboard + mobile + API often become one
-MVP slice and the rest V2/FUTURE — with reasons. Disagreement is fine; argue with
-a line in `specs/`, not with the void. Parked work is not deleted.
-
-## 4. What init wrote
-
-- **`specs/0001-*.md`** — in / out of scope, success criteria
-- **`DESIGN.md`** — technical shape
-- **`PLANNING.md`** — concrete `Now`
-- **`memory/adr/0001-*.md`** — genesis decision
-
-Nothing application-coded yet. Deliberate.
-
-## 5. While it builds
-
-You will see HANDOFFs. Surprises that are working as designed:
-
-- **`BLOCKED` on ambiguity** instead of a silent guess
-- **`reviewer` rejecting `qa: PASS`** — tests ≠ judgment; over-building counts
-- **Stops for hard rules** (secrets, merge, new deps, pending approvals)
-
-Loop mode raises the QA bar each round and exits on identical failures (spec/design
-problem, not "one more try").
-
-## 6. Later approvals
-
-New structural design, mockups, or deployment changes go to `PENDING_APPROVAL`
-again. Only you clear them.
-
-## 7. Close the session
-
-```
-Let's wrap up
-```
-
-Orchestrator writes `memory/session-log.md` and appends `memory/agent-log.md`.
-Optionally:
+Commit the result:
 
 ```bash
-python tooling/trust_score.py --write
+cd ~/code/word-counter
+git add -A && git commit -m "Adopt cato-lite"
 ```
 
-## 8. After a few real sessions
+Then list in `.claude/config.md`, under "Critical areas", what makes a change risky in
+this project (money, personal data, production writes): those tasks are always size L.
+
+On Windows, use Git Bash for `setup.sh`. The hooks run through `tooling/py.sh`, which
+finds `python3` or `python`.
+
+## 2. First task
+
+Open Claude Code in the project and describe what you want in plain words, with the
+symptom or the goal, not the solution:
 
 ```
-/calibrate
+A CLI that counts the words of a text file and prints the 10 most frequent ones.
 ```
 
-Proposals edit `.claude/config.md` only after your approval. Shipped numbers are
-guesses until then.
+The agent sizes it (`.claude/config.md`). S is one file with no business logic: it builds,
+the reviewer checks, done. A new feature is never S, so this one is M: it first writes
+`specs/0001-*.md`.
 
-## Common friction
+## 3. Approve the spec
 
-| Complaint | Likely cause |
+An M/L spec has:
+
+- **Premises**: what the request or the docs claim, checked against the code
+  (`confirmed`, `false`, `nuanced`). On a new project there is little to check.
+- **Open decisions**: product choices the request does not settle, each with a lean.
+  Word counter: are "The" and "the" the same word? Do numbers count? What about ties?
+- **Acceptance checks**: tests that fail now and must pass when it is done, committed
+  as expected failures so the project check stays green.
+
+The agent asks you in the terminal. Your answers go to `memory/human-ledger.jsonl`
+through a hook, so a later "the human approved it" can be checked. If you do not
+answer, it takes each lean as `ASSUMED-n`, builds anyway and ends `pending_human`;
+it never says DONE for something you did not approve.
+
+## 4. Review and close
+
+After the code, without you asking:
+
+- `reviewer` runs the acceptance checks against the old code (they must fail),
+  tries wrong implementations, and reads the diff. A FAIL goes back to the writer;
+  after two FAIL rounds it stops and asks you.
+- `auditor` (M/L only) checks the goal itself, on seeded or real data.
+- The Stop hook runs the project check at the end of every turn and blocks while
+  it fails.
+
+Their reports are copied verbatim to `memory/agent-log.md`. The spec closes, or
+`PLANNING.md` says what is waiting for you.
+
+## 5. Day to day
+
+- One task per session works best. Say "sigue el flujo del proyecto" if it drifts.
+- Read the spec, not the code, when you approve. Push back on a premise marked
+  `confirmed` that you know is wrong.
+- Something else must change while the agent works? Do it in a worktree
+  (`docs/ADOPT.md`), never in its checkout.
+- Merging to `master`, deleting files, touching `.env` or credentials, writing to
+  production: the agent needs your explicit approval first (`.claude/rules-hard.md`).
+
+## Where things are
+
+| What | File |
 |---|---|
-| Too many questions | Thin spec — invest in `specs/` |
-| Won't build what I asked | Check out-of-scope; overturn with a reason |
-| Slower than raw Claude Code | Expected on one-file tasks; overhead is the harness — if slow on hard work too, run `benchmarks/` |
-| Green CATO PASS / Trust Report | Internal controls only — not objective correctness; see `EVALS.md` |
-| One agent always wrong | Read `trust-score.md`, then rewrite that agent's `.md` |
-
-## Optional later
-
-- Notes in `domain/` as language firms up
-- Reusable workflows under `.claude/skills/`
-- Fair comparison results under `benchmarks/results/`
+| The flow the agent follows | `.claude/flow.md` |
+| What it must never do | `.claude/rules-hard.md` |
+| Sizes, review rounds | `.claude/config.md` |
+| Specs | `specs/` |
+| Waiting for you | `PLANNING.md` (Pending approval) |
+| Your decisions | `memory/human-ledger.jsonl` (`python tooling/human_ledger.py verify`) |
+| Choices made without you | `memory/decisions.md` |
+| Reviewer and auditor reports | `memory/agent-log.md` |

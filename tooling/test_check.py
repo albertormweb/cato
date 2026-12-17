@@ -80,3 +80,25 @@ def test_missing_command_fails_instead_of_crashing(tmp_path):
     passed, out = check.run_check(root)
     assert passed is False
     assert "could not start" in out
+
+
+def test_pytest_with_no_tests_passes_with_a_note(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
+    passed, out = check.run_check(root)
+    assert passed is True
+    assert "collected no tests" in out
+
+
+def test_exit_code_5_counts_only_for_pytest(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "import sys; sys.exit(5)"])
+    passed, _ = check.run_check(root)
+    assert passed is False
+
+
+def test_pytest_skips_agents_scratch(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
+    (root / "test_ok.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+    (root / "_review").mkdir()
+    (root / "_review" / "test_old_copy.py").write_text("def test_old():\n    assert False\n", encoding="utf-8")
+    passed, out = check.run_check(root)
+    assert passed is True, out

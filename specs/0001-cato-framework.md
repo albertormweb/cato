@@ -1,5 +1,7 @@
 # Spec: Cato framework (template)
 
+> **v0.4 document.** Describes the multi-role flow that Cato-lite replaced. For the current flow see `.claude/flow.md`; to set up a project see `docs/FIRST-PROJECT.md` and `docs/ADOPT.md`.
+
 > Describes this repository as the product under development. Generated app
 > projects get their own `specs/0001-*.md` from `/init-project`.
 
