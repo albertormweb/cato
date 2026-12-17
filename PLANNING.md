@@ -4,16 +4,13 @@
 
 ## Now
 
-- Merge PR #1 (`v0.7-lite` → `master`): Cato-lite becomes the main line.
-- Measure the severity rule on the next real tasks: rounds per task, and low
-  findings a human later asked to fix.
+- Judge the severity rule at 10 M/L tasks under it (Betmaths has 6:
+  `python tooling/stats.py ../beteando2`). Keep it if no low finding in the diff
+  escapes as a real bug and rounds per task do not rise; revert it if one does.
 
 ## Next
 
 - A second project adopted with `setup.sh` (not by hand), to check the guide.
-- Betmaths on 0.7.1, then `python tooling/stats.py ../beteando2` every 10 M/L tasks
-  to judge the severity rule (keep if no low finding escapes as a real bug and
-  rounds per task do not rise).
 
 ## Blocked
 
