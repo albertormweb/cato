@@ -45,3 +45,4 @@ _audit/
 # Local scratch (not part of the template)
 downloaded_files/
 
+.worktrees/

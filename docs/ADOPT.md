@@ -38,3 +38,20 @@ If the project ignores `.claude/` entirely, replace that line with
 - Plugins that bring their own process (for example `superpowers`) still load. They
   did not conflict with the flow in Betmaths, but they are not part of it.
 - Check that `python tooling/human_ledger.py verify` prints `OK 0 entries`.
+
+## Parallel work: one worktree per extra writer
+
+The writer's session owns the main checkout: its branch, its index and its uncommitted
+files. Anything else that has to change the repo at the same time (another agent, a
+sync from CATO, a quick fix by hand) works in its own worktree:
+
+```
+git worktree add .worktrees/<name> <base-branch>    # or -b <new-branch>
+# change, test, commit there
+git worktree remove .worktrees/<name>
+```
+
+Keep `.worktrees/` in `.gitignore`. Two rules: never check out the branch the writer is
+on, and remove the worktree when done (its metadata records an absolute path that other
+machines or shells cannot resolve). In Betmaths a CATO fix reached `develop` this way
+while the writer kept working on its feature branch.
