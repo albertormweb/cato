@@ -33,7 +33,11 @@ SHARED = ("CLAUDE.md", ".claude/config.md", ".gitattributes", ".gitignore")
 PROJECT = (".claude/check.json", "PLANNING.md", "TECH-DEBT.md", "memory/decisions.md",
            "memory/agent-log.md", "memory/human-ledger.jsonl")
 TEMPLATE = "memory/adr/0000-template.md"
-FRAMEWORK = ("tooling/check.py", "tooling/human_ledger.py", "tooling/py.sh", "specs/TEMPLATE.md")
+FRAMEWORK = (".claude/agents/auditor.md", ".claude/agents/reviewer.md", ".claude/flow.md",
+             ".claude/minimalism-ladder.md", ".claude/rules-hard.md", ".claude/settings.json",
+             ".claude/skills/.gitkeep", ".claude/skills/README.md", "specs/TEMPLATE.md",
+             "tooling/check.py", "tooling/human_ledger.py", "tooling/py.sh")
+LEFT_OUT = (".claude/commands/post-audit.md",)  # in 0.7's .claude/, skipped by its setup.sh
 
 LISTED = (".claude", ".claude/agents", ".claude/commands", ".claude/skills", "tooling")
 LOCAL = (".claude/settings.local.json", ".claude/.check-state.json")
@@ -53,7 +57,7 @@ MEANING = {
 
 def git(*args: str, stdin: str | None = None) -> bytes:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    return subprocess.run(["git", "-C", str(ROOT), *args], env=env, check=True,
+    return subprocess.run(["git", "-C", str(ROOT), "--literal-pathspecs", *args], env=env, check=True,
                           input=None if stdin is None else stdin.encode(),
                           capture_output=True).stdout
 
@@ -77,7 +81,7 @@ def shipped(commit: str) -> dict[str, str]:
     for entry in out.decode("utf-8").split("\0"):
         if entry:
             meta, path = entry.split("\t", 1)
-            if path not in LOCAL and path not in PROJECT:
+            if path not in LOCAL + PROJECT + LEFT_OUT:
                 files[path] = meta.split()[2]
     return files
 
@@ -285,13 +289,15 @@ def list_others(project: Path, reference: str | None, report: Report) -> None:
             continue
         for name in names:
             path = f"{folder}/{name}"
-            if name in NOISE or path in report.rows or path in LISTED:
+            if name in NOISE or path in report.rows:
                 continue
             if path in LOCAL:
                 report.add(path, "additional", "project", "local to this machine, not opened")
                 continue
             try:
                 if kind(project, path) == "dir":
+                    if path in LISTED:
+                        continue
                     report.add(path, "additional", "unknown", "directory, not listed")
                     continue
                 known = bool(git("log", "-1", "--format=%H", "HEAD", "--", path).strip())
@@ -303,8 +309,8 @@ def list_others(project: Path, reference: str | None, report: Report) -> None:
                 data = None  # no Cato history to ask
             commit = once_shipped(path, data) if data is not None else None
             if commit:
-                report.add(path, "uncertain", "unknown", f"same as Cato's file at {commit[:12]}, "
-                           "which this version does not install")
+                report.add(path, "uncertain", "unknown", f"same as Cato's file at {commit[:12]}"
+                           + (", which this version does not install" if reference else ""))
             elif reference is None:
                 report.add(path, "uncertain", "unknown", "no reference to compare with")
             else:

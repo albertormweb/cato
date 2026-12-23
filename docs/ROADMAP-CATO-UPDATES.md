@@ -20,12 +20,12 @@ available in the session.
 
 ## Proposal for phase 1: adoption (not built)
 
-From the read-only run on the Betmaths checkout (2026-12-23, `b06032a`): 13 of 13
+From the read-only run on the Betmaths checkout (2026-12-23, `b06032a`): 12 of 12
 framework files match Cato `c9fe6b5`, the first 0.7.1 commit; exit 0.
 
 | Paths | Proposal for the manifest |
 |---|---|
-| The 13 framework files and `.framework-version` | Record path, SHA-256 and the reference commit |
+| The 12 framework files and `.framework-version` | Record path, SHA-256 and the reference commit |
 | `CLAUDE.md`, `.claude/config.md`, `.gitattributes`, `.gitignore` | Record as shared: never replaced whole |
 | `memory/adr/0000-template.md` | Record as optional and absent; do not restore it |
 | `.claude/check.json`, `PLANNING.md`, `TECH-DEBT.md`, `memory/` data | Exclude: the project's |

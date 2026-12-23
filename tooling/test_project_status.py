@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+import project_status
+
 ROOT = Path(__file__).resolve().parents[1]
 SHIPPED = (".claude", "CLAUDE.md", ".framework-version", "setup.sh", "update.sh",
            "specs/TEMPLATE.md", "memory/adr/0000-template.md", "tooling")
@@ -299,3 +301,82 @@ def test_unsupported_use_is_refused(cato, project, args):
     out = _run(cato, project, *args)
     assert out.returncode == 2 and "usage" in out.stderr.lower() and not out.stdout
     assert _snapshot(project) == before
+
+
+# --- found in review ----------------------------------------------------------
+
+
+def test_inventory_constant_is_what_setup_installs(cato, project):
+    _, _, rows = _status(cato, project)
+    assert {p for p, r in rows.items() if r[1] == "framework"} == set(project_status.FRAMEWORK)
+
+
+def test_file_that_setup_left_out_is_not_missing(cato, project):
+    """0.7 had post-audit.md in .claude/, and its setup.sh did not install it."""
+    left_out = cato / ".claude/commands/post-audit.md"
+    left_out.parent.mkdir()
+    left_out.write_text("old command\n")
+    _git(cato, "add", "-A", "-f")
+    _git(cato, "commit", "-q", "--amend", "-m", "as in 0.7")
+    code, text, rows = _status(cato, project)
+    assert code == 0 and "Provenance: verified" in text
+    assert ".claude/commands/post-audit.md" not in rows
+
+
+def test_without_a_reference_cato_files_keep_their_owner(cato, project):
+    (project / ".framework-version").write_text("99.1\n")
+    (project / ".claude/agents/reviewer.md").unlink()
+    code, text, rows = _status(cato, project)
+    assert code == 3 and "does not install" not in text
+    assert rows[".claude/flow.md"][:2] == ("uncertain", "framework")
+    assert rows[".claude/agents/reviewer.md"][:2] == ("absent", "framework")
+
+
+def test_two_contents_that_fit_equally_are_unverified(cato, project):
+    (project / ".claude/flow.md").write_text("neither of the two\n")
+    (cato / ".claude/flow.md").write_text("other\n")
+    _commit(cato, "same version, other flow")
+    code, text, _ = _status(cato, project)
+    assert code == 3 and "fit equally well" in text
+
+
+def test_cato_without_history_is_unverified(cato, project):
+    shutil.move(str(cato / ".git"), str(cato / "no-git"))
+    code, text, rows = _status(cato, project)
+    assert code == 3 and "Provenance: unverified" in text
+    assert rows[".claude/flow.md"][:2] == ("uncertain", "framework")
+
+
+def test_shared_files_are_described(cato, project):
+    with (project / ".claude/config.md").open("a") as fh:
+        fh.write("\n- payments\n")
+    claude = project / "CLAUDE.md"
+    claude.write_text(claude.read_text(encoding="utf-8").replace("@.claude/flow.md\n", ""),
+                      encoding="utf-8")
+    _, _, rows = _status(cato, project)
+    assert "differs" in rows[".claude/config.md"][2]
+    assert "missing imports: @.claude/flow.md" in rows["CLAUDE.md"][2]
+    claude.unlink()
+    (project / "PLANNING.md").unlink()
+    code, _, rows = _status(cato, project)
+    assert code == 1 and rows["CLAUDE.md"][0] == "absent" and rows["PLANNING.md"][0] == "absent"
+
+
+@needs_modes
+def test_project_file_names_are_not_patterns(cato, project):
+    old = cato / ".claude/commands/post-audit.md"
+    old.parent.mkdir()
+    old.write_text("old command\n")
+    _commit(cato, "a path that the pattern below matches")
+    own = project / ".claude/commands/post-*.md"
+    own.parent.mkdir()
+    own.write_text(SECRET)
+    own.chmod(0)  # opening it would be a read error
+    code, _, rows = _status(cato, project)
+    assert code == 0 and rows[".claude/commands/post-*.md"][0] == "additional"
+
+
+def test_file_where_a_directory_is_expected_is_listed(cato, project):
+    (project / ".claude/commands").write_text("x")
+    code, _, rows = _status(cato, project)
+    assert code == 0 and rows[".claude/commands"][0] == "additional"

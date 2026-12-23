@@ -32,6 +32,13 @@ without hooks or subagent isolation.
 findings; whether a low finding later turned out to be a real bug is still a
 human check against `TECH-DEBT.md`.
 
+### Spec 0002, low findings (reviewer, unaccepted)
+
+- `update.sh --status` exits 0 for a `CLAUDE.md` that lost Cato's imports. The note
+  names them, but the summary says "nothing to decide". The approved exit codes do not
+  cover this case, so changing it is a human decision.
+- `update.sh` called through a symbolic link does not find its own directory (exit 2).
+
 ## v0.4 and earlier (historical)
 
 Kept for the record; the pieces they refer to (orchestrator, roles,
