@@ -9,7 +9,7 @@ available in the session.
 
 | Phase | Delivers | Done when | Status |
 |---|---|---|---|
-| 0 | Inventory and read-only diagnosis (`specs/0002-project-status.md`) | The report says what Cato controls in a project, and the project is untouched | In progress |
+| 0 | Inventory and read-only diagnosis (`specs/0002-project-status.md`) | The report says what Cato controls in a project, and the project is untouched | Done 2026-12-23 |
 | 1 | Manifest and explicit adoption, on a sample first | Adopting adds only the manifest; adopting again changes nothing | Proposed |
 | 2 | Update of one project from a pinned revision | Preview by default, explicit apply, tested recovery; compares installed base, local state and target version | Proposed |
 | 3 | Betmaths pilot | Works in an isolated copy before the development repository is touched | Proposed |

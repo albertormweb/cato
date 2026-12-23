@@ -8,8 +8,9 @@
   `python tooling/stats.py ../beteando2`). Keep it if no low finding in the diff
   escapes as a real bug and rounds per task do not rise; revert it if one does.
 
-- Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is
-  `specs/0002-project-status.md`, APPROVED (HL-1), in review.
+- Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is done
+  (`specs/0002-project-status.md`, APPROVED (HL-1), reviewer PASS, auditor APPROVE).
+  Phase 1 needs its own spec; its open questions are in the roadmap.
 
 ## Next
 

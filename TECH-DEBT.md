@@ -32,7 +32,7 @@ without hooks or subagent isolation.
 findings; whether a low finding later turned out to be a real bug is still a
 human check against `TECH-DEBT.md`.
 
-### Spec 0002, low findings (reviewer, unaccepted)
+### Spec 0002, low findings (reviewer and auditor, unaccepted)
 
 - `update.sh --status` exits 0 for a `CLAUDE.md` that lost Cato's imports. The note
   names them, but the summary says "nothing to decide". The approved exit codes do not
@@ -42,6 +42,12 @@ human check against `TECH-DEBT.md`.
   reference" although they were not compared. Exit 4 and the row notes are right.
 - For a project older than 0.7, files that version never had are listed as `absent`,
   as if they had been lost. Exit 3 and the provenance line are right.
+- No test covers the rule that local settings are never opened. No leak today: Cato
+  never tracked those paths, so nothing else opens them either.
+- A `.gitattributes` or `.gitignore` that lost Cato's lines still gives "nothing to
+  decide". The row note says these files are not compared.
+- On a case-insensitive disk, a framework file renamed only in case is reported twice,
+  as `matching` and as `additional`.
 
 ## v0.4 and earlier (historical)
 
