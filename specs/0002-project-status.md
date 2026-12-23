@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-1)
 ---
 
 # 0002 — Read-only status of Cato in a project
@@ -79,12 +79,16 @@ Statuses: `matching`, `customised`, `shared`, `absent`, `additional`, `uncertain
 
 ## Open decisions
 
+Decided by the human in HL-1: option (a) in all four. The ledger file is local, so the
+citation cannot be checked from the public repository.
+
 1. **What is the official reference?**
    (a) Cato's committed history: among commits declaring the project's version, the
    one whose files fit best. (b) The files in Cato's working copy.
    Lean: (a). (b) would compare against uncommitted edits, or another version.
 2. **Exit codes.**
-   (a) `0` nothing to decide; `1` a framework file is modified, missing or a link;
+   (a) `0` nothing to decide; `1` a framework file is modified, missing or a link
+   (also a shared file that is missing or a link);
    `2` wrong use or not a Cato project; `3` origin not verified; `4` a file could not
    be read. The most serious wins (4, 3, 1). Legitimate customisation stays at `0`.
    (b) `0` whenever a report is produced.

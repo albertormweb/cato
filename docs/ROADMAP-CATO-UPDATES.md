@@ -18,6 +18,25 @@ available in the session.
 | 6 | Local registry, selective or batch updates | Each project has its own independent result | Proposed |
 | 7 | Compatibility and stable version | Documented compatibility, one new app from scratch, stable release assessed | Proposed |
 
+## Proposal for phase 1: adoption (not built)
+
+From the read-only run on the Betmaths checkout (2026-12-23, `b06032a`): 13 of 13
+framework files match Cato `c9fe6b5`, the first 0.7.1 commit; exit 0.
+
+| Paths | Proposal for the manifest |
+|---|---|
+| The 13 framework files and `.framework-version` | Record path, SHA-256 and the reference commit |
+| `CLAUDE.md`, `.claude/config.md`, `.gitattributes`, `.gitignore` | Record as shared: never replaced whole |
+| `memory/adr/0000-template.md` | Record as optional and absent; do not restore it |
+| `.claude/check.json`, `PLANNING.md`, `TECH-DEBT.md`, `memory/` data | Exclude: the project's |
+| `.claude/check-known-failures.txt` | Exclude: the project's, and in use by its check |
+| `.claude/commands/post-audit.md` | Exclude; a human decides whether to keep this Cato 0.3.1 command |
+| Local settings and check state | Exclude: never opened |
+
+To decide then: where the manifest lives and whether it is committed; whether adoption
+needs `verified` provenance or accepts `partial`; which part of `CLAUDE.md` Cato may
+update; which branch of the pilot is the reference (`master` was checked here).
+
 ## Rules for every phase
 
 - The same version number does not prove the same installation: compare content.

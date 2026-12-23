@@ -9,7 +9,7 @@
   escapes as a real bug and rounds per task do not rise; revert it if one does.
 
 - Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is
-  `specs/0002-project-status.md`.
+  `specs/0002-project-status.md`, APPROVED (HL-1), in review.
 
 ## Next
 
@@ -24,4 +24,3 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
-| `specs/0002-project-status.md` | PENDING_APPROVAL | 2026-12-23 | Phase 0 of the updates roadmap |

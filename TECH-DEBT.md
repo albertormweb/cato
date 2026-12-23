@@ -22,8 +22,8 @@ the hash chain and `verify --transcripts` make that visible, not impossible.
 **Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
 `py.sh` covers the missing `python3`.
 
-**No upgrade tool for projects.** Upgrading is by hand (`CHANGELOG.md`,
-"Upgrading a project").
+**No upgrade tool for projects.** `update.sh --status` only reports; upgrading is by
+hand (`CHANGELOG.md`, "Upgrading a project"). Plan: `docs/ROADMAP-CATO-UPDATES.md`.
 
 **Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
 without hooks or subagent isolation.

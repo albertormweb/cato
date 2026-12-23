@@ -24,6 +24,12 @@ version to the project's `.framework-version`; read the entries newer than it.
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## Unreleased
+
+- New `./update.sh <project> --status` (Cato only): read-only report of what Cato
+  controls in a project, compared with the commit that declares its version. It does
+  not update anything (`docs/ROADMAP-CATO-UPDATES.md`, phase 0).
+
 ## 0.7.1 — 2026-12-17
 
 - `tooling/test_py_sh.py` uses wrapper scripts instead of symlinks, which Windows

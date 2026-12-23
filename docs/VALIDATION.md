@@ -1,12 +1,12 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2026-12-17, Cato 0.7.1.
+Date of this page: 2026-12-23, Cato 0.7.1.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 91 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 117 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -14,8 +14,8 @@ They check the framework itself: agent frontmatter and tools, internal file
 references, tunable numbers only in `config.md`, severity defined once and used
 by both checkers, the ledger's chain, guard and hooks, `check.py`
 (known failures, scratch directories, pytest with no tests, a command that
-cannot start), `py.sh` on a machine without `python3`, and `stats.py` on a
-sample agent log.
+cannot start), `py.sh` on a machine without `python3`, `stats.py` on a sample
+agent log, and `update.sh --status` on synthetic projects.
 
 They do not show that an agent follows the flow.
 

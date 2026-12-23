@@ -16,10 +16,7 @@ SHIPPED = (".claude", "CLAUDE.md", ".framework-version", "setup.sh", "update.sh"
            "specs/TEMPLATE.md", "memory/adr/0000-template.md", "tooling")
 SECRET = "do-not-print-me"
 
-pytestmark = [
-    pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash"),
-    pytest.mark.xfail(strict=True, reason="spec 0002: update.sh --status is not built yet"),
-]
+pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 needs_modes = pytest.mark.skipif(os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
                                  reason="needs enforced file permissions")
 
@@ -157,11 +154,15 @@ def test_legitimate_customisation_is_not_a_conflict(cato, project):
 
 
 def test_file_from_an_older_cato_is_named_as_such(cato, project):
+    version = cato / ".framework-version"
+    current = version.read_text()
+    version.write_text("0.3.1\n")
     old = cato / ".claude/commands/post-audit.md"
     old.parent.mkdir()
     old.write_text("old command\n")
     shipped_in = _commit(cato, "old command")
     old.unlink()
+    version.write_text(current)
     _commit(cato, "remove it")
     (project / ".claude/commands").mkdir()
     (project / ".claude/commands/post-audit.md").write_text("old command\n")

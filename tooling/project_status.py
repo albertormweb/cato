@@ -1,0 +1,398 @@
+#!/usr/bin/env python3
+"""Read-only status of Cato in a project (`./update.sh <project> --status`).
+
+Compares the project with the commit of this repository that declares the same version
+and fits it best. Never the working copy: that may hold uncommitted edits. Nothing in
+the project is written or executed, links are not followed, and only paths that Cato
+ships, or shipped once, are opened.
+
+Exit codes: 0 nothing to decide; 1 a framework or shared file is modified, missing or a
+link (a customised shared file is fine); 2 wrong use or not a Cato project; 3 origin not
+verified; 4 something could not be read. The most serious wins: 4, 3, 1.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import re
+import stat
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION_FILE = ".framework-version"
+FIRST_VERSION = (0, 7)  # the first one that setup.sh installs with this inventory
+
+# What setup.sh installs besides .claude/, by owner. test_project_status.py fails if
+# setup.sh installs a path that is not classified here.
+SHARED = ("CLAUDE.md", ".claude/config.md", ".gitattributes", ".gitignore")
+PROJECT = (".claude/check.json", "PLANNING.md", "TECH-DEBT.md", "memory/decisions.md",
+           "memory/agent-log.md", "memory/human-ledger.jsonl")
+TEMPLATE = "memory/adr/0000-template.md"
+FRAMEWORK = ("tooling/check.py", "tooling/human_ledger.py", "tooling/py.sh", "specs/TEMPLATE.md")
+
+LISTED = (".claude", ".claude/agents", ".claude/commands", ".claude/skills", "tooling")
+LOCAL = (".claude/settings.local.json", ".claude/.check-state.json")
+NOISE = ("__pycache__", ".DS_Store")
+
+NOTHING, DECIDE, USAGE, UNVERIFIED, READ_ERROR = 0, 1, 2, 3, 4
+MEANING = {
+    NOTHING: "nothing to decide",
+    DECIDE: "a framework or shared file needs a decision",
+    UNVERIFIED: "the origin is not verified",
+    READ_ERROR: "something could not be read, the report is incomplete",
+}
+
+
+# --- Cato's committed history -------------------------------------------------
+
+
+def git(*args: str, stdin: str | None = None) -> bytes:
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    return subprocess.run(["git", "-C", str(ROOT), *args], env=env, check=True,
+                          input=None if stdin is None else stdin.encode(),
+                          capture_output=True).stdout
+
+
+def lf(data: bytes) -> bytes:
+    return data.replace(b"\r\n", b"\n")
+
+
+def owner(path: str) -> str:
+    if path in SHARED:
+        return "shared"
+    if path in PROJECT:
+        return "project"
+    return "template" if path == TEMPLATE else "framework"
+
+
+def shipped(commit: str) -> dict[str, str]:
+    """path -> blob id, for what setup.sh would copy from that commit."""
+    out = git("ls-tree", "-r", "-z", commit, "--", ".claude", "CLAUDE.md", TEMPLATE, *FRAMEWORK)
+    files = {}
+    for entry in out.decode("utf-8").split("\0"):
+        if entry:
+            meta, path = entry.split("\t", 1)
+            if path not in LOCAL and path not in PROJECT:
+                files[path] = meta.split()[2]
+    return files
+
+
+def commits_declaring(version: str) -> list[str]:
+    """Commits whose version file says `version`, oldest first."""
+    if git("rev-parse", "--show-prefix").strip():
+        return []  # this copy of Cato is not a repository of its own
+    commits = git("rev-list", "--reverse", "--topo-order", "HEAD").decode().split()
+    query = "".join(f"{c}:{VERSION_FILE}\n" for c in commits)
+    found = git("cat-file", "--batch-check=%(objectname) %(objecttype)", stdin=query)
+    blobs = [line.split()[0] if line.endswith(" blob") else None
+             for line in found.decode().splitlines()]
+    same = {b for b in set(blobs) if b and git("cat-file", "blob", b).decode().strip() == version}
+    return [c for c, b in zip(commits, blobs) if b in same]
+
+
+def once_shipped(path: str, data: bytes) -> str | None:
+    """The latest commit in which Cato had this exact content at this path."""
+    for commit in git("log", "--format=%H", "HEAD", "--", path).decode().split():
+        try:
+            if lf(git("cat-file", "blob", f"{commit}:{path}")) == lf(data):
+                return commit
+        except subprocess.CalledProcessError:
+            continue  # the commit that removed it
+    return None
+
+
+# --- the project --------------------------------------------------------------
+
+
+class Unread(Exception):
+    """A path that exists but was not read; `error` if it should have been readable."""
+
+    def __init__(self, note: str, error: bool = False):
+        super().__init__(note)
+        self.note, self.error = note, error
+
+
+def kind(project: Path, path: str) -> str | None:
+    """'file', 'dir' or None if absent. Raises Unread for links and special files."""
+    current, mode = project, stat.S_IFDIR
+    for part in path.split("/"):
+        current = current / part
+        try:
+            info = os.lstat(current)
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        except OSError as exc:
+            raise Unread(f"could not read: {exc.strerror}", error=True) from exc
+        mode = info.st_mode
+        # 0x400: a Windows reparse point, which includes junctions.
+        if stat.S_ISLNK(mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise Unread("link, not followed")
+    if stat.S_ISDIR(mode):
+        return "dir"
+    if stat.S_ISREG(mode):
+        return "file"
+    raise Unread("not a regular file")
+
+
+def read(project: Path, path: str) -> bytes | None:
+    found = kind(project, path)
+    if found is None:
+        return None
+    if found == "dir":
+        raise Unread("a directory where Cato has a file")
+    try:
+        return (project / path).read_bytes()
+    except OSError as exc:
+        raise Unread(f"could not read: {exc.strerror}", error=True) from exc
+
+
+class Report:
+    def __init__(self) -> None:
+        self.rows: dict[str, tuple[str, str, str]] = {}
+        self.codes = {NOTHING}
+
+    def add(self, path: str, status: str, who: str, note: str = "") -> None:
+        self.rows[path] = (status, who, note)
+        if who in ("framework", "shared") and status in ("customised", "absent", "uncertain"):
+            self.codes.add(DECIDE)
+
+    def unread(self, path: str, who: str, exc: Unread) -> None:
+        self.add(path, "uncertain", who, exc.note)
+        if exc.error:
+            self.codes.add(READ_ERROR)
+
+    @property
+    def code(self) -> int:
+        return max(self.codes)
+
+
+def declared_version(project: Path, report: Report) -> str | None:
+    try:
+        data = read(project, VERSION_FILE)
+    except Unread as exc:
+        report.unread(VERSION_FILE, "metadata", exc)
+        return None
+    if data is None:
+        report.add(VERSION_FILE, "absent", "metadata")
+        return None
+    text = data.decode("utf-8", errors="replace").strip()
+    if re.fullmatch(r"[0-9]{1,6}(\.[0-9]{1,6}){1,3}", text):
+        return text
+    report.add(VERSION_FILE, "uncertain", "metadata", "does not hold a version number")
+    return None
+
+
+def find_reference(project: Path, version: str | None):
+    """(commit, files, how it was found), or (None, {}, why there is none)."""
+    if version is None:
+        return None, {}, "the project declares no usable version"
+    if tuple(int(n) for n in version.split(".")) < FIRST_VERSION:
+        return None, {}, "older than 0.7, whose installed files are not in this inventory"
+    try:
+        commits = commits_declaring(version)
+    except (OSError, subprocess.CalledProcessError):
+        return None, {}, "Cato's Git history is not available"
+    if not commits:
+        return None, {}, "no commit in this Cato repository declares that version"
+
+    local: dict[str, bytes | None] = {}
+    fits: dict[tuple, list] = {}  # distinct content -> [score, first commit, files]
+    for commit in commits:
+        files = shipped(commit)
+        key = tuple(sorted(files.items()))
+        if key in fits:
+            continue
+        equal = 0
+        for path, blob in files.items():
+            if path == "CLAUDE.md":
+                continue  # rendered for each project, never equal
+            if path not in local:
+                try:
+                    data = read(project, path)
+                except Unread:
+                    data = None
+                local[path] = None if data is None else lf(data)
+            same = local[path] is not None and local[path] == lf(git("cat-file", "blob", blob))
+            equal += 1 if same else -1
+        fits[key] = [equal, commit, files]
+    best = max(score for score, _, _ in fits.values())
+    top = [(commit, files) for score, commit, files in fits.values() if score == best]
+    framework = {tuple(sorted((p, b) for p, b in files.items() if owner(p) == "framework"))
+                 for _, files in top}
+    if len(framework) > 1:
+        return None, {}, f"{len(top)} different contents of that version fit equally well"
+    commit, files = top[0]
+    return commit, files, (f"first commit with this content; commits declaring {version}: "
+                           f"{len(commits)}, distinct contents: {len(fits)}")
+
+
+def compare(project: Path, path: str, reference: bytes, report: Report) -> None:
+    who = owner(path)
+    try:
+        data = read(project, path)
+    except Unread as exc:
+        report.unread(path, who, exc)
+        return
+    if data is None:
+        report.add(path, "absent", who, "optional" if who == "template" else "")
+        return
+    same, same_text = data == reference, lf(data) == lf(reference)
+    if path == "CLAUDE.md":
+        lines = {line.strip() for line in data.decode("utf-8", errors="replace").splitlines()}
+        imports = [l.strip() for l in reference.decode("utf-8").splitlines() if l.startswith("@")]
+        missing = [i for i in imports if i not in lines]
+        note = f"missing imports: {', '.join(missing)}" if missing else "imports Cato's rules"
+        report.add(path, "shared", who, note)
+    elif who == "shared":
+        report.add(path, "shared", who, "same as the reference" if same_text
+                   else "differs from the reference: the project's values, or a change to review")
+    elif same or (same_text and not path.endswith(".sh")):
+        report.add(path, "matching", who, "" if same else "differs only in line endings")
+    elif same_text:
+        report.add(path, "customised", who, "differs only in line endings, which sh cannot run")
+    else:
+        local, ours = (hashlib.sha256(d).hexdigest()[:12] for d in (data, reference))
+        report.add(path, "customised", who, f"sha256 {local}, reference {ours}")
+
+
+def check_presence(project: Path, path: str, status: str, note: str, report: Report) -> None:
+    """Report a path without opening it."""
+    try:
+        found = kind(project, path)
+    except Unread as exc:
+        report.unread(path, owner(path), exc)
+        return
+    report.add(path, status if found else "absent", owner(path), note if found else "")
+
+
+def list_others(project: Path, reference: str | None, report: Report) -> None:
+    """Whatever else is in .claude/ and tooling/. Names only, unless Cato shipped the path."""
+    for folder in LISTED:
+        try:
+            if kind(project, folder) != "dir":
+                continue
+            names = sorted(os.listdir(project / folder))
+        except Unread as exc:
+            report.unread(folder, "unknown", exc)
+            continue
+        except OSError as exc:
+            report.unread(folder, "unknown", Unread(f"could not read: {exc.strerror}", error=True))
+            continue
+        for name in names:
+            path = f"{folder}/{name}"
+            if name in NOISE or path in report.rows or path in LISTED:
+                continue
+            if path in LOCAL:
+                report.add(path, "additional", "project", "local to this machine, not opened")
+                continue
+            try:
+                if kind(project, path) == "dir":
+                    report.add(path, "additional", "unknown", "directory, not listed")
+                    continue
+                known = bool(git("log", "-1", "--format=%H", "HEAD", "--", path).strip())
+                data = read(project, path) if known else None
+            except Unread as exc:
+                report.unread(path, "unknown", exc)
+                continue
+            except (OSError, subprocess.CalledProcessError):
+                data = None  # no Cato history to ask
+            commit = once_shipped(path, data) if data is not None else None
+            if commit:
+                report.add(path, "uncertain", "unknown", f"same as Cato's file at {commit[:12]}, "
+                           "which this version does not install")
+            elif reference is None:
+                report.add(path, "uncertain", "unknown", "no reference to compare with")
+            else:
+                report.add(path, "additional", "unknown", "not installed by Cato, not opened"
+                           if data is None else "Cato once had this path, with other content")
+
+
+def examine(project: Path) -> tuple[Report, list[str]]:
+    report = Report()
+    version = declared_version(project, report)
+    commit, files, how = find_reference(project, version)
+
+    if commit:
+        for path, blob in files.items():
+            compare(project, path, git("cat-file", "blob", blob), report)
+        report.add(VERSION_FILE, "matching", "metadata")
+        off = [p for p, (status, who, _) in report.rows.items()
+               if who == "framework" and status != "matching"]
+        provenance = (f"partial - {len(off)} framework file(s) do not match the reference"
+                      if off else "verified - every framework file matches the reference")
+    else:
+        report.codes.add(UNVERIFIED)
+        provenance = f"unverified - {how}"
+        if version:
+            report.add(VERSION_FILE, "uncertain", "metadata", "no reference to compare with")
+        for path in ("CLAUDE.md", ".claude/config.md", TEMPLATE, *FRAMEWORK):
+            check_presence(project, path, "uncertain", "no reference to compare with", report)
+    for path in (".gitattributes", ".gitignore"):
+        check_presence(project, path, "shared", "Cato adds lines, not compared", report)
+    for path in PROJECT:
+        check_presence(project, path, "customised", "the project's content, not opened", report)
+    list_others(project, commit, report)
+
+    head = [
+        "Cato status (read-only)",
+        f"Project: {printable(project.name)}",
+        f"Declared version: {version or 'none'}",
+        f"Reference: {f'Cato {commit[:12]} ({how})' if commit else 'none'}",
+        f"Provenance: {provenance}",
+        f"Result: {report.code} - {MEANING[report.code]}",
+    ]
+    return report, head
+
+
+def printable(text: str) -> str:
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
+def render(report: Report, head: list[str]) -> str:
+    counts = Counter(status for status, _, _ in report.rows.values())
+    head = head + ["Paths: " + ", ".join(f"{k} {counts[k]}" for k in sorted(counts)), ""]
+    table = [("STATUS", "OWNER", "PATH", "NOTE")]
+    table += [(s, who, printable(p), n) for p, (s, who, n) in sorted(report.rows.items())]
+    widths = [max(len(row[i]) for row in table) for i in range(3)]
+    body = ["  ".join([*(c.ljust(w) for c, w in zip(row, widths)), row[3]]).rstrip()
+            for row in table]
+    return "\n".join(head + body)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="update.sh", allow_abbrev=False,
+        description="Show what Cato controls in a project. Never writes in the project.")
+    parser.add_argument("project", help="the project's directory")
+    parser.add_argument("--status", action="store_true", required=True,
+                        help="the only action available")
+    args = parser.parse_args(argv)
+
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+
+    project = Path(args.project)
+    if not project.is_dir():
+        parser.error("the project is not a directory")
+    project = project.resolve()
+    if project == ROOT:
+        parser.error("that is the Cato repository itself, not a project")
+    if not any(os.path.lexists(project / p) for p in (VERSION_FILE, ".claude/flow.md")):
+        parser.error("Cato is not installed there: no .framework-version or .claude/flow.md")
+    try:
+        report, head = examine(project)
+    except Exception as exc:  # noqa: BLE001 - a crash must not exit 1, "needs a decision"
+        print(f"update.sh: the report could not be produced: {exc}", file=sys.stderr)
+        return READ_ERROR
+    print(render(report, head))
+    return report.code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
