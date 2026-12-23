@@ -38,6 +38,10 @@ human check against `TECH-DEBT.md`.
   names them, but the summary says "nothing to decide". The approved exit codes do not
   cover this case, so changing it is a human decision.
 - `update.sh` called through a symbolic link does not find its own directory (exit 2).
+- When files cannot be read, the provenance line counts them as "do not match the
+  reference" although they were not compared. Exit 4 and the row notes are right.
+- For a project older than 0.7, files that version never had are listed as `absent`,
+  as if they had been lost. Exit 3 and the provenance line are right.
 
 ## v0.4 and earlier (historical)
 
