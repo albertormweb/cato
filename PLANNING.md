@@ -33,3 +33,4 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0007-update-project.md` | PENDING_APPROVAL | 2026-12-23 | Phase 2 of the roadmap |
