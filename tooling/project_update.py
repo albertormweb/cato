@@ -24,6 +24,7 @@ import project_status as ps
 
 VERSION = re.compile(r"[0-9]{1,6}(\.[0-9]{1,6}){1,3}")
 TEMPORARY = ".cato-tmp"
+OTHER_STAGED = "other changes are staged, and undoing the update would lose them: commit them first"
 
 
 class Refused(Exception):
@@ -127,8 +128,20 @@ class Plan:
             if now is not None and self.committed(path, now) is not True:
                 self.stops.append((path, "not committed as it is, so Git could not bring it "
                                          "back: commit it first"))
+            elif self.staged(path, None):
+                self.stops.append((path, OTHER_STAGED))
+        for path, now in self.earlier:
+            if self.staged(path, now):
+                self.stops.append((path, OTHER_STAGED))
         self.leftovers = [p + TEMPORARY for p in (*{**old, **new}, ps.VERSION_FILE, manifest.NAME)
-                          if os.path.lexists(self.project / (p + TEMPORARY))]
+                          if self.is_file(p + TEMPORARY)]
+
+    def is_file(self, path: str) -> bool:
+        """A real file inside the project: not a link, nor reached through one."""
+        try:
+            return ps.kind(self.project, path) == "file"
+        except ps.Unread:
+            return False
 
     def compare(self, path: str, old: str | None, new: str | None, keep: bool) -> None:
         before, after = (None if b is None else ps.git("cat-file", "blob", b) for b in (old, new))
@@ -150,7 +163,8 @@ class Plan:
         if text == (None if after is None else ps.lf(after)):
             if now is not None and path in self.new_runs and not keep and not runs(self.project / path):
                 self.changes.append((path, now, now))
-            elif old != new and self.committed(path, now) is False:
+            elif (old != new and self.committed(path, now) is False) or (
+                    path in self.new_runs and os.name != "nt" and self.head(path)[:1] == ("100644",)):
                 self.earlier.append((path, now))
             return
         same = text == (None if before is None else ps.lf(before))
@@ -190,31 +204,60 @@ class Plan:
                 return new is None
         return not os.path.lexists(self.project / path)
 
-    def committed(self, path: str, now: bytes | None) -> bool | None:
-        """Whether the project's last commit has this content, or no such file for None. None
-        if it cannot be told. Only names of objects are read, never the objects of files: in a
-        partial clone, Git would fetch them with whatever the project configures. The two
-        variables stop that for folders too, in new and in old versions of Git."""
+    def ask_git(self, *args: str) -> list[str] | None:
+        """Entries that the project's Git lists, or None if it fails. Only names of objects are
+        read, never the objects of files: in a partial clone, Git would fetch them with whatever
+        the project configures. The two variables stop that for folders too, in new and in old
+        versions of Git."""
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none")
         try:
-            found = subprocess.run(["git", "-C", str(self.project), "ls-tree", "-z", "HEAD", "--",
-                                    path], env=env, capture_output=True)
+            found = subprocess.run(["git", "-C", str(self.project), "-c", "core.fsmonitor=false",
+                                    "--literal-pathspecs", *args], env=env, capture_output=True)
         except OSError:
             return None
         if found.returncode:
             return None
-        if not found.stdout or now is None:
-            return not found.stdout and now is None
-        name = found.stdout.split(b"\t", 1)[0].split()[2].decode()
-        kind = hashlib.sha256 if len(name) == 64 else hashlib.sha1
-        text = ps.lf(now)
-        return name in {kind(b"blob %d\0" % len(d) + d).hexdigest()
-                        for d in (now, text, text.replace(b"\n", b"\r\n"))}
+        return [entry for entry in found.stdout.decode("utf-8", "replace").split("\0") if entry]
+
+    def head(self, path: str) -> tuple[str, ...]:
+        """(mode, object) in the last commit; () if it is not there; ("?",) if it cannot be told."""
+        found = self.ask_git("ls-tree", "-z", "HEAD", "--", path)
+        if found is None:
+            return ("?",)
+        return tuple(found[0].split("\t", 1)[0].split()[::2]) if found else ()
+
+    def committed(self, path: str, now: bytes | None) -> bool | None:
+        """Whether the last commit has this content, or no such file for None. None if it cannot
+        be told."""
+        head = self.head(path)
+        if head == ("?",):
+            return None
+        return head[1] in names(now, len(head[1])) if head else now is None
+
+    def staged(self, path: str, now: bytes | None) -> bool:
+        """Whether Git's index has something for this path that is neither in the last commit
+        nor, for what an interrupted update did, on disk. Going back would lose it."""
+        head, found = self.head(path), self.ask_git("ls-files", "-s", "-z", "--", path)
+        if found is None:
+            return True
+        if not found:
+            return bool(head) and (path, now) not in self.earlier
+        mode, name, _ = found[0].split("\t", 1)[0].split()
+        return len(found) > 1 or not ((mode, name) == head or name in names(now, len(name)))
 
     @property
     def code(self) -> int:
         return ps.READ_ERROR if self.failed else ps.DECIDE if self.stops else ps.NOTHING
+
+
+def names(data: bytes | None, length: int) -> set[str]:
+    """The names Git gives to this content, whatever its line endings."""
+    if data is None:
+        return set()
+    kind, text = hashlib.sha256 if length == 64 else hashlib.sha1, ps.lf(data)
+    return {kind(b"blob %d\0" % len(d) + d).hexdigest()
+            for d in (data, text, text.replace(b"\n", b"\r\n"))}
 
 
 # --- writing --------------------------------------------------------------------
@@ -248,7 +291,7 @@ def write(path: Path, data: bytes, mode: int | None, run: bool = False) -> None:
 
 def apply(plan: Plan) -> None:
     """All the changes, or none: whatever fails, what was written is put back."""
-    done: list[tuple[Path, bytes | None, int | None]] = []
+    done: list[tuple[str, bytes | None, bytes | None, int | None]] = []
     folders: list[Path] = []
     path = ""
     try:
@@ -260,15 +303,19 @@ def apply(plan: Plan) -> None:
             for folder in reversed([p for p in target.parents if not p.exists()]):
                 folders.append(folder)
                 os.mkdir(folder)
-            done.append((target, now, mode))
+            done.append((path, now, new, mode))
             if new is None:
                 os.unlink(target)
             else:
                 write(target, new, mode, run=path in (plan.runs if now is None else plan.new_runs))
+        signal.signal(signal.SIGINT, signal.SIG_IGN)  # it is done: only the explanation is left
     except BaseException as exc:  # Ctrl-C too
-        lost = undo(plan.project, done, folders)
-        end = ("Everything is as it was." if not lost else
-               f"These could not be put back, use Git: {', '.join(lost)}")
+        lost, edited = undo(plan.project, done, folders)
+        end = "Everything is as it was." if not lost + edited else "The rest is as it was."
+        if edited:
+            end += f" Changed by someone else meanwhile, and left alone: {', '.join(edited)}."
+        if lost:
+            end += f" These could not be put back, use Git: {', '.join(lost)}."
         raise Refused(ps.READ_ERROR, f"{ps.printable(path)}: {reason(exc)}. {end}") from exc
 
 
@@ -278,25 +325,43 @@ def reason(exc: BaseException) -> str:
     return getattr(exc, "strerror", None) or str(exc) or type(exc).__name__
 
 
-def undo(project: Path, done: list, folders: list[Path]) -> list[str]:
+def undo(project: Path, done: list, folders: list[Path]) -> tuple[list[str], list[str]]:
+    """Put back what the update wrote. Returns what could not be, and what is not ours to touch
+    because it holds neither what was there nor what the update wrote."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # a second Ctrl-C must not cut this short
-    lost = []
-    for target, before, mode in reversed(done):
+    lost: list[str] = []
+    edited: list[str] = []
+    for path, before, written, mode in reversed(done):
+        target = project / path
         try:
-            if before is None:
-                if os.path.lexists(target):
+            found = ps.read(project, path)
+            if found not in (before, written):
+                edited.append(ps.printable(path))
+            elif before is None:
+                if found is not None:
                     os.unlink(target)
-            elif (not target.exists() or target.read_bytes() != before
-                  or stat.S_IMODE(os.stat(target).st_mode) != mode):
+            elif found != before or stat.S_IMODE(os.stat(target).st_mode) != mode:
                 write(target, before, mode)
+        except ps.Unread as exc:
+            (lost if exc.error else edited).append(ps.printable(path))
         except OSError:
-            lost.append(ps.printable(target.relative_to(project).as_posix()))
+            lost.append(ps.printable(path))
     for folder in reversed(folders):
         try:
             os.rmdir(folder)
         except OSError:
             pass  # something else is in it now
-    return lost
+    return lost, edited
+
+
+def clean(plan: Plan) -> None:
+    """Remove the temporary files that an interrupted update left."""
+    for path in plan.leftovers:
+        if plan.is_file(path):
+            try:
+                os.unlink(plan.project / path)
+            except OSError:
+                print(f"Delete by hand, left by an interrupted update: {ps.printable(path)}")
 
 
 # --- the command ----------------------------------------------------------------
@@ -316,12 +381,17 @@ def show(plan: Plan, applied: bool) -> None:
         print(f"  {'keep':8}{ps.printable(path)}  ({why})")
     for path, why in plan.stops:
         print(f"  {'STOP':8}{ps.printable(path)}  ({why})")
-    if plan.leftovers and not applied:
-        print("\nLeft by an interrupted update. Applying it removes the ones it needs to write; if "
-              "you\nundid it with Git, delete them: " + ", ".join(map(ps.printable, plan.leftovers)))
+    if not applied:
+        show_leftovers(plan)
     if plan.claude_md:
         print("\nCato changed its CLAUDE.md. Yours is not edited: see what changed, and add by "
               f"hand what applies.\n  {diff(plan)} CLAUDE.md")
+
+
+def show_leftovers(plan: Plan) -> None:
+    if plan.leftovers:
+        print("\nLeft by an interrupted update, --apply removes them: "
+              + ", ".join(map(ps.printable, plan.leftovers)))
 
 
 def diff(plan: Plan) -> str:
@@ -344,9 +414,11 @@ def run(project: Path, wanted: str | None, keep: list[str], write_it: bool) -> i
         plan = Plan(project, base, find_target(wanted, base), keep)
         if not plan.changes and not plan.stops:
             print(f"Up to date: Cato {version_at(base)}, {base}. Nothing changed.")
+            clean(plan) if write_it else show_leftovers(plan)
             return ps.NOTHING
         if write_it and not plan.stops:
             apply(plan)
+            clean(plan)
     except Refused as exc:
         print(f"Not updated: {exc}", file=sys.stderr)
         return exc.code

@@ -67,11 +67,15 @@ Checked on 2026-12-23 at Cato `7cb2ed0`.
   not, and the project did not change it.
 - Links are not followed or replaced. Nothing of the project is executed, and Git reads
   there only names of objects, so a partial clone never contacts its remote.
-- A file that becomes executable in Cato does so in the project. The opposite is not applied.
+- A file that becomes executable in Cato does so in the project, unless the project changed
+  the file. The opposite is not applied.
 - The version file and the manifest are written last.
 - Afterwards it says what is left to do (run the project's check, review, commit) and the
   exact way to undo it, including what an interrupted run had done before.
-- A power cut can leave a `<file>.cato-tmp`: running it again cleans it; the preview names it.
+- A power cut can leave a `<file>.cato-tmp`: the preview names it and `--apply` removes it.
+- It also stops if other content is staged in Git for a file it would change, because going
+  back would lose it. If a write fails, a file that someone edited meanwhile is left alone
+  and named.
 
 Exit codes: 0 done, or nothing to decide; 1 something needs a decision, nothing written;
 2 wrong use; 3 the base is not verified; 4 something could not be read or written.

@@ -12,7 +12,7 @@ import sys
 import pytest
 
 from test_project_status import (  # noqa: F401 - cato and project are fixtures
-    SECRET, _commit, _git, _link, _run, _snapshot, _status, cato, needs_modes, project)
+    SECRET, _commit, _git, _install, _link, _run, _snapshot, _status, cato, needs_modes, project)
 
 MANIFEST = ".cato-manifest.json"
 CHECK, FLOW, CONFIG = "tooling/check.py", ".claude/flow.md", ".claude/config.md"
@@ -525,3 +525,132 @@ def test_git_in_the_project_never_runs_what_it_configures(cato, adopted, tmp_pat
     assert not ran.exists() and "could not finish" not in out.stderr
     # The commit names the content of a missing file; without its folder nothing can be said.
     assert out.returncode == (0 if missing == "blob" else 1)
+
+
+# --- found in the second review ---------------------------------------------------
+
+
+def _undo_as_printed(project, text):
+    lines = [l.strip() for l in text.splitlines()]
+    subprocess.run(next(l for l in lines if l.startswith("git checkout HEAD -- ")), shell=True,
+                   cwd=project, check=True, capture_output=True)
+    for line in lines:
+        if line.startswith("delete: "):
+            for path in line[len("delete: "):].split(", "):
+                (project / path).unlink()
+
+
+@pytest.mark.parametrize("cut", range(1, 12))  # 11: the manifest, the last one
+def test_the_printed_undo_leaves_git_clean_wherever_the_first_run_stopped(cato, adopted, cut):
+    (cato / FLOW).chmod(0o755)  # only its mode changes
+    new = _release(cato, "9.0", {ADDED: "new\n", REMOVED: None, CHECK: "# new\n"})
+    _driven(cato, "after", cut, "-", adopted, "--update", "--to", new, "--apply")
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    if "Up to date" not in out.stdout:
+        _undo_as_printed(adopted, out.stdout)
+        assert _git(adopted, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("how", ["keep", "already there"])
+def test_no_temporary_file_survives_a_finished_update(cato, adopted, how):
+    new = _release(cato, "9.0", {FLOW: "new\n", CHECK: "# new\n"})
+    left = adopted / (FLOW + ".cato-tmp")
+    left.write_text("half")
+    if how == "already there":
+        shutil.copyfile(cato / FLOW, adopted / FLOW)
+    extra = ["--keep", FLOW] if how == "keep" else []
+    assert _run(cato, adopted, "--update", "--to", new, *extra, "--apply").returncode == 0
+    assert not left.exists()
+    left.write_text("half")  # nothing to update any more: named, and cleaned by --apply
+    assert left.name in _run(cato, adopted, "--update").stdout and left.exists()
+    assert _run(cato, adopted, "--update", "--to", new, "--apply").returncode == 0
+    assert not left.exists()
+
+
+def test_ctrl_c_after_the_last_write_still_explains_how_to_undo(cato, adopted):
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    before = _contents(adopted)
+    late = DRIVER.replace("sys.exit(", """import project_update
+real = project_update.undo_advice
+def advice(plan):
+    signal.raise_signal(signal.SIGINT)
+    return real(plan)
+project_update.undo_advice = advice
+sys.exit(""")
+    out = subprocess.run([sys.executable, "-B", "-c", late, str(cato / "tooling"), "never", "0", "-",
+                          str(adopted), "--update", "--to", new, "--apply"],
+                         capture_output=True, text=True)
+    assert out.returncode == 0 and "Traceback" not in out.stderr
+    _undo_as_printed(adopted, out.stdout)
+    assert _contents(adopted) == before
+
+
+@needs_modes
+def test_putting_back_respects_an_edit_made_meanwhile(cato, adopted):
+    new = _release(cato, "9.0", {ADDED: "new\n", FLOW: "new\n", CHECK: "# new\n"})
+    before = _contents(adopted)
+    (adopted / "tooling").chmod(0o555)
+    try:  # changes on disk: chmod and replace of helper.md, then of flow.md
+        out = _driven(cato, "edit", 4, adopted / FLOW, adopted, "--update", "--to", new, "--apply")
+    finally:
+        (adopted / "tooling").chmod(0o755)
+    assert out.returncode == 4 and FLOW in out.stderr and "Everything is as it was" not in out.stderr
+    after = _contents(adopted)
+    assert _changed(before, after) == {FLOW} and after[FLOW].endswith(b"typed meanwhile")
+
+
+@needs_modes
+def test_putting_back_includes_the_mode(cato, adopted):
+    (cato / FLOW).chmod(0o755)
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    (adopted / "tooling").chmod(0o555)
+    try:
+        assert _run(cato, adopted, "--update", "--to", new, "--apply").returncode == 4
+    finally:
+        (adopted / "tooling").chmod(0o755)
+    assert not os.access(adopted / FLOW, os.X_OK)
+
+
+@pytest.mark.parametrize("staged", ["other content", "removal"])
+def test_staged_work_on_a_file_it_would_change_stops_the_update(cato, adopted, staged):
+    good = (adopted / CHECK).read_bytes()
+    if staged == "removal":
+        _git(adopted, "rm", "-q", "--cached", CHECK)
+    else:
+        (adopted / CHECK).write_text("staged\n")
+        _git(adopted, "add", CHECK)
+        (adopted / CHECK).write_bytes(good)
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    before = _contents(adopted), _git(adopted, "diff", "--cached")
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and CHECK in out.stderr
+    assert (_contents(adopted), _git(adopted, "diff", "--cached")) == before
+
+
+def test_a_windows_checkout_can_be_updated(cato, adopted):
+    """CRLF on disk, LF in the commit: what core.autocrlf leaves."""
+    for path in (CHECK, ".framework-version", MANIFEST):
+        file = adopted / path
+        file.write_bytes(file.read_bytes().replace(b"\n", b"\r\n"))
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    assert _status(cato, adopted)[0] == 0
+
+
+def test_a_version_means_its_first_commit_after_the_base(cato, tmp_path):
+    """The version was first declared in a branch that the installed base does not include."""
+    main = _git(cato, "rev-parse", "--abbrev-ref", "HEAD")
+    _git(cato, "checkout", "-q", "-b", "side")
+    _release(cato, "9.0", {CHECK: "# new\n"})
+    _git(cato, "checkout", "-q", main)
+    _release(cato, "8.0", {})
+    project = _install(cato, tmp_path / "other project")
+    assert _run(cato, project, "--adopt").returncode == 0
+    _commit(project, "adopt")
+    _git(cato, "merge", "-q", "-s", "ours", "--no-commit", "side")
+    _git(cato, "checkout", "side", "--", ".")
+    merged = _commit(cato, "merge")
+    out = _run(cato, project, "--update", "--to", "9.0")
+    assert out.returncode == 0 and merged in out.stdout, out.stderr
