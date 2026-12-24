@@ -532,8 +532,10 @@ def test_git_in_the_project_never_runs_what_it_configures(cato, adopted, tmp_pat
 
 def _undo_as_printed(project, text):
     lines = [l.strip() for l in text.splitlines()]
-    subprocess.run(next(l for l in lines if l.startswith("git checkout HEAD -- ")), shell=True,
-                   cwd=project, check=True, capture_output=True)
+    commands = [l for l in lines if l.startswith(("git checkout ", "git rm "))]
+    assert commands
+    for command in commands:
+        subprocess.run(command, shell=True, cwd=project, check=True, capture_output=True)
     for line in lines:
         if line.startswith("delete: "):
             for path in line[len("delete: "):].split(", "):
@@ -654,3 +656,65 @@ def test_a_version_means_its_first_commit_after_the_base(cato, tmp_path):
     merged = _commit(cato, "merge")
     out = _run(cato, project, "--update", "--to", "9.0")
     assert out.returncode == 0 and merged in out.stdout, out.stderr
+
+
+# --- found in the third review ----------------------------------------------------
+
+
+@pytest.mark.parametrize("git", ["none", "no commits"])
+def test_without_a_commit_the_reason_given_is_the_real_one(cato, project, git):
+    assert _run(cato, project, "--adopt").returncode == 0
+    if git == "none":
+        shutil.rmtree(project / ".git")
+    _release(cato, "9.0", {ADDED: "new\n"})
+    out = _run(cato, project, "--update")
+    assert out.returncode == 1 and "last commit" in out.stdout and "staged" not in out.stdout
+
+
+@needs_modes
+def test_a_kept_file_that_only_becomes_executable_is_shown_as_kept(cato, adopted):
+    (cato / FLOW).chmod(0o755)
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    out = _run(cato, adopted, "--update", "--to", new, "--keep", FLOW, "--apply")
+    assert out.returncode == 0 and not os.access(adopted / FLOW, os.X_OK)
+    lines = [l.split()[0] for l in out.stdout.splitlines() if f" {FLOW}" in l]
+    assert lines == ["keep"]  # and it is not in the undo advice
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_the_printed_undo_also_works_after_git_add(cato, adopted, interrupted):
+    new = _release(cato, "9.0", {ADDED: "new\n", REMOVED: None, CHECK: "# new\n"})
+    if interrupted:
+        _driven(cato, "after", 2, "-", adopted, "--update", "--to", new, "--apply")
+        assert (adopted / ADDED).exists()
+        _git(adopted, "add", "-A")
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    _git(adopted, "add", "-A")
+    _undo_as_printed(adopted, out.stdout)
+    assert _git(adopted, "status", "--porcelain") == ""
+
+
+def test_staged_work_on_what_an_interrupted_run_did_stops_the_update(cato, adopted):
+    new = _release(cato, "9.0", {FLOW: "new\n", CHECK: "# new\n"})
+    (adopted / FLOW).write_text("staged\n")
+    _git(adopted, "add", FLOW)
+    shutil.copyfile(cato / FLOW, adopted / FLOW)
+    before = _contents(adopted), _git(adopted, "diff", "--cached")
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and FLOW in out.stderr
+    assert (_contents(adopted), _git(adopted, "diff", "--cached")) == before
+
+
+@needs_modes
+def test_putting_back_a_replaced_file_keeps_its_mode(cato, adopted):
+    (adopted / FLOW).chmod(0o755)
+    _commit(adopted, "mode")
+    new, before = _release(cato, "9.0", {FLOW: "new\n", CHECK: "# new\n"}), _contents(adopted)
+    (adopted / "tooling").chmod(0o555)
+    try:
+        assert _run(cato, adopted, "--update", "--to", new, "--apply").returncode == 4
+    finally:
+        (adopted / "tooling").chmod(0o755)
+    assert _contents(adopted) == before
+    assert os.stat(adopted / FLOW).st_mode & 0o777 == 0o755

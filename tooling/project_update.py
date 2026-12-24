@@ -24,6 +24,7 @@ import project_status as ps
 
 VERSION = re.compile(r"[0-9]{1,6}(\.[0-9]{1,6}){1,3}")
 TEMPORARY = ".cato-tmp"
+UNKNOWN = ("?",)
 OTHER_STAGED = "other changes are staged, and undoing the update would lose them: commit them first"
 
 
@@ -125,7 +126,10 @@ class Plan:
         if old != new or version_at(base) != version_at(target):
             self.finish(new)
         for path, now, _ in self.changes:
-            if now is not None and self.committed(path, now) is not True:
+            if self.head(path) == UNKNOWN:
+                self.stops.append((path, "Git cannot tell what the last commit has, so there would "
+                                         "be no way back: commit the project first"))
+            elif now is not None and self.committed(path, now) is not True:
                 self.stops.append((path, "not committed as it is, so Git could not bring it "
                                          "back: commit it first"))
             elif self.staged(path, None):
@@ -161,8 +165,11 @@ class Plan:
             return
         text = None if now is None else ps.lf(now)
         if text == (None if after is None else ps.lf(after)):
-            if now is not None and path in self.new_runs and not keep and not runs(self.project / path):
-                self.changes.append((path, now, now))
+            if now is not None and path in self.new_runs and not runs(self.project / path):
+                if keep:
+                    self.kept.append((path, "not updated"))
+                else:
+                    self.changes.append((path, now, now))
             elif (old != new and self.committed(path, now) is False) or (
                     path in self.new_runs and os.name != "nt" and self.head(path)[:1] == ("100644",)):
                 self.earlier.append((path, now))
@@ -221,17 +228,17 @@ class Plan:
         return [entry for entry in found.stdout.decode("utf-8", "replace").split("\0") if entry]
 
     def head(self, path: str) -> tuple[str, ...]:
-        """(mode, object) in the last commit; () if it is not there; ("?",) if it cannot be told."""
+        """(mode, object) in the last commit; () if it is not there; UNKNOWN if it cannot be told."""
         found = self.ask_git("ls-tree", "-z", "HEAD", "--", path)
         if found is None:
-            return ("?",)
+            return UNKNOWN
         return tuple(found[0].split("\t", 1)[0].split()[::2]) if found else ()
 
     def committed(self, path: str, now: bytes | None) -> bool | None:
         """Whether the last commit has this content, or no such file for None. None if it cannot
         be told."""
         head = self.head(path)
-        if head == ("?",):
+        if head == UNKNOWN:
             return None
         return head[1] in names(now, len(head[1])) if head else now is None
 
@@ -405,7 +412,10 @@ def undo_advice(plan: Plan) -> str:
     added = [p for p, _ in touched if p not in back]
     text = "\nTo undo it before that, in the project:\n  git checkout HEAD -- "
     text += " ".join(map(shlex.quote, back))
-    return text + (f"\n  delete: {', '.join(added)}" if added else "")
+    if added:  # out of the index too, in case they were staged to review them
+        text += "\n  git rm -q -f --cached --ignore-unmatch -- " + " ".join(map(shlex.quote, added))
+        text += f"\n  delete: {', '.join(added)}"
+    return text
 
 
 def run(project: Path, wanted: str | None, keep: list[str], write_it: bool) -> int:
