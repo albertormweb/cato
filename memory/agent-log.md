@@ -168,3 +168,78 @@ summary: The Stop hook now reruns the check when an untracked file's content cha
 artifacts: [specs/0005-stop-hook-untracked.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md]
 next_action: Record low defects 1 and 3 in TECH-DEBT.md under spec 0005 (2 is already there), append this HANDOFF to memory/agent-log.md, and close.
 ```
+
+### 2026-12-23, spec 0006, reviewer, 581131c..427a698
+
+(`427a698` was amended before publishing, so that 0.7.4 has a single content in history.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=4
+summary: The four named cases are fixed and the suite passes, but a failing run by hand resets the block counter, so the new blocks can trap the session, against HL-6.
+On Windows the hook still exits 1 on UTF-8 input that cp1252 cannot decode, so a failing check does not block.
+artifacts: [tooling/check.py, tooling/test_check.py, specs/0006-failing-check-always-blocks.md]
+next_action: Fix findings 1 and 2, each with a test that fails first (runs by hand alternated with the hook; UTF-8 stdin under PYTHONIOENCODING=cp1252), then send back to reviewer. Any of 3-6 left unfixed go to TECH-DEBT.md, unaccepted.
+```
+
+### 2026-12-23, spec 0006, reviewer (round 2), 581131c..8d24563
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=3
+summary: Both round 1 mediums are fixed, and their tests fail on 427a698; 203 tests pass and the rule copies match.
+Low: after the limit the hook stays off until a pass, even after failing runs by hand (0.7.3 blocked again); an ignored known-failures file is not in the fingerprint;
+no test checks that a pass by hand resets the block count.
+artifacts: [tooling/check.py, tooling/test_check.py, specs/0006-failing-check-always-blocks.md, TECH-DEBT.md, CHANGELOG.md]
+next_action: Copy the three low findings to TECH-DEBT.md under spec 0006, unaccepted, append this HANDOFF to memory/agent-log.md, then launch the auditor.
+```
+
+### 2026-12-23, spec 0006, auditor, 581131c..6bbef2b
+
+(`8d24563` and `6bbef2b` were joined with the fix before publishing, so that 0.7.4 has a
+single content in history.)
+
+```
+## HANDOFF
+agent: auditor
+status: FAIL
+findings: high=0 medium=1 low=2
+summary: The four stated cases are fixed and 204 tests pass. But the block count survives a return to an already passed tree,
+  so a new failing check can end the turn with no block. When the agent also runs the check by hand, 0.7.3 blocked this and 0.7.4 does not.
+artifacts: [tooling/check.py, tooling/test_check.py, specs/0006-failing-check-always-blocks.md]
+next_action: Make the count consecutive when the hook skips an already passed tree, with a test for it, then send back through reviewer and auditor. M allows 1 auditor cycle, so a second one needs a human-ledger entry. Copy the two low findings to TECH-DEBT.md.
+```
+
+### 2026-12-23, spec 0006, reviewer (round 3), 581131c..5d06c2f
+
+(After the auditor REJECT. The human authorised a second auditor cycle in HL-7.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The block count now resets on return to the last passed tree; its test fails on 6bbef2b and passes on HEAD. All 206 tests pass and the rule copies match.
+HEAD matched an independent model in 15,150 random sequences (6bbef2b failed 1,033 of 3,000): no unblocked failure before the limit, no trapped session.
+Low, also in 0.7.3: the state file can keep "result": "FAIL" after a skip on a passed tree.
+artifacts: [tooling/check.py, tooling/test_check.py, specs/0006-failing-check-always-blocks.md, TECH-DEBT.md, CHANGELOG.md]
+next_action: Add the low finding to TECH-DEBT.md under spec 0006, unaccepted, and append this HANDOFF to memory/agent-log.md. Then ask the human to authorise a second auditor cycle (the limit on M is 1) and launch the auditor only with that ledger entry; without it the task is pending_human.
+```
+
+### 2026-12-23, spec 0006, auditor (round 2), 581131c..aec1ea9
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=5
+summary: All four cases, the two added after review and the non-consecutive block defect are fixed.
+8,800 random events against an independent model gave no violation; 206 tests pass.
+Five low findings; items 1, 2 and 5 are not yet in TECH-DEBT.md.
+artifacts: [specs/0006-failing-check-always-blocks.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md, CHANGELOG.md]
+next_action: Append this HANDOFF to memory/agent-log.md, copy low findings 1, 2 and 5 to TECH-DEBT.md under spec 0006, then close; merge only if GitHub is green (HL-6).
+```

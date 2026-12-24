@@ -61,18 +61,33 @@ human check against `TECH-DEBT.md`.
 - A run in which a marker skips every test still passes, because pytest exits 0. A
   realistic cause is a `skipif` on a missing database.
 - The Stop hook skips a tree that already passed, so it does not notice a mount that
-  became empty afterwards until a file that Git does not ignore changes.
+  became empty afterwards until a file that Git does not ignore changes or the check
+  fails by hand.
 
 ### Spec 0005, low findings (reviewer and auditor, unaccepted)
 
-- **Older bug, the first to look at:** if the check prints bytes that Python cannot decode,
-  `tooling/check.py` crashes with exit 1. A Stop hook blocks only on exit 2, so the turn can
-  end on a failing check. `errors="replace"` when reading the output would fix it.
 - The Stop hook still misses edits inside an untracked nested Git repository: Git lists it
   as one entry. The docs do not say so.
 - It also misses a permission change (`chmod`) on an untracked file.
-- Older: an edit made while `python tooling/check.py` is still running by hand is recorded
-  as passed, because the fingerprint is taken after the run; the next hook skips it.
+
+### Spec 0006, low findings (reviewer and auditor, unaccepted)
+
+- A misspelled key in `.claude/check.json` (`"comand"`) counts as "no command", so the
+  check stays off without a warning.
+- After 3 consecutive blocks the hook does not block again until the check passes or the
+  tree goes back to one that passed, also in later turns and sessions. Before 0.7.4 a failing run by hand turned it back on.
+- If Git ignores the known-failures file, the hook does not notice a change in it after a
+  pass. The same happens with the target of a `check.json` that is a link.
+- A `check.json` that is a link to a missing file counts as "no command", without a warning.
+- Absurdly nested JSON in `check.json` or the state file crashes the hook with exit 1.
+- Older: the state file can keep `"result": "FAIL"` after a bad edit is undone. The hook
+  lets the turn end, correctly, and no code reads that value.
+- A failure by hand is not recorded if the reader of its output has already closed the pipe
+  and Python is unbuffered, so an earlier pass of the same tree survives.
+- Older: edits inside a tracked submodule that was already modified at the last pass are
+  not noticed.
+- Older: with no Python 3 installed, the launcher in `tooling/` exits 1, so the Stop hook
+  does not block.
 
 ## v0.4 and earlier (historical)
 
