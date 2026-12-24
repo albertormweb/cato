@@ -10,7 +10,7 @@
 
 - Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is done
   (`specs/0002-project-status.md`, APPROVED (HL-1), reviewer PASS, auditor APPROVE).
-  Phase 1 needs its own spec; its open questions are in the roadmap.
+  Phase 1 is `specs/0003-adopt-manifest.md`.
 
 ## Next
 
@@ -25,3 +25,4 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0003-adopt-manifest.md` | PENDING_APPROVAL | 2026-12-23 | Phase 1 of the updates roadmap |
