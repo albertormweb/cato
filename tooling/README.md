@@ -55,6 +55,21 @@ python tooling/sync_rules.py          # check; exit 1 if stale
 python tooling/sync_rules.py --fix    # rewrite the copies
 ```
 
+## `project_status.py` (Cato only)
+
+Read-only status of Cato in a project, run through `update.sh`:
+
+```bash
+./update.sh ../my-project --status
+```
+
+It finds the commit of this repository that declares the project's version and fits its
+files best, and classifies every path Cato installs or shares. It never writes in the
+project, runs anything from it or follows links. Exit codes: `0` nothing to decide, `1` a
+framework or shared file is modified, missing or a link (a customised shared file is
+fine), `2` wrong use, `3` origin not verified, `4` something could not be read.
+Contract: `specs/0002-project-status.md`.
+
 ## `stats.py` (Cato only)
 
 Review statistics for a project, read from its `memory/agent-log.md`: per task,

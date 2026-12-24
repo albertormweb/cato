@@ -96,6 +96,10 @@ specs/TEMPLATE.md      spec template
 memory/adr/0000-template.md
 ```
 
+`./update.sh <project> --status` shows, without writing in the project, which of these
+files it has and how they differ from what Cato shipped. Applying updates is not built
+yet: `docs/ROADMAP-CATO-UPDATES.md`.
+
 Everything else is Cato's own development: `benchmarks/` (protocols, oracles,
 results), `specs/0001-cato-framework.md`, `PLANNING.md`, `memory/`, and
 `tooling/stats.py` (review statistics for a project). Design and rationale: `DESIGN.md`. Vocabulary: `docs/CONCEPTS.md`. How it is

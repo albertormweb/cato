@@ -11,3 +11,46 @@ summary: ...
 artifacts: [...]
 next_action: ...
 -->
+
+### 2026-12-23, spec 0002, reviewer, f83f877..e5b7ede
+
+(Absolute paths shortened to repository paths; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=5
+summary: Suite passes (117) and the pilot report is right, but a clean 0.7 install is reported as partial with exit 1.
+  Unverified projects get a false "this version does not install" note and owner on Cato's own files; missing agents are omitted.
+  The changed acceptance test is legitimate.
+artifacts: [tooling/project_status.py, tooling/test_project_status.py, update.sh, specs/0002-project-status.md]
+next_action: Fix findings 1 and 2, each with a test that fails first, then send back to reviewer (round 2). Copy the low findings to TECH-DEBT.md under spec 0002, unaccepted, unless fixed.
+```
+
+### 2026-12-23, spec 0002, reviewer (round 2), f83f877..f68e4f5
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: Both round 1 mediums are fixed, checked on real installs from all 11 commits declaring 0.7 or 0.7.1; suite and sync check pass.
+  Six of the eight new tests fail on the old code; the other two only add coverage. No regressions found.
+  New lows: unread files counted as "do not match"; pre-0.7 projects list files they never had as absent.
+artifacts: [tooling/project_status.py, tooling/test_project_status.py, update.sh, specs/0002-project-status.md, TECH-DEBT.md]
+next_action: Copy the two new low findings to TECH-DEBT.md under spec 0002, unaccepted; append this HANDOFF to memory/agent-log.md as round 2; then launch the auditor.
+```
+
+### 2026-12-23, spec 0002, auditor, f83f877..10ac5ad
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=6
+summary: The report is correct on the pilot and on all 12 real commits declaring 0.7 or later, and the pilot was left untouched.
+HL-1 is applied and there are no ASSUMED entries. Six low findings, three of them already in TECH-DEBT.md.
+artifacts: [update.sh, tooling/project_status.py, tooling/test_project_status.py, specs/0002-project-status.md]
+next_action: Copy the three new low findings to TECH-DEBT.md under spec 0002, unaccepted, append this HANDOFF to memory/agent-log.md, and close.
+```
