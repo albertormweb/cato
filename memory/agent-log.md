@@ -229,3 +229,17 @@ Low, also in 0.7.3: the state file can keep "result": "FAIL" after a skip on a p
 artifacts: [tooling/check.py, tooling/test_check.py, specs/0006-failing-check-always-blocks.md, TECH-DEBT.md, CHANGELOG.md]
 next_action: Add the low finding to TECH-DEBT.md under spec 0006, unaccepted, and append this HANDOFF to memory/agent-log.md. Then ask the human to authorise a second auditor cycle (the limit on M is 1) and launch the auditor only with that ledger entry; without it the task is pending_human.
 ```
+
+### 2026-12-23, spec 0006, auditor (round 2), 581131c..aec1ea9
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=5
+summary: All four cases, the two added after review and the non-consecutive block defect are fixed.
+8,800 random events against an independent model gave no violation; 206 tests pass.
+Five low findings; items 1, 2 and 5 are not yet in TECH-DEBT.md.
+artifacts: [specs/0006-failing-check-always-blocks.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md, CHANGELOG.md]
+next_action: Append this HANDOFF to memory/agent-log.md, copy low findings 1, 2 and 5 to TECH-DEBT.md under spec 0006, then close; merge only if GitHub is green (HL-6).
+```

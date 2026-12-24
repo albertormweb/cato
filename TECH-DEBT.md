@@ -82,6 +82,12 @@ human check against `TECH-DEBT.md`.
 - Absurdly nested JSON in `check.json` or the state file crashes the hook with exit 1.
 - Older: the state file can keep `"result": "FAIL"` after a bad edit is undone. The hook
   lets the turn end, correctly, and no code reads that value.
+- A failure by hand is not recorded if the reader of its output has already closed the pipe
+  and Python is unbuffered, so an earlier pass of the same tree survives.
+- Older: edits inside a tracked submodule that was already modified at the last pass are
+  not noticed.
+- Older: with no Python 3 installed, the launcher in `tooling/` exits 1, so the Stop hook
+  does not block.
 
 ## v0.4 and earlier (historical)
 

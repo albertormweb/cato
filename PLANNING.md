@@ -17,8 +17,8 @@
   It is Cato 0.7.2, not installed in any project yet.
 - `specs/0005-stop-hook-untracked.md`, APPROVED (HL-5), reviewer PASS, auditor APPROVE.
   It is Cato 0.7.3, not installed in any project yet.
-- `specs/0006-failing-check-always-blocks.md`, APPROVED (HL-6), in review. It is Cato
-  0.7.4, not installed in any project yet.
+- `specs/0006-failing-check-always-blocks.md`, APPROVED (HL-6), reviewer PASS, auditor
+  APPROVE on a second cycle (HL-7). It is Cato 0.7.4, not installed in any project yet.
 
 ## Next
 
