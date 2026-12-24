@@ -79,7 +79,8 @@ and the target's. What only Cato changed is updated; what only the project chang
 what both changed stops the whole update until the human settles it and repeats with
 `--keep <file>`. `CLAUDE.md` is never edited, only announced. `--apply` starts only if every
 file it would replace or remove is committed in the project, puts everything back if a write
-fails, and commits nothing. Work in a worktree if an agent is using the project.
+fails, and commits nothing. After a power cut, run it again; or go back with Git and delete
+any `*.cato-tmp` it left. Work in a worktree if an agent is using the project.
 
 Exit codes: `0` done, or nothing to decide; `1` something to decide (a framework file modified,
 missing or a link; a shared file missing or without what Cato needs in it; a manifest that

@@ -9,9 +9,11 @@ commits, never runs anything of the project and never writes through a link.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shlex
+import signal
 import stat
 import subprocess
 import sys
@@ -43,6 +45,11 @@ def version_at(commit: str) -> str:
     return blob(commit, ps.VERSION_FILE).decode().strip()
 
 
+def executable(commit: str) -> set[str]:
+    out = ps.git("ls-tree", "-r", "-z", commit).decode("utf-8")
+    return {e.split("\t", 1)[1] for e in out.split("\0") if e.startswith("100755")}
+
+
 def find_base(project: Path) -> str:
     """The installed commit, from the manifest, if Cato's history confirms it."""
     try:
@@ -70,7 +77,9 @@ def find_target(wanted: str | None, base: str) -> str:
             raise Refused(ps.USAGE, f"no commit in this Cato declares version {wanted}")
         if len({tuple(sorted(ps.shipped(c).items())) for c in commits}) > 1:
             raise Refused(ps.USAGE, f"version {wanted} has several contents: name a commit")
-        commit = commits[0]
+        # The installed commit if it has that version; if not, the first one that comes after.
+        later = [c for c in commits if base in ps.git("rev-list", c).decode().split()]
+        commit = base if base in commits else (later or commits)[0]
     else:
         found = [c for c in history if re.fullmatch(r"[0-9a-f]{7,40}", wanted)
                  and c.startswith(wanted)]
@@ -97,8 +106,11 @@ class Plan:
         self.changes: list[tuple[str, bytes | None, bytes | None]] = []  # path, now, new
         self.kept: list[tuple[str, str]] = []  # path, why
         self.stops: list[tuple[str, str]] = []  # path, why
+        self.earlier: list[tuple[str, bytes | None]] = []  # done by an interrupted update
         self.failed = False  # something could not be read
         old, new = ps.shipped(base), ps.shipped(target)
+        self.runs = executable(target)
+        self.new_runs = self.runs - executable(base)
         self.claude_md = old.get("CLAUDE.md") != new.get("CLAUDE.md")
 
         unknown = [p for p in keep if p == "CLAUDE.md" or p not in {**old, **new}]
@@ -112,9 +124,11 @@ class Plan:
         if old != new or version_at(base) != version_at(target):
             self.finish(new)
         for path, now, _ in self.changes:
-            if now is not None and not self.in_git(path, now):
+            if now is not None and self.committed(path, now) is not True:
                 self.stops.append((path, "not committed as it is, so Git could not bring it "
                                          "back: commit it first"))
+        self.leftovers = [p + TEMPORARY for p in (*{**old, **new}, ps.VERSION_FILE, manifest.NAME)
+                          if os.path.lexists(self.project / (p + TEMPORARY))]
 
     def compare(self, path: str, old: str | None, new: str | None, keep: bool) -> None:
         before, after = (None if b is None else ps.git("cat-file", "blob", b) for b in (old, new))
@@ -122,15 +136,22 @@ class Plan:
             now = ps.read(self.project, path)
             if now is None and os.path.lexists(self.project / path):
                 raise ps.Unread("another file has that name in other capitals")
+            if now is None and any(p.exists() and not p.is_dir()
+                                   for p in (self.project / path).parents):
+                raise ps.Unread("a file where Cato has a folder")
         except ps.Unread as exc:
-            if old == new or keep:
+            if keep or (old == new and not exc.error):
                 self.kept.append((path, exc.note))
             else:
                 self.failed |= exc.error
-                self.stops.append((path, f"{exc.note}; Cato changed it"))
+                self.stops.append((path, exc.note if old == new else f"{exc.note}; Cato changed it"))
             return
         text = None if now is None else ps.lf(now)
         if text == (None if after is None else ps.lf(after)):
+            if now is not None and path in self.new_runs and not keep and not runs(self.project / path):
+                self.changes.append((path, now, now))
+            elif old != new and self.committed(path, now) is False:
+                self.earlier.append((path, now))
             return
         same = text == (None if before is None else ps.lf(before))
         if same and not keep:
@@ -157,6 +178,8 @@ class Plan:
             self.stops.append((ps.VERSION_FILE, "does not declare the version in the manifest"))
         elif declared != new:
             self.changes.append((ps.VERSION_FILE, now, blob(self.target, ps.VERSION_FILE)))
+        elif self.committed(ps.VERSION_FILE, now) is False:
+            self.earlier.append((ps.VERSION_FILE, now))
         missing = [p for p in files if ps.owner(p) == "template" and self.absent_after(p)]
         content = ps.expected_manifest(new, self.target, files, missing)
         self.changes.append((manifest.NAME, recorded, manifest.render(content)))
@@ -167,16 +190,27 @@ class Plan:
                 return new is None
         return not os.path.lexists(self.project / path)
 
-    def in_git(self, path: str, now: bytes) -> bool:
-        """Whether the project's last commit has this content. Reads objects only: no
-        filter, hook or monitor that the project configures is run."""
+    def committed(self, path: str, now: bytes | None) -> bool | None:
+        """Whether the project's last commit has this content, or no such file for None. None
+        if it cannot be told. Only names of objects are read, never the objects of files: in a
+        partial clone, Git would fetch them with whatever the project configures. The two
+        variables stop that for folders too, in new and in old versions of Git."""
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none")
         try:
-            found = subprocess.run(["git", "-C", str(self.project), "cat-file", "blob",
-                                    f"HEAD:./{path}"], env=env, capture_output=True)
+            found = subprocess.run(["git", "-C", str(self.project), "ls-tree", "-z", "HEAD", "--",
+                                    path], env=env, capture_output=True)
         except OSError:
-            return False
-        return found.returncode == 0 and ps.lf(found.stdout) == ps.lf(now)
+            return None
+        if found.returncode:
+            return None
+        if not found.stdout or now is None:
+            return not found.stdout and now is None
+        name = found.stdout.split(b"\t", 1)[0].split()[2].decode()
+        kind = hashlib.sha256 if len(name) == 64 else hashlib.sha1
+        text = ps.lf(now)
+        return name in {kind(b"blob %d\0" % len(d) + d).hexdigest()
+                        for d in (now, text, text.replace(b"\n", b"\r\n"))}
 
     @property
     def code(self) -> int:
@@ -186,8 +220,12 @@ class Plan:
 # --- writing --------------------------------------------------------------------
 
 
-def write(path: Path, data: bytes, mode: int | None) -> None:
-    """Replace the file in one step. Without a mode, the system's default for a new file."""
+def runs(path: Path) -> bool:
+    return os.name == "nt" or bool(os.stat(path).st_mode & 0o100)
+
+
+def write(path: Path, data: bytes, mode: int | None, run: bool = False) -> None:
+    """Replace the file in one step, mode included. Without a mode, the system's default."""
     temporary = path.with_name(path.name + TEMPORARY)
     if os.path.lexists(temporary):  # left by a power cut
         os.unlink(temporary)
@@ -196,17 +234,16 @@ def write(path: Path, data: bytes, mode: int | None) -> None:
             fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
-        if mode is not None:
-            os.chmod(temporary, mode)
+        if mode is None:
+            mode = stat.S_IMODE(os.stat(temporary).st_mode)
+        if run:  # for whoever can read it
+            mode |= (mode & 0o444) >> 2
+        os.chmod(temporary, mode)
         os.replace(temporary, path)
     except BaseException:
         if os.path.lexists(temporary):
             os.unlink(temporary)
         raise
-
-
-def executable(commit: str, path: str) -> bool:
-    return ps.git("ls-tree", commit, "--", path).startswith(b"100755")
 
 
 def apply(plan: Plan) -> None:
@@ -220,39 +257,37 @@ def apply(plan: Plan) -> None:
             if ps.read(plan.project, path) != now:
                 raise OSError(0, "it changed while the update was running")
             mode = None if now is None else stat.S_IMODE(os.stat(target).st_mode)
-            if new is None:
-                done.append((target, now, mode))
-                os.unlink(target)
-                continue
             for folder in reversed([p for p in target.parents if not p.exists()]):
-                os.mkdir(folder)
                 folders.append(folder)
+                os.mkdir(folder)
             done.append((target, now, mode))
-            write(target, new, mode)
-            if now is None and executable(plan.target, path):
-                os.chmod(target, os.stat(target).st_mode | 0o111)
-    except BaseException as exc:
+            if new is None:
+                os.unlink(target)
+            else:
+                write(target, new, mode, run=path in (plan.runs if now is None else plan.new_runs))
+    except BaseException as exc:  # Ctrl-C too
         lost = undo(plan.project, done, folders)
-        if lost:
-            raise Refused(ps.READ_ERROR, f"{path}: {reason(exc)}. These could not be put back, use "
-                          f"Git: {', '.join(lost)}") from exc
-        if isinstance(exc, (OSError, ps.Unread)):
-            raise Refused(ps.READ_ERROR, f"{path}: {reason(exc)}. Everything is as it was.") from exc
-        raise
+        end = ("Everything is as it was." if not lost else
+               f"These could not be put back, use Git: {', '.join(lost)}")
+        raise Refused(ps.READ_ERROR, f"{ps.printable(path)}: {reason(exc)}. {end}") from exc
 
 
 def reason(exc: BaseException) -> str:
+    if isinstance(exc, KeyboardInterrupt):
+        return "interrupted"
     return getattr(exc, "strerror", None) or str(exc) or type(exc).__name__
 
 
 def undo(project: Path, done: list, folders: list[Path]) -> list[str]:
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # a second Ctrl-C must not cut this short
     lost = []
     for target, before, mode in reversed(done):
         try:
             if before is None:
                 if os.path.lexists(target):
                     os.unlink(target)
-            elif not target.exists() or target.read_bytes() != before:
+            elif (not target.exists() or target.read_bytes() != before
+                  or stat.S_IMODE(os.stat(target).st_mode) != mode):
                 write(target, before, mode)
         except OSError:
             lost.append(ps.printable(target.relative_to(project).as_posix()))
@@ -275,17 +310,35 @@ def show(plan: Plan, applied: bool) -> None:
     for path, now, data in plan.changes:
         word = "add" if now is None else "remove" if data is None else "update"
         print(f"  {word:8}{ps.printable(path)}")
+    for path, _ in plan.earlier:
+        print(f"  {'done':8}{ps.printable(path)}  (as in the target already, not committed)")
     for path, why in plan.kept:
         print(f"  {'keep':8}{ps.printable(path)}  ({why})")
     for path, why in plan.stops:
         print(f"  {'STOP':8}{ps.printable(path)}  ({why})")
+    if plan.leftovers and not applied:
+        print("\nLeft by an interrupted update. Applying it removes the ones it needs to write; if "
+              "you\nundid it with Git, delete them: " + ", ".join(map(ps.printable, plan.leftovers)))
     if plan.claude_md:
         print("\nCato changed its CLAUDE.md. Yours is not edited: see what changed, and add by "
-              f"hand what applies.\n  In Cato: git diff {plan.base[:12]} {plan.target[:12]} "
-              "-- CLAUDE.md")
+              f"hand what applies.\n  {diff(plan)} CLAUDE.md")
 
 
-def run(project: Path, given: str, wanted: str | None, keep: list[str], write_it: bool) -> int:
+def diff(plan: Plan) -> str:
+    return (f"git -C {shlex.quote(ps.ROOT.as_posix())} diff {plan.base[:12]} {plan.target[:12]} --")
+
+
+def undo_advice(plan: Plan) -> str:
+    """How to go back, for this run and for an interrupted one before it."""
+    touched = [(p, now) for p, now, _ in plan.changes] + plan.earlier
+    back = [p for p, _ in touched if plan.committed(p, None) is False]
+    added = [p for p, _ in touched if p not in back]
+    text = "\nTo undo it before that, in the project:\n  git checkout HEAD -- "
+    text += " ".join(map(shlex.quote, back))
+    return text + (f"\n  delete: {', '.join(added)}" if added else "")
+
+
+def run(project: Path, wanted: str | None, keep: list[str], write_it: bool) -> int:
     try:
         base = find_base(project)
         plan = Plan(project, base, find_target(wanted, base), keep)
@@ -297,6 +350,9 @@ def run(project: Path, given: str, wanted: str | None, keep: list[str], write_it
     except Refused as exc:
         print(f"Not updated: {exc}", file=sys.stderr)
         return exc.code
+    except KeyboardInterrupt:
+        print("Not updated: interrupted. Nothing was written.", file=sys.stderr)
+        return ps.READ_ERROR
     show(plan, applied=write_it and not plan.stops)
     if plan.stops:
         print("\nNot updated, nothing written: " + ", ".join(ps.printable(p) for p, _ in plan.stops)
@@ -305,12 +361,11 @@ def run(project: Path, given: str, wanted: str | None, keep: list[str], write_it
         return plan.code
     if write_it:
         print("\nUpdated, not committed. Now run the project's check, review the changes and commit "
-              "them.\nTo undo it before that: git checkout HEAD -- <file> for what was updated or "
-              "removed, and\ndelete what was added.")
+              "them." + undo_advice(plan))
         return ps.NOTHING
-    command = ["./update.sh", given, "--update", "--to", plan.target]
+    command = [(ps.ROOT / "update.sh").as_posix(), project.as_posix(), "--update", "--to", plan.target]
     for path in keep:
         command += ["--keep", path]
-    print(f"\nTo see the changes, in Cato: git diff {plan.base[:12]} {plan.target[:12]} -- <file>\n"
-          f"To apply them: {ps.printable(' '.join(map(shlex.quote, command)))} --apply")
+    print(f"\nTo see the changes:\n  {diff(plan)} <file>\n"
+          f"To apply them:\n  {' '.join(map(shlex.quote, command))} --apply")
     return ps.NOTHING

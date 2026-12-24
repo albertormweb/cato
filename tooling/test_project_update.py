@@ -6,6 +6,8 @@ a real project.
 import json
 import os
 import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -325,3 +327,201 @@ def test_wrong_use_is_refused(cato, adopted, args):
     before = _snapshot(adopted)
     assert _run(cato, adopted, *args).returncode == 2
     assert _snapshot(adopted) == before
+
+
+# --- found in review --------------------------------------------------------------
+
+DRIVER = """
+import os, signal, sys
+sys.path.insert(0, sys.argv[1])
+import project_status
+how, number, count = sys.argv[2], int(sys.argv[3]), 0
+signal.signal(signal.SIGINT, signal.default_int_handler)  # ignored in background jobs
+def wrap(real):
+    def step(*args, **kwargs):
+        global count
+        count += 1
+        if count == number and how == "before":
+            os._exit(9)
+        result = real(*args, **kwargs)
+        if count == number:
+            if how == "after":
+                os._exit(9)
+            if how == "ctrl-c":
+                signal.raise_signal(signal.SIGINT)
+            if how == "edit":
+                open(sys.argv[4], "a").write("typed meanwhile")
+        return result
+    return step
+for name in ("replace", "unlink", "chmod", "mkdir"):
+    setattr(os, name, wrap(getattr(os, name)))
+sys.exit(project_status.main(sys.argv[5:]))
+"""
+
+
+def _driven(cato, how, number, target, *args):
+    """The real command, with something happening at its n-th change on disk."""
+    return subprocess.run([sys.executable, "-B", "-c", DRIVER, str(cato / "tooling"), how, str(number),
+                           str(target), *map(str, args)], capture_output=True, text=True)
+
+
+SEVERAL = {FLOW: "new\n", ADDED: "new\n", ".claude/skills/extra/run.sh": "new\n", REMOVED: None,
+           CHECK: "# new\n"}
+
+
+def _several(cato):
+    (cato / ".claude/skills/extra").mkdir()
+    (cato / ".claude/skills/extra/run.sh").write_text("")
+    (cato / ".claude/skills/extra/run.sh").chmod(0o755)
+    return _release(cato, "9.0", SEVERAL)
+
+
+@pytest.mark.parametrize("how", ["before", "after"])
+def test_killed_at_any_point_it_is_finished_by_running_it_again(cato, adopted, tmp_path, how):
+    new = _several(cato)
+    whole = shutil.copytree(adopted, tmp_path / "whole", symlinks=True)
+    assert _run(cato, whole, "--update", "--to", new, "--apply").returncode == 0
+    for number in range(1, 40):
+        cut = shutil.copytree(adopted, tmp_path / f"cut{number}", symlinks=True)
+        out = _driven(cato, how, number, "-", cut, "--update", "--to", new, "--apply")
+        if out.returncode == 0:
+            break
+        assert out.returncode == 9, out.stderr
+        again = _driven(cato, "never", 0, "-", cut, "--update", "--to", new, "--apply")
+        assert again.returncode == 0, again.stderr
+        assert _contents(cut) == _contents(whole), number
+        assert os.name == "nt" or os.access(cut / ".claude/skills/extra/run.sh", os.X_OK), number
+    assert number > 8
+
+
+def test_after_an_interruption_the_undo_advice_covers_both_runs(cato, adopted):
+    new = _several(cato)
+    before = _contents(adopted)
+    assert _driven(cato, "after", 4, "-", adopted, "--update", "--to", new, "--apply").returncode == 9
+    assert _changed(before, _contents(adopted))
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    lines = [l.strip() for l in out.stdout.splitlines()]
+    subprocess.run(next(l for l in lines if l.startswith("git checkout HEAD -- ")), shell=True,
+                   cwd=adopted, check=True, capture_output=True)
+    for path in next(l for l in lines if l.startswith("delete: "))[len("delete: "):].split(", "):
+        (adopted / path).unlink()
+    assert _contents(adopted) == before
+
+
+def test_a_leftover_temporary_file_is_announced(cato, adopted):
+    _release(cato, "9.0", {CHECK: "# new\n"})
+    (adopted / (FLOW + ".cato-tmp")).write_text("half")
+    assert FLOW + ".cato-tmp" in _run(cato, adopted, "--update").stdout
+
+
+def test_ctrl_c_puts_everything_back_and_says_so(cato, adopted):
+    new, before = _several(cato), _contents(adopted)
+    out = _driven(cato, "ctrl-c", 4, "-", adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 4 and "as it was" in out.stderr and "Traceback" not in out.stderr
+    assert _contents(adopted) == before
+
+
+def test_an_edit_made_during_the_update_is_not_overwritten(cato, adopted):
+    new, before = _several(cato), _contents(adopted)
+    out = _driven(cato, "edit", 1, adopted / CHECK, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 4 and CHECK in out.stderr
+    after = _contents(adopted)
+    assert _changed(before, after) == {CHECK} and after[CHECK].endswith(b"typed meanwhile")
+
+
+@pytest.mark.parametrize("path", [CHECK, ".framework-version", MANIFEST])
+def test_committed_with_other_content_is_not_enough(cato, adopted, path):
+    good = (adopted / path).read_bytes()
+    (adopted / path).write_text("something else\n")
+    _commit(adopted, "other content")
+    (adopted / path).write_bytes(good)
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    before = _snapshot(adopted)
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and path in out.stderr
+    assert _snapshot(adopted) == before
+
+
+def test_a_version_file_that_contradicts_the_manifest_stops_the_update(cato, adopted):
+    (adopted / ".framework-version").write_text("0.7.0\n")
+    _commit(adopted, "version by hand")
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    before = _snapshot(adopted)
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and ".framework-version" in out.stderr
+    assert _snapshot(adopted) == before
+
+
+def test_the_installed_version_is_up_to_date_whatever_commit_was_used(cato, adopted):
+    _release(cato, "9.0", {CHECK: "# new\n"})
+    (cato / "README.md").write_text("docs\n")
+    later = _commit(cato, "docs")
+    assert _run(cato, adopted, "--update", "--to", later, "--apply").returncode == 0
+    out = _run(cato, adopted, "--update", "--to", "9.0")
+    assert out.returncode == 0 and "up to date" in out.stdout.lower()
+
+
+@needs_modes
+def test_a_file_that_becomes_executable_in_cato_does_in_the_project(cato, adopted):
+    (cato / CHECK).chmod(0o755)
+    new = _release(cato, "9.0", {})
+    assert not os.access(adopted / CHECK, os.X_OK)
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 0 and CHECK in out.stdout and os.access(adopted / CHECK, os.X_OK)
+    assert "up to date" in _run(cato, adopted, "--update").stdout.lower()
+
+
+@needs_modes
+def test_an_unreadable_file_is_a_read_error_even_if_cato_did_not_change_it(cato, adopted):
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    before = (adopted / CHECK).read_bytes()
+    (adopted / FLOW).chmod(0)
+    try:
+        for args in ((), ("--to", new, "--apply")):
+            out = _run(cato, adopted, "--update", *args)
+            assert out.returncode == 4 and FLOW in out.stdout + out.stderr
+    finally:
+        (adopted / FLOW).chmod(0o644)
+    assert (adopted / CHECK).read_bytes() == before
+
+
+def test_a_file_where_cato_needs_a_folder_stops_the_preview(cato, adopted):
+    (adopted / ".claude/skills/extra").write_text("mine\n")
+    _commit(adopted, "mine")
+    _several(cato)
+    out = _run(cato, adopted, "--update")
+    assert out.returncode == 1 and ".claude/skills/extra/run.sh" in out.stderr
+
+
+def test_the_printed_command_works_from_anywhere(cato, adopted, tmp_path):
+    _release(cato, "9.0", {CHECK: "# new\n"})
+    out = subprocess.run(["bash", "cato repo/update.sh", "my project", "--update"], cwd=tmp_path,
+                         capture_output=True, text=True)
+    command = next(l for l in out.stdout.splitlines() if l.endswith("--apply")).strip()
+    (tmp_path / "elsewhere").mkdir()
+    done = subprocess.run(["bash", "-c", "bash " + command], cwd=tmp_path / "elsewhere",
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert (adopted / CHECK).read_text(encoding="utf-8").endswith("# new\n")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a shell script as the ssh command")
+@pytest.mark.parametrize("missing", ["blob", "tree"])
+def test_git_in_the_project_never_runs_what_it_configures(cato, adopted, tmp_path, missing):
+    """A partial clone asks its remote for missing objects, through the project's ssh command."""
+    ran, script = tmp_path / "ran", tmp_path / "ssh.sh"
+    script.write_text(f"#!/bin/sh\ntouch '{ran}'\nexit 1\n")
+    script.chmod(0o755)
+    for key, value in (("core.repositoryFormatVersion", "1"), ("extensions.partialClone", "origin"),
+                       ("remote.origin.url", "ssh://example.invalid/x"),
+                       ("remote.origin.promisor", "true"), ("protocol.ssh.allow", "always"),
+                       ("core.sshCommand", str(script))):
+        _git(adopted, "config", key, value)
+    lost = _git(adopted, "rev-parse", f"HEAD:{CHECK if missing == 'blob' else 'tooling'}")
+    (adopted / ".git/objects" / lost[:2] / lost[2:]).unlink()
+    _release(cato, "9.0", {CHECK: "# new\n"})
+    out = _run(cato, adopted, "--update")
+    assert not ran.exists() and "could not finish" not in out.stderr
+    # The commit names the content of a missing file; without its folder nothing can be said.
+    assert out.returncode == (0 if missing == "blob" else 1)

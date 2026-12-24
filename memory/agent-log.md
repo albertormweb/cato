@@ -243,3 +243,17 @@ Five low findings; items 1, 2 and 5 are not yet in TECH-DEBT.md.
 artifacts: [specs/0006-failing-check-always-blocks.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md, CHANGELOG.md]
 next_action: Append this HANDOFF to memory/agent-log.md, copy low findings 1, 2 and 5 to TECH-DEBT.md under spec 0006, then close; merge only if GitHub is green (HL-6).
 ```
+
+### 2026-12-23, spec 0007, reviewer, 7cb2ed0..62015f0
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=3 low=6
+summary: 239 tests pass and the Betmaths copy updates correctly; no loss of project work found.
+  Medium: --to <version> refused when already installed; tests pass with the manifest written first
+  or a weaker Git check; the preview can fetch and run the project's core.sshCommand in a partial clone.
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
+next_action: Fix the 9 findings, with tests that fail on the listed mutants (above all a real kill between writes), and send back to reviewer (round 2).
+```

@@ -533,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.update:
             import project_update  # it imports this module
-            return project_update.run(project, args.project, args.to, args.keep, args.apply)
+            return project_update.run(project, args.to, args.keep, args.apply)
         report, head = examine(project)
         if args.adopt:
             return adopt(project, report)
