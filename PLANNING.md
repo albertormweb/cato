@@ -18,8 +18,6 @@
 
 ## Next
 
-- The Stop hook misses edits to untracked files (`TECH-DEBT.md`, "Spec 0004").
-
 - A second project adopted with `setup.sh` (not by hand), to check the guide.
 
 ## Blocked
@@ -31,3 +29,4 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0005-stop-hook-untracked.md` | PENDING_APPROVAL | 2026-12-23 | A turn can end on a failing new test |
