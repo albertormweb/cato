@@ -43,6 +43,11 @@ human check against `TECH-DEBT.md`.
   not elsewhere (`claude.md`, `specs/template.md`).
 - `setup.sh` joins its first line to the last one of a `.gitignore` or `.gitattributes`
   without a final newline, which breaks both rules. `--status` reports it.
+- A manifest edited to name another commit of the same version is accepted if only
+  `.claude/config.md` differs, because it holds no hash for shared files.
+- A project with its own `tooling/project_status.py` is refused as a Cato repository.
+- No test covers a manifest that names a real commit with other hashes. The code
+  handles it today.
 
 ## v0.4 and earlier (historical)
 
