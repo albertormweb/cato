@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Read-only status of Cato in a project (`./update.sh <project> --status`).
+"""Status and adoption of Cato in a project (`./update.sh <project> --status | --adopt`).
 
 Compares the project with the commit of this repository that declares the same version
 and fits it best. Never the working copy: that may hold uncommitted edits. Nothing in
-the project is written or executed, links are not followed, and only paths that Cato
-ships, or shipped once, are opened.
+the project is executed, links are not followed, and only paths that Cato ships, or
+shipped once, are opened. `--adopt` creates the manifest (manifest.py) when the status is
+0, and writes nothing else; `--status` writes nothing at all.
 
-Exit codes: 0 nothing to decide; 1 a framework or shared file is modified, missing or a
-link (a customised shared file is fine); 2 wrong use or not a Cato project; 3 origin not
-verified; 4 something could not be read. The most serious wins: 4, 3, 1.
+Exit codes: 0 nothing to decide; 1 a framework file is modified, missing or a link, a
+shared file is missing, a link or without what Cato needs in it, or the manifest does not
+describe the project; 2 wrong use or not a Cato project; 3 origin not verified; 4
+something could not be read or written. The most serious wins: 4, 3, 1.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_FILE = ".framework-version"
 FIRST_VERSION = (0, 7)  # the first one that setup.sh installs with this inventory
@@ -32,6 +36,11 @@ FIRST_VERSION = (0, 7)  # the first one that setup.sh installs with this invento
 SHARED = ("CLAUDE.md", ".claude/config.md", ".gitattributes", ".gitignore")
 PROJECT = (".claude/check.json", "PLANNING.md", "TECH-DEBT.md", "memory/decisions.md",
            "memory/agent-log.md", "memory/human-ledger.jsonl")
+GIT_LINES = {  # what setup.sh adds for every project
+    ".gitattributes": ("*.sh text eol=lf", "*.jsonl text eol=lf"),
+    ".gitignore": ("**/.claude/settings.local.json", ".claude/.check-state.json",
+                   "_review/", "_audit/", ".relay/", ".worktrees/"),
+}
 TEMPLATE = "memory/adr/0000-template.md"
 FRAMEWORK = (".claude/agents/auditor.md", ".claude/agents/reviewer.md", ".claude/flow.md",
              ".claude/minimalism-ladder.md", ".claude/rules-hard.md", ".claude/settings.json",
@@ -46,7 +55,7 @@ NOISE = ("__pycache__", ".DS_Store")
 NOTHING, DECIDE, USAGE, UNVERIFIED, READ_ERROR = 0, 1, 2, 3, 4
 MEANING = {
     NOTHING: "nothing to decide",
-    DECIDE: "a framework or shared file needs a decision",
+    DECIDE: "something needs a decision",
     UNVERIFIED: "the origin is not verified",
     READ_ERROR: "something could not be read, the report is incomplete",
 }
@@ -132,6 +141,9 @@ def kind(project: Path, path: str) -> str | None:
             return None
         except OSError as exc:
             raise Unread(f"could not read: {exc.strerror}", error=True) from exc
+        folder = current.parent.relative_to(project).as_posix()
+        if folder in LISTED and not exact_name(current):
+            return None
         mode = info.st_mode
         # 0x400: a Windows reparse point, which includes junctions.
         if stat.S_ISLNK(mode) or getattr(info, "st_file_attributes", 0) & 0x400:
@@ -141,6 +153,14 @@ def kind(project: Path, path: str) -> str | None:
     if stat.S_ISREG(mode):
         return "file"
     raise Unread("not a regular file")
+
+
+def exact_name(path: Path) -> bool:
+    """False if the disk ignores case and the entry is really called something else."""
+    try:
+        return path.name in os.listdir(path.parent)
+    except OSError:
+        return True  # cannot tell
 
 
 def read(project: Path, path: str) -> bytes | None:
@@ -159,11 +179,15 @@ class Report:
     def __init__(self) -> None:
         self.rows: dict[str, tuple[str, str, str]] = {}
         self.codes = {NOTHING}
+        self.to_decide: list[str] = []
+        self.manifest: dict | None = None  # what --adopt would write
 
-    def add(self, path: str, status: str, who: str, note: str = "") -> None:
+    def add(self, path: str, status: str, who: str, note: str = "", decide: bool = False) -> None:
         self.rows[path] = (status, who, note)
-        if who in ("framework", "shared") and status in ("customised", "absent", "uncertain"):
+        if decide or (who in ("framework", "shared")
+                      and status in ("customised", "absent", "uncertain")):
             self.codes.add(DECIDE)
+            self.to_decide.append(path)
 
     def unread(self, path: str, who: str, exc: Unread) -> None:
         self.add(path, "uncertain", who, exc.note)
@@ -251,7 +275,7 @@ def compare(project: Path, path: str, reference: bytes, report: Report) -> None:
         imports = [l.strip() for l in reference.decode("utf-8").splitlines() if l.startswith("@")]
         missing = [i for i in imports if i not in lines]
         note = f"missing imports: {', '.join(missing)}" if missing else "imports Cato's rules"
-        report.add(path, "shared", who, note)
+        report.add(path, "shared", who, note, decide=bool(missing))
     elif who == "shared":
         report.add(path, "shared", who, "same as the reference" if same_text
                    else "differs from the reference: the project's values, or a change to review")
@@ -262,6 +286,57 @@ def compare(project: Path, path: str, reference: bytes, report: Report) -> None:
     else:
         local, ours = (hashlib.sha256(d).hexdigest()[:12] for d in (data, reference))
         report.add(path, "customised", who, f"sha256 {local}, reference {ours}")
+
+
+def check_git_lines(project: Path, path: str, report: Report) -> None:
+    try:
+        data = read(project, path)
+    except Unread as exc:
+        report.unread(path, "shared", exc)
+        return
+    if data is None:
+        report.add(path, "absent", "shared")
+        return
+    lines = data.decode("utf-8", errors="replace").splitlines()
+    missing = [line for line in GIT_LINES[path] if line not in lines]
+    report.add(path, "shared", "shared", f"missing lines: {', '.join(missing)}" if missing
+               else "has Cato's lines", decide=bool(missing))
+
+
+def check_manifest(project: Path, files: dict[str, str], report: Report) -> None:
+    """A row for the manifest, if there is one."""
+    try:
+        data = read(project, manifest.NAME)
+    except Unread as exc:
+        report.unread(manifest.NAME, "metadata", exc)
+        report.add(manifest.NAME, "uncertain", "metadata", exc.note, decide=True)
+        return
+    if data is None:
+        return
+    if report.manifest is None:
+        report.add(manifest.NAME, "uncertain", "metadata", "no reference to compare with")
+        return
+    found = manifest.parse(data)
+    if found is None:
+        report.add(manifest.NAME, "uncertain", "metadata", "not a valid manifest", decide=True)
+    elif (manifest.same_installation(found, report.manifest)
+          and same_reference(found.get("reference"), report.manifest, files)):
+        report.add(manifest.NAME, "matching", "metadata")
+    else:
+        report.add(manifest.NAME, "uncertain", "metadata",
+                   "does not describe the installation found here", decide=True)
+
+
+def same_reference(commit: object, expected: dict, files: dict[str, str]) -> bool:
+    """Whether that commit exists in Cato and shipped the same files and version."""
+    if commit == expected["reference"]:
+        return True
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40,64}", commit):
+        return False
+    try:
+        return commit in commits_declaring(expected["version"]) and shipped(commit) == files
+    except subprocess.CalledProcessError:
+        return False
 
 
 def check_presence(project: Path, path: str, status: str, note: str, report: Report) -> None:
@@ -322,15 +397,26 @@ def examine(project: Path) -> tuple[Report, list[str]]:
     report = Report()
     version = declared_version(project, report)
     commit, files, how = find_reference(project, version)
+    hashes: dict[str, str] = {}
 
     if commit:
         for path, blob in files.items():
-            compare(project, path, git("cat-file", "blob", blob), report)
+            content = git("cat-file", "blob", blob)
+            compare(project, path, content, report)
+            if owner(path) == "framework":
+                hashes[path] = hashlib.sha256(lf(content)).hexdigest()
         report.add(VERSION_FILE, "matching", "metadata")
-        off = [p for p, (status, who, _) in report.rows.items()
-               if who == "framework" and status != "matching"]
-        provenance = (f"partial - {len(off)} framework file(s) do not match the reference"
-                      if off else "verified - every framework file matches the reference")
+        for path in GIT_LINES:
+            check_git_lines(project, path, report)
+        template = {p: "absent" if report.rows[p][0] == "absent" else "present"
+                    for p in files if owner(p) == "template"}
+        report.manifest = manifest.build(version, commit, hashes, list(SHARED), template)
+        ours = Counter(status for status, who, _ in report.rows.values() if who == "framework")
+        different, unread = ours["customised"] + ours["absent"], ours["uncertain"]
+        off = [f"{different} framework file(s) do not match the reference"] if different else []
+        off += [f"{unread} not compared"] if unread else []
+        provenance = (f"partial - {', '.join(off)}" if off
+                      else "verified - every framework file matches the reference")
     else:
         report.codes.add(UNVERIFIED)
         provenance = f"unverified - {how}"
@@ -338,8 +424,12 @@ def examine(project: Path) -> tuple[Report, list[str]]:
             report.add(VERSION_FILE, "uncertain", "metadata", "no reference to compare with")
         for path in ("CLAUDE.md", ".claude/config.md", TEMPLATE, *FRAMEWORK):
             check_presence(project, path, "uncertain", "no reference to compare with", report)
-    for path in (".gitattributes", ".gitignore"):
-        check_presence(project, path, "shared", "Cato adds lines, not compared", report)
+            if report.rows[path][0] == "absent":
+                report.add(path, "absent", owner(path),
+                           "installed by later versions, this one may never have had it")
+        for path in GIT_LINES:
+            check_presence(project, path, "shared", "Cato adds lines, not compared", report)
+    check_manifest(project, files, report)
     for path in PROJECT:
         check_presence(project, path, "customised", "the project's content, not opened", report)
     list_others(project, commit, report)
@@ -370,13 +460,38 @@ def render(report: Report, head: list[str]) -> str:
     return "\n".join(head + body)
 
 
+def adopt(project: Path, report: Report) -> int:
+    if report.code != NOTHING:
+        print(f"Not adopted, nothing written: {MEANING[report.code]}. See --status.",
+              file=sys.stderr)
+        for path in dict.fromkeys(report.to_decide):
+            print(f"  {printable(path)}: {report.rows[path][2] or report.rows[path][0]}",
+                  file=sys.stderr)
+        return report.code
+    content = report.manifest
+    origin = f"Cato {content['version']}, {content['reference'][:12]}"
+    if manifest.NAME in report.rows:
+        print(f"Already adopted ({origin}). Nothing changed.")
+        return NOTHING
+    try:
+        manifest.create(project, content)
+    except OSError as exc:
+        print(f"Not adopted: {manifest.NAME} could not be written: {exc.strerror}", file=sys.stderr)
+        return READ_ERROR
+    print(f"Adopted ({origin}): created {manifest.NAME} and changed nothing else.\n"
+          "Commit it in the project.")
+    return NOTHING
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="update.sh", allow_abbrev=False,
-        description="Show what Cato controls in a project. Never writes in the project.")
+        description="Show what Cato controls in a project, or record it in a manifest.")
     parser.add_argument("project", help="the project's directory")
-    parser.add_argument("--status", action="store_true", required=True,
-                        help="the only action available")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--status", action="store_true", help="report only, writes nothing")
+    action.add_argument("--adopt", action="store_true",
+                        help=f"create {manifest.NAME} if the status is 0, and nothing else")
     args = parser.parse_args(argv)
 
     for stream in (sys.stdout, sys.stderr):
@@ -393,8 +508,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Cato is not installed there: no .framework-version or .claude/flow.md")
     try:
         report, head = examine(project)
+        if args.adopt:
+            return adopt(project, report)
     except Exception as exc:  # noqa: BLE001 - a crash must not exit 1, "needs a decision"
-        print(f"update.sh: the report could not be produced: {exc}", file=sys.stderr)
+        print(f"update.sh: could not finish: {exc}", file=sys.stderr)
         return READ_ERROR
     print(render(report, head))
     return report.code

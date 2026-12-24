@@ -17,7 +17,6 @@ from test_project_status import (  # noqa: F401 - cato and project are fixtures
 MANIFEST = ".cato-manifest.json"
 
 pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
-not_built = pytest.mark.xfail(strict=True, reason="spec 0003: not built yet")
 
 
 def _without_manifest(root):
@@ -28,7 +27,6 @@ def _without_manifest(root):
 # --- adoption -----------------------------------------------------------------
 
 
-@not_built
 def test_adoption_adds_only_the_manifest_and_repeating_it_changes_nothing(cato, project):
     (project / ".env").write_text(SECRET)
     (project / ".claude/commands").mkdir()
@@ -60,7 +58,6 @@ def test_adoption_adds_only_the_manifest_and_repeating_it_changes_nothing(cato, 
     assert code == 0 and rows[MANIFEST][:2] == ("matching", "metadata")
 
 
-@not_built
 def test_manifest_does_not_depend_on_line_endings(cato, project):
     for path in project_status.FRAMEWORK:
         if not path.endswith(".sh"):
@@ -72,7 +69,6 @@ def test_manifest_does_not_depend_on_line_endings(cato, project):
         (cato / ".claude/flow.md").read_bytes()).hexdigest()
 
 
-@not_built
 @pytest.mark.parametrize("damage, code", [
     (lambda p: (p / ".claude/agents/reviewer.md").write_text("mine\n"), 1),
     (lambda p: (p / "tooling/check.py").unlink(), 1),
@@ -88,7 +84,6 @@ def test_only_verified_projects_with_nothing_to_decide_are_adopted(cato, project
     assert _snapshot(project) == before
 
 
-@not_built
 @pytest.mark.parametrize("content", ["not json", "[]", "{}", '{"version": "0.7"}'])
 def test_a_different_manifest_is_never_overwritten(cato, project, content):
     (project / MANIFEST).write_text(content)
@@ -100,7 +95,6 @@ def test_a_different_manifest_is_never_overwritten(cato, project, content):
     assert code == 1 and rows[MANIFEST][:2] == ("uncertain", "metadata")
 
 
-@not_built
 def test_a_linked_manifest_is_not_written_through(cato, project, tmp_path):
     outside = tmp_path / "outside.json"
     _link(project / MANIFEST, outside)  # dangling: writing through it would create the file
@@ -108,7 +102,6 @@ def test_a_linked_manifest_is_not_written_through(cato, project, tmp_path):
     assert out.returncode == 1 and "manifest" in out.stderr and not outside.exists()
 
 
-@not_built
 def test_after_adoption_a_change_is_seen_and_the_manifest_stands(cato, project):
     assert _run(cato, project, "--adopt").returncode == 0
     (project / ".claude/flow.md").write_text("mine\n")
@@ -117,7 +110,6 @@ def test_after_adoption_a_change_is_seen_and_the_manifest_stands(cato, project):
     assert rows[MANIFEST][0] == "matching"
 
 
-@not_built
 def test_manifest_left_behind_by_an_upgrade_by_hand(cato, project):
     assert _run(cato, project, "--adopt").returncode == 0
     (cato / ".framework-version").write_text("0.8\n")
@@ -130,7 +122,6 @@ def test_manifest_left_behind_by_an_upgrade_by_hand(cato, project):
     assert rows[MANIFEST][0] == "uncertain"
 
 
-@not_built
 @needs_modes
 def test_project_that_cannot_be_written(cato, project):
     project.chmod(0o555)
@@ -142,7 +133,6 @@ def test_project_that_cannot_be_written(cato, project):
     assert not (project / MANIFEST).exists()
 
 
-@not_built
 def test_one_action_at_a_time(cato, project):
     assert _run(cato, project, "--adopt").returncode == 0
     (project / MANIFEST).unlink()
@@ -153,7 +143,6 @@ def test_one_action_at_a_time(cato, project):
 # --- status fixes: the seven low findings of spec 0002 --------------------------
 
 
-@not_built
 def test_claude_md_without_the_imports_needs_a_decision(cato, project):
     claude = project / "CLAUDE.md"
     claude.write_text(claude.read_text(encoding="utf-8").replace("@.claude/flow.md\n", ""),
@@ -162,7 +151,6 @@ def test_claude_md_without_the_imports_needs_a_decision(cato, project):
     assert code == 1 and "missing imports: @.claude/flow.md" in rows["CLAUDE.md"][2]
 
 
-@not_built
 @pytest.mark.parametrize("name, line", [(".gitattributes", "*.sh text eol=lf"),
                                         (".gitignore", ".claude/.check-state.json")])
 def test_lost_git_lines_need_a_decision(cato, project, name, line):
@@ -172,7 +160,6 @@ def test_lost_git_lines_need_a_decision(cato, project, name, line):
     assert code == 1 and rows[name][0] == "shared" and line in rows[name][2]
 
 
-@not_built
 def test_git_lines_are_the_ones_setup_adds(cato, tmp_path):
     target = tmp_path / "bare"
     subprocess.run(["bash", str(cato / "setup.sh"), str(target), "--name", "n", "--stack", "s",
@@ -181,7 +168,6 @@ def test_git_lines_are_the_ones_setup_adds(cato, tmp_path):
         assert (target / name).read_text().splitlines() == list(lines)
 
 
-@not_built
 def test_update_sh_through_a_link(cato, project, tmp_path):
     (tmp_path / "bin").mkdir()
     _link(tmp_path / "bin/first", cato / "update.sh")
@@ -191,7 +177,6 @@ def test_update_sh_through_a_link(cato, project, tmp_path):
     assert out.returncode == 0 and "Provenance: verified" in out.stdout
 
 
-@not_built
 @needs_modes
 def test_unread_files_are_not_counted_as_different(cato, project):
     flow = project / ".claude/flow.md"
@@ -203,7 +188,6 @@ def test_unread_files_are_not_counted_as_different(cato, project):
     assert "1 framework file(s) do not match the reference, 1 not compared" in text
 
 
-@not_built
 def test_absent_without_a_reference_is_explained(cato, project):
     (project / ".framework-version").write_text("0.3.1\n")
     (project / "tooling/check.py").unlink()
@@ -211,7 +195,6 @@ def test_absent_without_a_reference_is_explained(cato, project):
     assert code == 3 and "may never have had it" in rows["tooling/check.py"][2]
 
 
-@not_built
 def test_file_renamed_only_in_case_is_absent(cato, project):
     (project / ".claude/flow.md").rename(project / ".claude/FLOW.md")
     code, _, rows = _status(cato, project)

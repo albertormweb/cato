@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-3)
 ---
 
 # 0003 — Adopt a project with a manifest
@@ -67,6 +67,8 @@ a link, or describes another installation. A project without one has no row.
   Cato's lines, give exit 1.
 
 ## Open decisions
+
+Decided by the human in HL-3: option (a) in both.
 
 1. **A verified project that still has something to decide** (for example, `CLAUDE.md`
    without the imports). (a) Refuse until `--status` gives 0. (b) Adopt it anyway.
