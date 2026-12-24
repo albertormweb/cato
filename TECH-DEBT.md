@@ -32,7 +32,7 @@ without hooks or subagent isolation.
 findings; whether a low finding later turned out to be a real bug is still a
 human check against `TECH-DEBT.md`.
 
-### Spec 0003, low findings (reviewer, unaccepted)
+### Spec 0003, low findings (reviewer and auditor, unaccepted)
 
 - If two contents of one version have the same framework files and fit a project equally
   well, adoption records the older commit and does not say so. The base of
@@ -48,6 +48,11 @@ human check against `TECH-DEBT.md`.
 - A project with its own `tooling/project_status.py` is refused as a Cato repository.
 - No test covers a manifest that names a real commit with other hashes. The code
   handles it today.
+- From a shallow clone of Cato, `--status` can say that a good manifest does not fit, and
+  `--adopt` can record a later commit. The message does not mention missing history.
+- `--adopt` says "Commit it" even if the project's `.gitignore` ignores the manifest
+  (for example `*.json`).
+- `@./.claude/flow.md` in `CLAUDE.md` is reported as a missing import and blocks adoption.
 
 ## v0.4 and earlier (historical)
 
