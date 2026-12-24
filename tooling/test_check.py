@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check  # noqa: E402
 
@@ -102,3 +104,88 @@ def test_pytest_skips_agents_scratch(tmp_path):
     (root / "_review" / "test_old_copy.py").write_text("def test_old():\n    assert False\n", encoding="utf-8")
     passed, out = check.run_check(root)
     assert passed is True, out
+
+
+# --- spec 0004: no tests ran in a project that has tests ------------------------
+
+PYTEST = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+
+
+def _blind_project(tmp_path: Path, name: str = "tests/test_real.py") -> Path:
+    """Has a test, but the command looks at an empty directory, like a container whose
+    mount is empty."""
+    root = tmp_path / "project"
+    root.mkdir()
+    (tmp_path / "empty").mkdir()
+    _project(root, [*PYTEST, "--rootdir", str(tmp_path / "empty"), str(tmp_path / "empty")])
+    (root / name).parent.mkdir(parents=True, exist_ok=True)
+    (root / name).write_text("def test_a():\n    assert True\n", encoding="utf-8")
+    return root
+
+
+def _cli(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(Path(check.__file__)), *args], cwd=root,
+                          input="{}", capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("name", ["tests/test_real.py", "src/pkg/thing_test.py"])
+@pytest.mark.parametrize("committed", [True, False])
+def test_running_no_tests_fails_if_the_project_has_some(tmp_path, name, committed):
+    root = _blind_project(tmp_path, name)
+    if committed:
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    out = _cli(root)
+    assert out.returncode == 1 and "CHECK FAIL" in out.stdout and name in out.stdout
+    assert _cli(root, "--hook").returncode == 2  # the Stop hook blocks the turn
+
+
+def test_files_that_are_not_the_projects_tests_do_not_count(tmp_path):
+    root = _blind_project(tmp_path, "_review/test_copy.py")
+    (root / ".gitignore").write_text("venv/\n", encoding="utf-8")
+    for other in ("venv/lib/test_dep.py", "src/latest.py", "docs/test_plan.md", "tests/conftest.py"):
+        (root / other).parent.mkdir(parents=True, exist_ok=True)
+        (root / other).write_text("", encoding="utf-8")
+    out = _cli(root)
+    assert out.returncode == 0 and "collected no tests" in out.stdout
+
+
+def test_deleted_tests_do_not_count(tmp_path):
+    root = _blind_project(tmp_path)
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    (root / "tests/test_real.py").unlink()
+    assert _cli(root).returncode == 0
+
+
+def test_all_tests_being_known_failures_still_passes(tmp_path):
+    root = _project(tmp_path, PYTEST, known="known.txt")
+    (root / "test_old.py").write_text("def test_old():\n    assert False\n", encoding="utf-8")
+    (root / "known.txt").write_text("test_old.py::test_old\n", encoding="utf-8")
+    out = _cli(root)
+    assert out.returncode == 0 and "1 deselected" in out.stdout
+
+
+def test_known_failures_do_not_hide_a_blind_command(tmp_path):
+    root = _blind_project(tmp_path)
+    cfg = json.loads((root / ".claude/check.json").read_text(encoding="utf-8"))
+    (root / ".claude/check.json").write_text(json.dumps({**cfg, "known_failures": "known.txt"}))
+    (root / "known.txt").write_text("tests/test_real.py::test_a\n", encoding="utf-8")
+    assert _cli(root).returncode == 1
+
+
+@pytest.mark.parametrize("extra, ini", [(["--color=yes"], ""), ([], "addopts = -q\n")])
+def test_known_failures_do_not_depend_on_pytests_output(tmp_path, extra, ini):
+    root = _project(tmp_path, [*PYTEST, *extra], known="known.txt")
+    (root / "pytest.ini").write_text("[pytest]\n" + ini, encoding="utf-8")
+    (root / "test_old.py").write_text("def test_old():\n    assert False\n", encoding="utf-8")
+    (root / "known.txt").write_text("test_old.py::test_old\n", encoding="utf-8")
+    out = _cli(root)
+    assert out.returncode == 0 and "known failure" in out.stdout
+
+
+def test_a_known_failure_does_not_excuse_tests_left_out_by_the_command(tmp_path):
+    root = _project(tmp_path, [*PYTEST, "-k", "nothing_has_this_name"], known="known.txt")
+    (root / "test_old.py").write_text("def test_old():\n    assert False\n", encoding="utf-8")
+    (root / "test_new.py").write_text("def test_new():\n    assert False\n", encoding="utf-8")
+    (root / "known.txt").write_text("test_old.py::test_old\n", encoding="utf-8")
+    out = _cli(root)
+    assert out.returncode == 1 and "test_new.py" in out.stdout and "-k" in out.stdout

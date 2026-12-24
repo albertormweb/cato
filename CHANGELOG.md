@@ -24,8 +24,12 @@ version to the project's `.framework-version`; read the entries newer than it.
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
-## Unreleased
+## 0.7.2 — 2026-12-23
 
+- `tooling/check.py`: a pytest command that runs no tests fails if the project has test
+  files; before, it passed with a note. Found in Betmaths, where Docker had mounted empty
+  directories. A project without tests, or whose tests are all known failures, still
+  passes. This is the only file that changes in projects.
 - New `./update.sh <project> --status` (Cato only): read-only report of what Cato
   controls in a project, compared with the commit that declares its version. It does
   not update anything (`docs/ROADMAP-CATO-UPDATES.md`, phase 0).

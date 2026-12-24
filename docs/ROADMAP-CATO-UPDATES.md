@@ -18,13 +18,12 @@ available in the session.
 | 6 | Local registry, selective or batch updates | Each project has its own independent result | Proposed |
 | 7 | Compatibility and stable version | Documented compatibility, one new app from scratch, stable release assessed | Proposed |
 
-## Next: adopting Betmaths, and phase 2 (not started)
+## Next: phase 2 (not started)
 
-The read-only run on the Betmaths checkout (2026-12-23, `b06032a`) gives 12 of 12
-framework files equal to Cato `c9fe6b5`, exit 0. Adoption was tried only on a temporary
-clone. To decide before going on:
+Betmaths was adopted on 2026-12-23 at Cato 0.7.1 (`c9fe6b5`): the manifest is on its
+`develop` branch, merged by the human's decision, and reaches `master` with its next
+release. To decide before phase 2:
 
-- which branch of Betmaths gets the manifest (`master` was checked here);
 - whether its `.claude/commands/post-audit.md`, left from Cato 0.3.1, stays;
 - which part of `CLAUDE.md` an update may touch;
 - how an update recovers after a failure.
