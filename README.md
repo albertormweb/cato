@@ -97,7 +97,8 @@ memory/adr/0000-template.md
 ```
 
 `./update.sh <project> --status` shows, without writing in the project, which of these
-files it has and how they differ from what Cato shipped. Applying updates is not built
+files it has and how they differ from what Cato shipped; `--adopt` records that base in
+the project's `.cato-manifest.json`. Applying updates is not built
 yet: `docs/ROADMAP-CATO-UPDATES.md`.
 
 Everything else is Cato's own development: `benchmarks/` (protocols, oracles,

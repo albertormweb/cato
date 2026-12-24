@@ -29,6 +29,9 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 - New `./update.sh <project> --status` (Cato only): read-only report of what Cato
   controls in a project, compared with the commit that declares its version. It does
   not update anything (`docs/ROADMAP-CATO-UPDATES.md`, phase 0).
+- New `./update.sh <project> --adopt` (Cato only): records the installed version, commit
+  and file hashes in the project's `.cato-manifest.json`, and changes nothing else. Only
+  for projects whose status is 0 (phase 1).
 
 ## 0.7.1 — 2026-12-17
 

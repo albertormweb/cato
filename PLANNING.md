@@ -10,7 +10,8 @@
 
 - Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is done
   (`specs/0002-project-status.md`, APPROVED (HL-1), reviewer PASS, auditor APPROVE).
-  Phase 1 needs its own spec; its open questions are in the roadmap.
+  Phase 1 is done (`specs/0003-adopt-manifest.md`, APPROVED (HL-3), reviewer PASS,
+  auditor APPROVE). No real project is adopted yet; what to decide next is in the roadmap.
 
 ## Next
 

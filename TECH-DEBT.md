@@ -22,8 +22,8 @@ the hash chain and `verify --transcripts` make that visible, not impossible.
 **Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
 `py.sh` covers the missing `python3`.
 
-**No upgrade tool for projects.** `update.sh --status` only reports; upgrading is by
-hand (`CHANGELOG.md`, "Upgrading a project"). Plan: `docs/ROADMAP-CATO-UPDATES.md`.
+**No upgrade tool for projects.** `update.sh` reports and records the
+installed base (`--adopt`); upgrading is by hand (`CHANGELOG.md`, "Upgrading a project"). Plan: `docs/ROADMAP-CATO-UPDATES.md`.
 
 **Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
 without hooks or subagent isolation.
@@ -32,22 +32,27 @@ without hooks or subagent isolation.
 findings; whether a low finding later turned out to be a real bug is still a
 human check against `TECH-DEBT.md`.
 
-### Spec 0002, low findings (reviewer and auditor, unaccepted)
+### Spec 0003, low findings (reviewer and auditor, unaccepted)
 
-- `update.sh --status` exits 0 for a `CLAUDE.md` that lost Cato's imports. The note
-  names them, but the summary says "nothing to decide". The approved exit codes do not
-  cover this case, so changing it is a human decision.
-- `update.sh` called through a symbolic link does not find its own directory (exit 2).
-- When files cannot be read, the provenance line counts them as "do not match the
-  reference" although they were not compared. Exit 4 and the row notes are right.
-- For a project older than 0.7, files that version never had are listed as `absent`,
-  as if they had been lost. Exit 3 and the provenance line are right.
-- No test covers the rule that local settings are never opened. No leak today: Cato
-  never tracked those paths, so nothing else opens them either.
-- A `.gitattributes` or `.gitignore` that lost Cato's lines still gives "nothing to
-  decide". The row note says these files are not compared.
-- On a case-insensitive disk, a framework file renamed only in case is reported twice,
-  as `matching` and as `additional`.
+- If two contents of one version have the same framework files and fit a project equally
+  well, adoption records the older commit and does not say so. The base of
+  `.claude/config.md` could then be wrong, which matters for phase 2. No released
+  version has two contents today.
+- Imports inside an HTML comment in `CLAUDE.md` count as present.
+- On a case-insensitive disk, a rename only in case is seen in `.claude/` and `tooling/`,
+  not elsewhere (`claude.md`, `specs/template.md`).
+- `setup.sh` joins its first line to the last one of a `.gitignore` or `.gitattributes`
+  without a final newline, which breaks both rules. `--status` reports it.
+- A manifest edited to name another commit of the same version is accepted if only
+  `.claude/config.md` differs, because it holds no hash for shared files.
+- A project with its own `tooling/project_status.py` is refused as a Cato repository.
+- No test covers a manifest that names a real commit with other hashes. The code
+  handles it today.
+- From a shallow clone of Cato, `--status` can say that a good manifest does not fit, and
+  `--adopt` can record a later commit. The message does not mention missing history.
+- `--adopt` says "Commit it" even if the project's `.gitignore` ignores the manifest
+  (for example `*.json`).
+- `@./.claude/flow.md` in `CLAUDE.md` is reported as a missing import and blocks adoption.
 
 ## v0.4 and earlier (historical)
 

@@ -64,6 +64,9 @@ Derived from `setup.sh`. A test installs a sample and fails if this drifts.
 
 ## Report contract
 
+`specs/0003-adopt-manifest.md` later added exit 1 for shared files that lost what Cato
+needs in them.
+
 Statuses: `matching`, `customised`, `shared`, `absent`, `additional`, `uncertain`.
 
 - Provenance is `verified` (all framework files equal the reference), `partial` (some

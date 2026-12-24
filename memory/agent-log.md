@@ -54,3 +54,45 @@ HL-1 is applied and there are no ASSUMED entries. Six low findings, three of the
 artifacts: [update.sh, tooling/project_status.py, tooling/test_project_status.py, specs/0002-project-status.md]
 next_action: Copy the three new low findings to TECH-DEBT.md under spec 0002, unaccepted, append this HANDOFF to memory/agent-log.md, and close.
 ```
+
+### 2026-12-23, spec 0003, reviewer, 10c9ebf..3b65e08
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=6
+summary: Check green and adoption writes only the manifest. But the reference is guessed again on every run, ignoring the manifest:
+with two contents under one version, editing config.md or removing the template after adoption gives a false exit 1 and re-adopting is refused.
+Editing a framework file can give exit 3. Not triggered by today's 0.7 or 0.7.1 history.
+artifacts: [tooling/project_status.py, tooling/manifest.py, tooling/test_project_adopt.py, update.sh, setup.sh, specs/0003-adopt-manifest.md]
+next_action: Fix finding 1 with checks that use two contents under one version, then send back to reviewer. Copy the low findings left unfixed to TECH-DEBT.md under spec 0003.
+```
+
+### 2026-12-23, spec 0003, reviewer (round 2), 10c9ebf..d205a9f
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=3
+summary: Round 1's medium is fixed: its new checks fail on 3b65e08 and pass now, and hand upgrades and tampered manifests behave as specified.
+160 tests pass and the rule copies match. Three new low findings: a reference differing only in config.md is accepted,
+projects with their own tooling/project_status.py are refused, and no test covers a real commit with wrong hashes.
+artifacts: [update.sh, tooling/project_status.py, tooling/manifest.py, tooling/test_project_adopt.py, specs/0003-adopt-manifest.md, TECH-DEBT.md]
+next_action: Copy the three low findings to TECH-DEBT.md under spec 0003, unaccepted, append this HANDOFF to memory/agent-log.md, and launch the auditor.
+```
+
+### 2026-12-23, spec 0003, auditor, 10c9ebf..3022e23
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=4
+summary: Adoption adds only the manifest, repeats without change and records the right base on a clone of the real project and on 0.7 and 0.7.1 installs.
+  The seven findings of spec 0002 are fixed, and HL-2 and HL-3 are applied. No ASSUMED entries.
+  Four low defects: one test gap already recorded and three rare-input cases.
+artifacts: [specs/0003-adopt-manifest.md, update.sh, tooling/project_status.py, tooling/manifest.py, tooling/test_project_adopt.py]
+next_action: Add low defects 2, 3 and 4 to TECH-DEBT.md under spec 0003 (1 is already there), log this HANDOFF, and close. HL-3 allows the merge only once the GitHub check is also green.
+```
