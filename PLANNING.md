@@ -19,7 +19,8 @@
   It is Cato 0.7.3, not installed in any project yet.
 - `specs/0006-failing-check-always-blocks.md`, APPROVED (HL-6), reviewer PASS, auditor
   APPROVE on a second cycle (HL-7). It is Cato 0.7.4, not installed in any project yet.
-- `specs/0007-update-project.md` (phase 2, size L), APPROVED (HL-8), in review.
+- `specs/0007-update-project.md` (phase 2, size L), APPROVED (HL-8), reviewer PASS on
+  round 4 (HL-9, HL-10), auditor APPROVE. Next is phase 3, the Betmaths pilot.
 
 ## Next
 

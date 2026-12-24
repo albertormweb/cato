@@ -11,7 +11,7 @@ available in the session.
 |---|---|---|---|
 | 0 | Inventory and read-only diagnosis (`specs/0002-project-status.md`) | The report says what Cato controls in a project, and the project is untouched | Done 2026-12-23 |
 | 1 | Manifest and explicit adoption, on a sample first | Adopting adds only the manifest; adopting again changes nothing | Done 2026-12-23 (`specs/0003-adopt-manifest.md`) |
-| 2 | Update of one project from a pinned revision | Preview by default, explicit apply, tested recovery; compares installed base, local state and target version | In review (`specs/0007-update-project.md`) |
+| 2 | Update of one project from a pinned revision | Preview by default, explicit apply, tested recovery; compares installed base, local state and target version | Done 2026-12-24 (`specs/0007-update-project.md`) |
 | 3 | Betmaths pilot | Works in an isolated copy before the development repository is touched | Proposed |
 | 4 | Radar Canarias adoption | Its state is checked first; one real feature is built with Cato | Proposed |
 | 5 | Míticos FC migration | Migrated from its older Cato, and back to publishing its MVP | Proposed |
