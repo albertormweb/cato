@@ -252,10 +252,7 @@ def test_the_verdict_survives_an_output_that_cannot_write_the_name(tmp_path):
 
 # --- spec 0006: a failing check always blocks -------------------------------------
 
-not_built = pytest.mark.xfail(strict=True, reason="spec 0006: not built yet")
 
-
-@not_built
 def test_output_that_python_cannot_decode_still_blocks(tmp_path):
     root = _project(tmp_path, [sys.executable, "-c", "import sys; "
                                "sys.stdout.buffer.write(b'bad \\xff\\x81 byte'); sys.exit(1)"])
@@ -265,14 +262,12 @@ def test_output_that_python_cannot_decode_still_blocks(tmp_path):
     assert out.returncode == 1 and "CHECK FAIL" in out.stdout
 
 
-@not_built
 def test_output_that_python_cannot_decode_can_pass(tmp_path):
     root = _project(tmp_path, [sys.executable, "-c",
                                "import sys; sys.stderr.buffer.write(b'\\xff')"])
     assert _cli(root, "--hook").returncode == 0
 
 
-@not_built
 @pytest.mark.parametrize("name", ["a.txt", "new.txt"])  # tracked, untracked
 def test_an_edit_during_a_run_by_hand_is_not_taken_as_passed(tmp_path, name):
     # The check reads the file and then edits it, as a person would during a slow run.
@@ -284,7 +279,6 @@ def test_an_edit_during_a_run_by_hand_is_not_taken_as_passed(tmp_path, name):
     assert _cli(root, "--hook").returncode == 2
 
 
-@not_built
 @pytest.mark.parametrize("text", ['{"command": [', "[]", '{"command": 5}'])
 def test_a_broken_configuration_blocks(tmp_path, text):
     root = _project(tmp_path, ["true"])
@@ -295,7 +289,6 @@ def test_a_broken_configuration_blocks(tmp_path, text):
     assert out.returncode == 1 and "CHECK FAIL" in out.stdout
 
 
-@not_built
 def test_a_broken_configuration_does_not_trap_the_session(tmp_path):
     root = _project(tmp_path, ["true"])
     (root / ".claude/check.json").write_text("{", encoding="utf-8")
@@ -303,7 +296,6 @@ def test_a_broken_configuration_does_not_trap_the_session(tmp_path):
     assert codes == [2] * check.MAX_BLOCKS + [0]
 
 
-@not_built
 def test_a_failure_by_hand_cancels_an_earlier_pass_of_the_same_tree(tmp_path):
     root = _project(tmp_path, [sys.executable, "-c",
                                "import os, sys; sys.exit(os.path.exists('.git/down'))"])
@@ -315,8 +307,98 @@ def test_a_failure_by_hand_cancels_an_earlier_pass_of_the_same_tree(tmp_path):
     assert _cli(root, "--hook").returncode == 0
 
 
-@not_built
 def test_an_odd_state_file_does_not_disable_the_hook(tmp_path):
     root = _project(tmp_path, [sys.executable, "-c", "raise SystemExit(1)"])
     (root / ".claude/.check-state.json").write_text("[]", encoding="utf-8")
     assert _cli(root, "--hook").returncode == 2
+
+
+def test_failing_runs_by_hand_do_not_reset_the_block_limit(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "raise SystemExit(1)"])
+    codes = []
+    for _ in range(check.MAX_BLOCKS + 1):
+        codes.append(_cli(root, "--hook").returncode)
+        assert _cli(root).returncode == 1  # what an agent does when told to fix the check
+    assert codes == [2] * check.MAX_BLOCKS + [0]
+
+
+def test_hook_input_in_another_encoding_still_blocks(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "raise SystemExit(1)"])
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    out = subprocess.run([sys.executable, str(Path(check.__file__)), "--hook"], cwd=root, env=env,
+                         input='{"last_assistant_message": "“sí” Á"}'.encode("utf-8"),
+                         capture_output=True)
+    assert out.returncode == 2
+
+
+@pytest.mark.parametrize("args", [(), ("--hook",)])
+def test_an_edit_undone_after_the_run_is_not_taken_as_passed(tmp_path, args):
+    # a.txt is broken; it is fixed while the check runs, and the fix is then undone.
+    script = ("import pathlib, sys; p = pathlib.Path('a.txt'); f = pathlib.Path('.git/fix'); "
+              "f.exists() and p.write_text('good'); sys.exit(p.read_text() != 'good')")
+    root = _project(tmp_path, [sys.executable, "-c", script])
+    (root / ".git/fix").touch()
+    assert _cli(root, *args).returncode == 0
+    (root / ".git/fix").unlink()
+    (root / "a.txt").write_text("a", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 2
+
+
+@pytest.mark.parametrize("cfg", [{"command": {}}, {"command": False}, {"command": ["true", 1]},
+                                 {"command": ["true"], "known_failures": 3},
+                                 {"command": ["pytest"], "known_failures": ".claude"},
+                                 {"command": ["a\0b"]}])
+def test_an_unusable_configuration_blocks(tmp_path, cfg):
+    root = _project(tmp_path, ["true"])
+    (root / ".claude/check.json").write_text(json.dumps(cfg), encoding="utf-8")
+    out = _cli(root, "--hook")
+    assert out.returncode == 2 and "Traceback" not in out.stderr
+
+
+@pytest.mark.parametrize("cfg", [{}, {"command": None}, {"command": ""}, {"command": []}])
+def test_no_command_never_blocks(tmp_path, cfg):
+    root = _project(tmp_path, ["true"])
+    (root / ".claude/check.json").write_text(json.dumps(cfg), encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 0
+
+
+def test_a_configuration_ignored_by_git_is_part_of_the_tree(tmp_path):
+    root = _project(tmp_path, ["true"])
+    subprocess.run(["git", "rm", "-rq", "--cached", ".claude"], cwd=root, check=True)
+    (root / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 0
+    (root / ".claude/check.json").write_text("{", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 2
+
+
+def test_a_state_file_with_an_odd_counter_does_not_disable_the_hook(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "raise SystemExit(1)"])
+    (root / ".claude/.check-state.json").write_text('{"blocks": "x"}', encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 2
+
+
+def test_a_pass_by_hand_resets_the_block_limit(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c",
+                               "import os, sys; sys.exit(os.path.exists('.git/down'))"])
+    (root / ".git/down").touch()
+    codes = [_cli(root, "--hook").returncode for _ in range(check.MAX_BLOCKS + 1)]
+    assert codes == [2] * check.MAX_BLOCKS + [0]
+    (root / ".git/down").unlink()
+    assert _cli(root).returncode == 0
+    (root / ".git/down").touch()
+    (root / "a.txt").write_text("changed", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 2
+
+
+@pytest.mark.parametrize("by_hand", [False, True])
+def test_going_back_to_a_tree_that_passed_resets_the_block_limit(tmp_path, by_hand):
+    root = _project(tmp_path, [sys.executable, "-c",
+                               "import sys; sys.exit(open('a.txt').read() != 'a')"])
+    assert _cli(root, "--hook").returncode == 0
+    for attempt in range(check.MAX_BLOCKS + 2):  # failures that are not consecutive
+        (root / "a.txt").write_text(f"bad {attempt}", encoding="utf-8")
+        assert _cli(root, "--hook").returncode == 2
+        if by_hand:
+            assert _cli(root).returncode == 1
+        (root / "a.txt").write_text("a", encoding="utf-8")
+        assert _cli(root, "--hook").returncode == 0

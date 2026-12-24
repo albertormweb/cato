@@ -13,7 +13,8 @@ forgets them.
 
 A pytest command that runs no tests passes only if the project has none, or if every
 test it found is a known failure. Otherwise it is a failure: usually the command cannot see
-the tests (a container with an empty mount, a wrong directory).
+the tests (a container with an empty mount, a wrong directory). A `check.json` that cannot
+be read is a failure too; no command is not.
 
 Usage:
     python tooling/check.py           # run it, exit with its status
@@ -50,10 +51,20 @@ def project_root(start: Path | None = None) -> Path:
 
 
 def load_config(root: Path) -> dict:
+    """Raises OSError or ValueError if the file is there but cannot be used."""
     path = root / ".claude" / "check.json"
     if not path.exists():
         return {"command": []}
-    return json.loads(path.read_text(encoding="utf-8"))
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(cfg, dict):
+        raise ValueError("it must be a JSON object")
+    command = cfg.get("command")
+    if command not in (None, "", []) and not (
+            isinstance(command, list) and all(isinstance(part, str) for part in command)):
+        raise ValueError('"command" must be a list of strings')
+    if not isinstance(cfg.get("known_failures") or "", str):
+        raise ValueError('"known_failures" must be a path')
+    return cfg
 
 
 # Agents' scratch (reviewer copies of old code, auditor probes): never part of the suite.
@@ -104,7 +115,8 @@ def tree_key(root: Path) -> str | None:
                                    cwd=root, capture_output=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
-    key = hashlib.sha256(head.encode() + diff)
+    # The configuration counts even if Git ignores it.
+    key = hashlib.sha256(head.encode() + diff + file_digest(root / ".claude" / "check.json"))
     for name in untracked.split(b"\0"):
         if name and name != b".claude/.check-state.json":
             key.update(b"\0" + name + b"\0" + file_digest(root / os.fsdecode(name)))
@@ -117,9 +129,12 @@ def state_path(root: Path) -> Path:
 
 def read_state(root: Path) -> dict:
     try:
-        return json.loads(state_path(root).read_text(encoding="utf-8"))
+        state = json.loads(state_path(root).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    if not isinstance(state, dict) or not isinstance(state.get("blocks", 0), int):
+        return {}
+    return state
 
 
 def write_state(root: Path, state: dict) -> None:
@@ -157,12 +172,17 @@ def collects_tests(root: Path) -> bool:
 
 def run_check(root: Path) -> tuple[bool | None, str]:
     """Return (passed, output). passed is None when no command is configured."""
-    cmd = build_command(root, load_config(root))
+    try:
+        cmd = build_command(root, load_config(root))
+    except (OSError, ValueError) as exc:
+        return False, ("The check cannot run: .claude/check.json, or the known-failures file it "
+                       f"names, cannot be used ({exc}).\n")
     if not cmd:
         return None, "No check command configured in .claude/check.json."
     try:
-        proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
-    except OSError as exc:
+        # Undecodable bytes are replaced: a crash here would exit 1, which does not block.
+        proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, errors="replace")
+    except (OSError, ValueError) as exc:
         return False, f"Check command could not start ({cmd[0]}): {exc}"
     out = (proc.stdout + proc.stderr)[-TAIL:]
     if proc.returncode == PYTEST_NO_TESTS and any("pytest" in part for part in cmd):
@@ -180,16 +200,24 @@ def run_check(root: Path) -> tuple[bool | None, str]:
     return proc.returncode == 0, out
 
 
+def pass_key(root: Path, before: str | None) -> str | None:
+    """What to record after a pass: nothing if the tree changed during the run, because it is
+    not known which version the check saw."""
+    return before if tree_key(root) == before else None
+
+
 def hook(root: Path) -> int:
     key = tree_key(root)
     state = read_state(root)
     if key and state.get("last_pass") == key:
+        if state.get("blocks"):  # back to a tree that passed: the next failure is a new one
+            write_state(root, {"last_pass": key, "blocks": 0, "result": "PASS"})
         return 0
     passed, out = run_check(root)
     if passed is None:
         return 0
     if passed:
-        write_state(root, {"last_pass": key, "blocks": 0, "result": "PASS"})
+        write_state(root, {"last_pass": pass_key(root, key), "blocks": 0, "result": "PASS"})
         return 0
     blocks = int(state.get("blocks", 0)) + 1
     write_state(root, {"last_pass": state.get("last_pass"), "blocks": blocks, "result": "FAIL"})
@@ -206,19 +234,28 @@ def main(argv: list[str] | None = None) -> int:
     root = project_root()
     if "--hook" in args:
         try:
-            sys.stdin.read()
-        except OSError:
+            # Bytes: its content is not used, and decoding it could fail.
+            getattr(sys.stdin, "buffer", sys.stdin).read()
+        except (OSError, AttributeError):
             pass
         return hook(root)
+    key = tree_key(root)
     passed, out = run_check(root)
     if hasattr(sys.stdout, "reconfigure"):  # a name the output cannot write must not hide the verdict
         sys.stdout.reconfigure(errors="backslashreplace")
     print(out)
     if passed is None:
         return 0
-    key = tree_key(root)
-    write_state(root, {"last_pass": key if passed else read_state(root).get("last_pass"),
-                       "blocks": 0, "result": "PASS" if passed else "FAIL"})
+    state = read_state(root)
+    last_pass = state.get("last_pass")
+    if passed:
+        last_pass = pass_key(root, key)
+    elif last_pass == key:  # the same tree fails now: its old pass no longer counts
+        last_pass = None
+    # A failure by hand keeps the count of blocks, or the limit would never be reached.
+    write_state(root, {"last_pass": last_pass,
+                       "blocks": 0 if passed else state.get("blocks", 0),
+                       "result": "PASS" if passed else "FAIL"})
     print("CHECK PASS" if passed else "CHECK FAIL")
     return 0 if passed else 1
 

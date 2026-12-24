@@ -24,6 +24,22 @@ version to the project's `.framework-version`; read the entries newer than it.
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## 0.7.4 — 2026-12-23
+
+`tooling/check.py`, the only file that changes in projects. Five ways for a turn to end on
+a failing check are closed:
+
+- output that Python cannot decode no longer crashes the check;
+- hook input that Python cannot decode (Windows) no longer crashes the hook;
+- an edit made while the check runs is not recorded as passed;
+- a broken `.claude/check.json` counts as a failed check; before, it turned the hook off;
+- a failure by hand cancels an earlier pass of the same tree.
+
+Failing runs by hand no longer reset the limit of consecutive blocks: once it is reached,
+the hook does not block again until the check passes or the tree goes back to one that
+passed. If the check writes
+files that Git does not ignore, its pass is recorded only once a run leaves them unchanged.
+
 ## 0.7.3 — 2026-12-23
 
 - `tooling/check.py`: the Stop hook runs the check again when the content of a file not yet

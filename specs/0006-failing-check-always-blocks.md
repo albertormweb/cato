@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-6)
 ---
 
 # 0006 — A failing check always blocks
@@ -45,6 +45,8 @@ Checked on 2026-12-23 at Cato `581131c`.
 
 ## Open decisions
 
+Decided by the human in HL-6: option (a) in both.
+
 1. **A broken `.claude/check.json`** (case 3). (a) It counts as a failed check: the hook
    blocks and names the file. (b) As today, it blocks nothing.
    Lean: (a). Otherwise a typo silently turns the check off. The limit of 3 consecutive
@@ -53,8 +55,12 @@ Checked on 2026-12-23 at Cato `581131c`.
    pass, and the hook runs the check again. (b) As today.
    Lean: (a). The latest result is the true one.
 
-Consequence of fixing case 2: if the check writes files that Git does not ignore, the first
-hook after a run by hand runs the check once more.
+Consequence of fixing case 2: if the check writes files that Git does not ignore, a pass is
+recorded only when the run leaves them as they were, so the check runs once more.
+
+Added after the first review, within the goal: hook input that Python cannot decode also
+let the turn end; and failing runs by hand reset the count of blocks, so the limit the
+human relied on in decision 1 was never reached.
 
 ## Acceptance checks
 
