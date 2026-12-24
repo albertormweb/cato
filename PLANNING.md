@@ -15,6 +15,8 @@
   next is in the roadmap.
 - `specs/0004-check-without-tests.md`, APPROVED (HL-4), reviewer PASS, auditor APPROVE.
   It is Cato 0.7.2, not installed in any project yet.
+- `specs/0005-stop-hook-untracked.md`, APPROVED (HL-5), in review. It is Cato 0.7.3, not
+  installed in any project yet.
 
 ## Next
 
@@ -29,4 +31,3 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
-| `specs/0005-stop-hook-untracked.md` | PENDING_APPROVAL | 2026-12-23 | A turn can end on a failing new test |

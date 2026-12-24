@@ -194,8 +194,6 @@ def test_a_known_failure_does_not_excuse_tests_left_out_by_the_command(tmp_path)
 
 # --- spec 0005: the Stop hook sees edits to untracked files -----------------------
 
-not_built = pytest.mark.xfail(strict=True, reason="spec 0005: not built yet")
-
 
 def _passed_with_untracked(tmp_path: Path, name: str) -> Path:
     """A project whose new, uncommitted test passed the check at the end of a turn."""
@@ -206,7 +204,6 @@ def _passed_with_untracked(tmp_path: Path, name: str) -> Path:
     return root
 
 
-@not_built
 @pytest.mark.parametrize("name", ["test_new.py", "my tests/test_ñu.py"])
 def test_editing_an_untracked_test_runs_the_check_again(tmp_path, name):
     root = _passed_with_untracked(tmp_path, name)
@@ -216,7 +213,6 @@ def test_editing_an_untracked_test_runs_the_check_again(tmp_path, name):
     assert _cli(root, "--hook").returncode == 2
 
 
-@not_built
 def test_an_edit_is_seen_after_the_command_by_hand_passed(tmp_path):
     root = _project(tmp_path, PYTEST)
     (root / "test_new.py").write_text("def test_a():\n    assert True\n", encoding="utf-8")
@@ -244,7 +240,6 @@ def test_ignored_files_do_not_cause_a_run(tmp_path):
     assert (root / ".git/runs").read_text() == "x"
 
 
-@not_built
 def test_the_verdict_survives_an_output_that_cannot_write_the_name(tmp_path):
     root = _blind_project(tmp_path, "tests/test_ñ.py")
     env = {**os.environ, "PYTHONIOENCODING": "ascii", "PYTHONUTF8": "0"}

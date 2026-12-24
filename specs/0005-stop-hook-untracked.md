@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-5)
 ---
 
 # 0005 — The Stop hook sees edits to untracked files
@@ -38,6 +38,8 @@ Checked on 2026-12-23 at Cato `4e4dd18`.
 | Reading the content is cheap | Hashing 500 MB took 0.17 s on this Mac, from the disk cache | nuanced: slower with a cold disk |
 
 ## Open decisions
+
+Decided by the human in HL-5: option (a) in both.
 
 1. **What to compare in untracked files.** (a) Their content. (b) Size and modification
    time: no reading, but it misses an edit that keeps both, and runs again when a file is

@@ -60,13 +60,8 @@ human check against `TECH-DEBT.md`.
   (a module-level skip, `-m`): the check passes and its note is wrong. It passed before too.
 - A run in which a marker skips every test still passes, because pytest exits 0. A
   realistic cause is a `skipif` on a missing database.
-- **Older bug, probably worth its own spec:** the Stop hook hashes only the names of
-  untracked files. A new, uncommitted test edited from passing to failing does not make
-  it run again, so a turn can end on a failing test. `python tooling/check.py` sees it.
 - The Stop hook skips a tree that already passed, so it does not notice a mount that
   became empty afterwards until a tracked file changes.
-- The new message names a file: if the output encoding cannot write it, the check crashes
-  (still exit 1, without the message).
 
 ## v0.4 and earlier (historical)
 
