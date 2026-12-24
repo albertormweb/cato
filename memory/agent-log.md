@@ -154,3 +154,17 @@ summary: The hook now re-runs on content edits to untracked files and skips when
 artifacts: [tooling/check.py, tooling/test_check.py, specs/0005-stop-hook-untracked.md, CHANGELOG.md]
 next_action: Copy the 4 low findings to TECH-DEBT.md under spec 0005, unaccepted, append this HANDOFF to memory/agent-log.md, then launch the auditor.
 ```
+
+### 2026-12-23, spec 0005, auditor, 4e4dd18..214d71e
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=3
+summary: The Stop hook now reruns the check when an untracked file's content changes (0 of 300 edits missed; the old code missed 300).
+  Confirmed in a setup.sh project and a Betmaths clone; unchanged trees are still skipped. HL-5 is applied.
+  Three low defects, none introduced here: edit during a hand run, undecodable output, one stale debt line.
+artifacts: [specs/0005-stop-hook-untracked.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md]
+next_action: Record low defects 1 and 3 in TECH-DEBT.md under spec 0005 (2 is already there), append this HANDOFF to memory/agent-log.md, and close.
+```

@@ -61,9 +61,9 @@ human check against `TECH-DEBT.md`.
 - A run in which a marker skips every test still passes, because pytest exits 0. A
   realistic cause is a `skipif` on a missing database.
 - The Stop hook skips a tree that already passed, so it does not notice a mount that
-  became empty afterwards until a tracked file changes.
+  became empty afterwards until a file that Git does not ignore changes.
 
-### Spec 0005, low findings (reviewer, unaccepted)
+### Spec 0005, low findings (reviewer and auditor, unaccepted)
 
 - **Older bug, the first to look at:** if the check prints bytes that Python cannot decode,
   `tooling/check.py` crashes with exit 1. A Stop hook blocks only on exit 2, so the turn can
@@ -71,6 +71,8 @@ human check against `TECH-DEBT.md`.
 - The Stop hook still misses edits inside an untracked nested Git repository: Git lists it
   as one entry. The docs do not say so.
 - It also misses a permission change (`chmod`) on an untracked file.
+- Older: an edit made while `python tooling/check.py` is still running by hand is recorded
+  as passed, because the fingerprint is taken after the run; the next hook skips it.
 
 ## v0.4 and earlier (historical)
 
