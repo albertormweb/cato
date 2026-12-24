@@ -126,3 +126,17 @@ summary: Round 1's medium is fixed: all-known-failures passes with -qq, colour, 
 artifacts: [tooling/check.py, tooling/test_check.py, tooling/README.md, specs/0004-check-without-tests.md]
 next_action: Copy the three low findings to TECH-DEBT.md under spec 0004, unaccepted, append this HANDOFF to memory/agent-log.md, and launch the auditor.
 ```
+
+### 2026-12-23, spec 0004, auditor, 733ef90..e4c9655
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=5
+summary: The Betmaths false pass is reproduced with the old check.py and gone with the new one (CHECK FAIL, 52 files, hook exits 2).
+  New projects without tests and projects with only known failures still pass; 171 tests pass.
+  Five low findings, none blocking; no. 4 is an older Stop hook bug outside this spec that the human should see.
+artifacts: [specs/0004-check-without-tests.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md, CHANGELOG.md]
+next_action: Add low defects 3, 4 and 5 to TECH-DEBT.md under spec 0004, unaccepted (1 and 2 are already there), log this HANDOFF, close, and mention no. 4 to the human. HL-4 allows the merge only once the GitHub check is also green.
+```

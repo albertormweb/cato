@@ -13,10 +13,12 @@
   Phase 1 is done (`specs/0003-adopt-manifest.md`, APPROVED (HL-3), reviewer PASS,
   auditor APPROVE). Betmaths is adopted since 2026-12-23, on `develop`; what to decide
   next is in the roadmap.
-- `specs/0004-check-without-tests.md`, APPROVED (HL-4), in review: found while adopting
-  Betmaths. It is Cato 0.7.2, not installed in any project yet.
+- `specs/0004-check-without-tests.md`, APPROVED (HL-4), reviewer PASS, auditor APPROVE.
+  It is Cato 0.7.2, not installed in any project yet.
 
 ## Next
+
+- The Stop hook misses edits to untracked files (`TECH-DEBT.md`, "Spec 0004").
 
 - A second project adopted with `setup.sh` (not by hand), to check the guide.
 
