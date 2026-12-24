@@ -15,10 +15,13 @@
   next is in the roadmap.
 - `specs/0004-check-without-tests.md`, APPROVED (HL-4), reviewer PASS, auditor APPROVE.
   It is Cato 0.7.2, not installed in any project yet.
+- `specs/0005-stop-hook-untracked.md`, APPROVED (HL-5), reviewer PASS, auditor APPROVE.
+  It is Cato 0.7.3, not installed in any project yet.
 
 ## Next
 
-- The Stop hook misses edits to untracked files (`TECH-DEBT.md`, "Spec 0004").
+- Two older ways for a turn to end on a failing check: output that Python cannot decode,
+  and an edit during a run by hand (`TECH-DEBT.md`, "Spec 0005").
 
 - A second project adopted with `setup.sh` (not by hand), to check the guide.
 

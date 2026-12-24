@@ -20,16 +20,18 @@ Usage:
     python tooling/check.py --hook    # as a Claude Code Stop hook
 
 As a Stop hook it blocks the end of the turn (exit 2, reason on stderr) while
-the check fails. It skips the run when the working tree is the same as at the
-last pass, and stops blocking after `MAX_BLOCKS` consecutive blocks so a
-broken environment cannot trap the session; that case is recorded as FAIL in
-`.claude/.check-state.json`, which the closing rules still read as not done.
+the check fails. It skips the run when the working tree (the content of new files
+included, ignored files not) is the same as at the last pass, and stops blocking
+after `MAX_BLOCKS` consecutive blocks so a broken environment cannot trap the
+session; that case is recorded as FAIL in `.claude/.check-state.json`, which the
+closing rules still read as not done.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -74,20 +76,39 @@ def build_command(root: Path, cfg: dict) -> list[str]:
     return cmd
 
 
+def file_digest(path: Path) -> bytes:
+    """The content of an untracked file; for a link, where it points, as Git does."""
+    try:
+        if path.is_symlink():
+            return hashlib.sha256(os.fsencode(os.readlink(path))).digest()
+        if not path.is_file():  # a nested repository, a pipe
+            return b""
+        digest = hashlib.sha256()
+        with path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                digest.update(chunk)
+        return digest.digest()
+    except OSError:  # unreadable: only its name counts
+        return b""
+
+
 def tree_key(root: Path) -> str | None:
-    """A fingerprint of HEAD plus uncommitted changes; None outside git."""
+    """A fingerprint of HEAD, uncommitted changes and untracked files; None outside git."""
     try:
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                               text=True, check=True).stdout.strip()
         diff = subprocess.run(["git", "diff", "HEAD"], cwd=root, capture_output=True,
                               check=True).stdout
-        untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"],
+        untracked = subprocess.run(["git", "ls-files", "-z", "--others",
+                                    "--exclude-standard"],
                                    cwd=root, capture_output=True, check=True).stdout
-        untracked = b"\n".join(l for l in untracked.splitlines()
-                                if l != b".claude/.check-state.json")
     except (OSError, subprocess.CalledProcessError):
         return None
-    return hashlib.sha256(head.encode() + diff + untracked).hexdigest()
+    key = hashlib.sha256(head.encode() + diff)
+    for name in untracked.split(b"\0"):
+        if name and name != b".claude/.check-state.json":
+            key.update(b"\0" + name + b"\0" + file_digest(root / os.fsdecode(name)))
+    return key.hexdigest()
 
 
 def state_path(root: Path) -> Path:
@@ -190,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
             pass
         return hook(root)
     passed, out = run_check(root)
+    if hasattr(sys.stdout, "reconfigure"):  # a name the output cannot write must not hide the verdict
+        sys.stdout.reconfigure(errors="backslashreplace")
     print(out)
     if passed is None:
         return 0

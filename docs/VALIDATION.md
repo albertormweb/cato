@@ -1,12 +1,12 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2026-12-23, Cato 0.7.2.
+Date of this page: 2026-12-23, Cato 0.7.3.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 171 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 177 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 

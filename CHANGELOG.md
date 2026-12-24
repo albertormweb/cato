@@ -24,6 +24,15 @@ version to the project's `.framework-version`; read the entries newer than it.
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## 0.7.3 — 2026-12-23
+
+- `tooling/check.py`: the Stop hook runs the check again when the content of a file not yet
+  added to Git changes. Before, it compared only the names, and a turn could end on a
+  failing new test. If the check writes a file that changes on each run, ignore it in Git;
+  otherwise the hook runs every turn.
+- `tooling/check.py`: a file name the output cannot write no longer hides the message and
+  the verdict. This is the only file that changes in projects.
+
 ## 0.7.2 — 2026-12-23
 
 - `tooling/check.py`: a pytest command that runs no tests fails if the project has test

@@ -1,6 +1,7 @@
 """Tests for tooling/check.py, the project check and its Stop hook."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -189,3 +190,61 @@ def test_a_known_failure_does_not_excuse_tests_left_out_by_the_command(tmp_path)
     (root / "known.txt").write_text("test_old.py::test_old\n", encoding="utf-8")
     out = _cli(root)
     assert out.returncode == 1 and "test_new.py" in out.stdout and "-k" in out.stdout
+
+
+# --- spec 0005: the Stop hook sees edits to untracked files -----------------------
+
+
+def _passed_with_untracked(tmp_path: Path, name: str) -> Path:
+    """A project whose new, uncommitted test passed the check at the end of a turn."""
+    root = _project(tmp_path, PYTEST)
+    (root / name).parent.mkdir(parents=True, exist_ok=True)
+    (root / name).write_text("def test_a():\n    assert 1 == 1\n", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 0
+    return root
+
+
+@pytest.mark.parametrize("name", ["test_new.py", "my tests/test_ñu.py"])
+def test_editing_an_untracked_test_runs_the_check_again(tmp_path, name):
+    root = _passed_with_untracked(tmp_path, name)
+    # Same length and modification time as before: only the content changes.
+    before = (root / name).stat()
+    (root / name).write_text("def test_a():\n    assert 1 == 2\n", encoding="utf-8")
+    os.utime(root / name, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert _cli(root).returncode == 1
+    assert _cli(root, "--hook").returncode == 2
+
+
+def test_an_edit_is_seen_after_the_command_by_hand_passed(tmp_path):
+    root = _project(tmp_path, PYTEST)
+    (root / "test_new.py").write_text("def test_a():\n    assert True\n", encoding="utf-8")
+    assert _cli(root).returncode == 0
+    (root / "test_new.py").write_text("def test_a():\n    assert False\n", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 2
+
+
+def test_untouched_untracked_files_still_skip_the_run(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "open('.git/runs', 'a').write('x')"])
+    (root / "notes.txt").write_text("n", encoding="utf-8")
+    (root / "dangling").symlink_to("nowhere") if sys.platform != "win32" else None
+    for _ in range(3):
+        assert _cli(root, "--hook").returncode == 0
+    assert (root / ".git/runs").read_text() == "x"
+
+
+def test_ignored_files_do_not_cause_a_run(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "open('.git/runs', 'a').write('x')"])
+    (root / ".gitignore").write_text("cache/\n", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 0
+    (root / "cache").mkdir()
+    (root / "cache/data").write_text("d", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 0
+    assert (root / ".git/runs").read_text() == "x"
+
+
+def test_the_verdict_survives_an_output_that_cannot_write_the_name(tmp_path):
+    root = _blind_project(tmp_path, "tests/test_ñ.py")
+    env = {**os.environ, "PYTHONIOENCODING": "ascii", "PYTHONUTF8": "0"}
+    out = subprocess.run([sys.executable, str(Path(check.__file__))], cwd=root, env=env,
+                         capture_output=True, text=True)
+    assert out.returncode == 1 and "CHECK FAIL" in out.stdout and "Traceback" not in out.stderr
