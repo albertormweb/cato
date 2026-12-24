@@ -257,3 +257,17 @@ summary: 239 tests pass and the Betmaths copy updates correctly; no loss of proj
 artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
 next_action: Fix the 9 findings, with tests that fail on the listed mutants (above all a real kill between writes), and send back to reviewer (round 2).
 ```
+
+### 2026-12-23, spec 0007, reviewer (round 2), 7cb2ed0..d120df7
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=6
+summary: 256 tests pass and the round-1 fixes hold in their main cases; Betmaths copy updates and undoes cleanly.
+  Six low findings block on L: undo advice misses a mode-only change, silent .cato-tmp, late Ctrl-C traceback,
+  rollback erases a concurrent edit, undo discards staged work, four surviving mutants.
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
+next_action: This is the second reviewer FAIL, the limit in .claude/config.md: ask the human whether to fix the six findings and allow a third round, and cite the ledger entry.
+```
