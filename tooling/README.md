@@ -22,7 +22,8 @@ python tooling/check.py --hook   # what the Stop hook runs
 With pytest it deselects the known failures (one test id per line), ignores the
 agents' scratch directories (`_review/`, `_audit/`, `.relay/`, `.worktrees/`) and
 treats "no tests collected" as a pass with a note, unless the project has test files: then
-the command does not see them, and the check fails. A command that cannot start
+the check fails, because the command does not see them or leaves them all out. If every
+test is a known failure, it still passes. A command that cannot start
 is a CHECK FAIL, not a crash.
 
 ## `human_ledger.py` (installed in projects)

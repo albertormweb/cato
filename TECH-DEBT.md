@@ -54,6 +54,13 @@ human check against `TECH-DEBT.md`.
   (for example `*.json`).
 - `@./.claude/flow.md` in `CLAUDE.md` is reported as a missing import and blocks adoption.
 
+### Spec 0004, low findings (reviewer, unaccepted)
+
+- When no test runs, one known failure can still excuse unlisted tests that were left out
+  (a module-level skip, `-m`): the check passes and its note is wrong. It passed before too.
+- A run in which a marker skips every test still passes, because pytest exits 0. A
+  realistic cause is a `skipif` on a missing database.
+
 ## v0.4 and earlier (historical)
 
 Kept for the record; the pieces they refer to (orchestrator, roles,

@@ -112,3 +112,17 @@ summary: The Betmaths case is fixed, 168 tests pass and the rule copies match. B
 artifacts: [tooling/check.py, tooling/test_check.py, specs/0004-check-without-tests.md, CHANGELOG.md]
 next_action: Fix finding 1 without depending on pytest's output format, add tests for -qq and forced colour, and send back to reviewer. Copy the low findings left unfixed to TECH-DEBT.md under spec 0004, unaccepted.
 ```
+
+### 2026-12-23, spec 0004, reviewer (round 2), 733ef90..f7ef4a1
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=3
+summary: Round 1's medium is fixed: all-known-failures passes with -qq, colour, xdist and cov, and the 3 new checks fail on 71983c1.
+  171 tests pass and the rule copies match. Low: one known failure can still excuse skipped or deselected unlisted tests,
+  a run with every test skipped by marker still passes, and tooling/README.md omits the exception.
+artifacts: [tooling/check.py, tooling/test_check.py, tooling/README.md, specs/0004-check-without-tests.md]
+next_action: Copy the three low findings to TECH-DEBT.md under spec 0004, unaccepted, append this HANDOFF to memory/agent-log.md, and launch the auditor.
+```
