@@ -54,3 +54,17 @@ HL-1 is applied and there are no ASSUMED entries. Six low findings, three of the
 artifacts: [update.sh, tooling/project_status.py, tooling/test_project_status.py, specs/0002-project-status.md]
 next_action: Copy the three new low findings to TECH-DEBT.md under spec 0002, unaccepted, append this HANDOFF to memory/agent-log.md, and close.
 ```
+
+### 2026-12-23, spec 0003, reviewer, 10c9ebf..3b65e08
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=6
+summary: Check green and adoption writes only the manifest. But the reference is guessed again on every run, ignoring the manifest:
+with two contents under one version, editing config.md or removing the template after adoption gives a false exit 1 and re-adopting is refused.
+Editing a framework file can give exit 3. Not triggered by today's 0.7 or 0.7.1 history.
+artifacts: [tooling/project_status.py, tooling/manifest.py, tooling/test_project_adopt.py, update.sh, setup.sh, specs/0003-adopt-manifest.md]
+next_action: Fix finding 1 with checks that use two contents under one version, then send back to reviewer. Copy the low findings left unfixed to TECH-DEBT.md under spec 0003.
+```

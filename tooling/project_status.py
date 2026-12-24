@@ -2,9 +2,10 @@
 """Status and adoption of Cato in a project (`./update.sh <project> --status | --adopt`).
 
 Compares the project with the commit of this repository that declares the same version
-and fits it best. Never the working copy: that may hold uncommitted edits. Nothing in
-the project is executed, links are not followed, and only paths that Cato ships, or
-shipped once, are opened. `--adopt` creates the manifest (manifest.py) when the status is
+and fits it best, or with the one its manifest names if Cato's history confirms it. Never
+with the working copy: that may hold uncommitted edits. Nothing in the project is
+executed, links are not followed, and only paths that Cato ships, or shipped once, are
+opened. `--adopt` creates the manifest (manifest.py) when the status is
 0, and writes nothing else; `--status` writes nothing at all.
 
 Exit codes: 0 nothing to decide; 1 a framework file is modified, missing or a link, a
@@ -215,6 +216,31 @@ def declared_version(project: Path, report: Report) -> str | None:
     return None
 
 
+def framework_hashes(files: dict[str, str]) -> dict[str, str]:
+    return {path: hashlib.sha256(lf(git("cat-file", "blob", blob))).hexdigest()
+            for path, blob in files.items() if owner(path) == "framework"}
+
+
+def expected_manifest(version: str, commit: str, files: dict[str, str], missing=()) -> dict:
+    template = {p: "absent" if p in missing else "present"
+                for p in files if owner(p) == "template"}
+    return manifest.build(version, commit, framework_hashes(files), list(SHARED), template)
+
+
+def adopted_reference(project: Path, version: str, commits: list[str]) -> str | None:
+    """The commit the manifest names, if Cato's own history confirms what it says."""
+    try:
+        data = read(project, manifest.NAME)
+    except Unread:
+        return None
+    found = manifest.parse(data) if data is not None else None
+    commit = found.get("reference") if found else None
+    if commit not in commits:
+        return None
+    expected = expected_manifest(version, commit, shipped(commit))
+    return commit if manifest.same_installation(found, expected) else None
+
+
 def find_reference(project: Path, version: str | None):
     """(commit, files, how it was found), or (None, {}, why there is none)."""
     if version is None:
@@ -227,6 +253,9 @@ def find_reference(project: Path, version: str | None):
         return None, {}, "Cato's Git history is not available"
     if not commits:
         return None, {}, "no commit in this Cato repository declares that version"
+    adopted = adopted_reference(project, version, commits)
+    if adopted:
+        return adopted, shipped(adopted), "the commit in the project's manifest"
 
     local: dict[str, bytes | None] = {}
     fits: dict[tuple, list] = {}  # distinct content -> [score, first commit, files]
@@ -303,7 +332,7 @@ def check_git_lines(project: Path, path: str, report: Report) -> None:
                else "has Cato's lines", decide=bool(missing))
 
 
-def check_manifest(project: Path, files: dict[str, str], report: Report) -> None:
+def check_manifest(project: Path, report: Report) -> None:
     """A row for the manifest, if there is one."""
     try:
         data = read(project, manifest.NAME)
@@ -319,24 +348,12 @@ def check_manifest(project: Path, files: dict[str, str], report: Report) -> None
     found = manifest.parse(data)
     if found is None:
         report.add(manifest.NAME, "uncertain", "metadata", "not a valid manifest", decide=True)
-    elif (manifest.same_installation(found, report.manifest)
-          and same_reference(found.get("reference"), report.manifest, files)):
+    elif (found.get("reference") == report.manifest["reference"]
+          and manifest.same_installation(found, report.manifest)):
         report.add(manifest.NAME, "matching", "metadata")
     else:
         report.add(manifest.NAME, "uncertain", "metadata",
                    "does not describe the installation found here", decide=True)
-
-
-def same_reference(commit: object, expected: dict, files: dict[str, str]) -> bool:
-    """Whether that commit exists in Cato and shipped the same files and version."""
-    if commit == expected["reference"]:
-        return True
-    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40,64}", commit):
-        return False
-    try:
-        return commit in commits_declaring(expected["version"]) and shipped(commit) == files
-    except subprocess.CalledProcessError:
-        return False
 
 
 def check_presence(project: Path, path: str, status: str, note: str, report: Report) -> None:
@@ -397,20 +414,15 @@ def examine(project: Path) -> tuple[Report, list[str]]:
     report = Report()
     version = declared_version(project, report)
     commit, files, how = find_reference(project, version)
-    hashes: dict[str, str] = {}
 
     if commit:
         for path, blob in files.items():
-            content = git("cat-file", "blob", blob)
-            compare(project, path, content, report)
-            if owner(path) == "framework":
-                hashes[path] = hashlib.sha256(lf(content)).hexdigest()
+            compare(project, path, git("cat-file", "blob", blob), report)
         report.add(VERSION_FILE, "matching", "metadata")
         for path in GIT_LINES:
             check_git_lines(project, path, report)
-        template = {p: "absent" if report.rows[p][0] == "absent" else "present"
-                    for p in files if owner(p) == "template"}
-        report.manifest = manifest.build(version, commit, hashes, list(SHARED), template)
+        report.manifest = expected_manifest(
+            version, commit, files, [p for p, row in report.rows.items() if row[0] == "absent"])
         ours = Counter(status for status, who, _ in report.rows.values() if who == "framework")
         different, unread = ours["customised"] + ours["absent"], ours["uncertain"]
         off = [f"{different} framework file(s) do not match the reference"] if different else []
@@ -429,7 +441,7 @@ def examine(project: Path) -> tuple[Report, list[str]]:
                            "installed by later versions, this one may never have had it")
         for path in GIT_LINES:
             check_presence(project, path, "shared", "Cato adds lines, not compared", report)
-    check_manifest(project, files, report)
+    check_manifest(project, report)
     for path in PROJECT:
         check_presence(project, path, "customised", "the project's content, not opened", report)
     list_others(project, commit, report)
@@ -502,8 +514,8 @@ def main(argv: list[str] | None = None) -> int:
     if not project.is_dir():
         parser.error("the project is not a directory")
     project = project.resolve()
-    if project == ROOT:
-        parser.error("that is the Cato repository itself, not a project")
+    if project == ROOT or os.path.lexists(project / "tooling/project_status.py"):
+        parser.error("that is a Cato repository, not a project")
     if not any(os.path.lexists(project / p) for p in (VERSION_FILE, ".claude/flow.md")):
         parser.error("Cato is not installed there: no .framework-version or .claude/flow.md")
     try:

@@ -10,6 +10,7 @@ import subprocess
 
 import pytest
 
+import manifest
 import project_status
 from test_project_status import (  # noqa: F401 - cato and project are fixtures
     SECRET, _commit, _git, _link, _run, _snapshot, _status, cato, needs_modes, project)
@@ -212,3 +213,68 @@ def test_local_settings_stay_closed_even_if_cato_once_had_that_path(cato, projec
     (project / ".claude/settings.local.json").chmod(0)  # opening it would be exit 4
     code, _, rows = _status(cato, project)
     assert code == 0 and "not opened" in rows[".claude/settings.local.json"][2]
+
+
+# --- found in review ----------------------------------------------------------
+
+
+@pytest.mark.parametrize("path, code", [
+    (".claude/config.md", 0),  # tuning values is legitimate
+    ("memory/adr/0000-template.md", 0),  # so is deleting it
+    (".claude/flow.md", 1),  # a real difference, not a lost origin
+])
+def test_the_manifest_fixes_the_reference(cato, project, path, code):
+    """Two contents under one version: editing the project must not move its base."""
+    with (cato / path).open("a") as fh:
+        fh.write("\nsecond content\n")
+    base = _commit(cato, "same version, other content")
+    shutil.rmtree(project)
+    subprocess.run(["bash", str(cato / "setup.sh"), str(project), "--name", "n", "--stack", "s",
+                    "--check", ""], check=True, capture_output=True)
+    assert _run(cato, project, "--adopt").returncode == 0
+    assert json.loads((project / MANIFEST).read_text())["reference"] == base
+    if path.startswith("memory"):
+        (project / path).unlink()
+    else:
+        (project / path).write_text("neither content\n")
+    got, text, rows = _status(cato, project)
+    assert got == code and f"Reference: Cato {base[:12]}" in text
+    assert rows[MANIFEST][0] == "matching"
+    again = _snapshot(project)
+    assert _run(cato, project, "--adopt").returncode == code and _snapshot(project) == again
+
+
+@pytest.mark.parametrize("reference", ["0" * 40, "HEAD", None, 7])
+def test_manifest_with_an_invented_commit_does_not_fit(cato, project, reference):
+    assert _run(cato, project, "--adopt").returncode == 0
+    data = json.loads((project / MANIFEST).read_text())
+    data["reference"] = reference
+    (project / MANIFEST).write_text(json.dumps(data))
+    code, text, rows = _status(cato, project)
+    assert code == 1 and "Provenance: verified" in text and rows[MANIFEST][0] == "uncertain"
+
+
+def test_manifest_that_names_an_equal_commit_fits(cato, project):
+    assert _run(cato, project, "--adopt").returncode == 0
+    (cato / "other.txt").write_text("x")
+    later = _commit(cato, "same installed files")
+    data = json.loads((project / MANIFEST).read_text())
+    data["reference"] = later
+    (project / MANIFEST).write_text(json.dumps(data))
+    code, text, rows = _status(cato, project)
+    assert code == 0 and later[:12] in text and rows[MANIFEST][0] == "matching"
+
+
+def test_creating_a_manifest_never_replaces_a_file(tmp_path):
+    (tmp_path / MANIFEST).write_text("mine")
+    with pytest.raises(FileExistsError):
+        manifest.create(tmp_path, {})
+    assert (tmp_path / MANIFEST).read_text() == "mine"
+
+
+def test_another_clone_of_cato_is_not_a_project(cato, tmp_path):
+    clone = tmp_path / "clone"
+    _git(tmp_path, "clone", "-q", str(cato), str(clone))
+    out = _run(cato, clone, "--adopt")
+    assert out.returncode == 2 and "Cato repository" in out.stderr
+    assert not (clone / MANIFEST).exists()

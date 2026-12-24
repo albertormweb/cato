@@ -32,6 +32,18 @@ without hooks or subagent isolation.
 findings; whether a low finding later turned out to be a real bug is still a
 human check against `TECH-DEBT.md`.
 
+### Spec 0003, low findings (reviewer, unaccepted)
+
+- If two contents of one version have the same framework files and fit a project equally
+  well, adoption records the older commit and does not say so. The base of
+  `.claude/config.md` could then be wrong, which matters for phase 2. No released
+  version has two contents today.
+- Imports inside an HTML comment in `CLAUDE.md` count as present.
+- On a case-insensitive disk, a rename only in case is seen in `.claude/` and `tooling/`,
+  not elsewhere (`claude.md`, `specs/template.md`).
+- `setup.sh` joins its first line to the last one of a `.gitignore` or `.gitattributes`
+  without a final newline, which breaks both rules. `--status` reports it.
+
 ## v0.4 and earlier (historical)
 
 Kept for the record; the pieces they refer to (orchestrator, roles,

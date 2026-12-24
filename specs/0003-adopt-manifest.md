@@ -59,6 +59,10 @@ what the project looks like today, so later changes in the project do not alter 
 `--status` adds one row for it: `matching`; or `uncertain` with exit 1 if it is invalid,
 a link, or describes another installation. A project without one has no row.
 
+Once adopted, the commit the manifest names is the reference, if it is in Cato's history,
+declares the project's version and has the recorded hashes. Otherwise the reference is
+worked out as before and the manifest does not fit.
+
 ## Decided by the human (HL-2)
 
 - The manifest lives in the project and is committed with it.
