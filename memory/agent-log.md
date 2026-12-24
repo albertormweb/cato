@@ -271,3 +271,19 @@ summary: 256 tests pass and the round-1 fixes hold in their main cases; Betmaths
 artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
 next_action: This is the second reviewer FAIL, the limit in .claude/config.md: ask the human whether to fix the six findings and allow a third round, and cite the ledger entry.
 ```
+
+### 2026-12-24, spec 0007, reviewer (round 3), 7cb2ed0..aba8b69
+
+(Third round authorised in HL-9.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=4
+summary: 276 tests pass, the six round-2 fixes hold in their main cases, and a Betmaths copy updates and undoes cleanly.
+  Four low findings block on L: false "staged" reason without Git or commits, --keep of a mode-only change shown as done,
+  printed undo leaves added files staged after git add, two untested safety behaviours (staged after interruption, mode on rollback).
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
+next_action: The third round authorised by HL-9 is used up. Ask the human whether to fix the four findings and allow another round, and cite the ledger entry.
+```
