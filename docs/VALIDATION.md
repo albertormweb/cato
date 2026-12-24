@@ -6,7 +6,7 @@ Date of this page: 2026-12-23, Cato 0.7.4.
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 206 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 283 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 

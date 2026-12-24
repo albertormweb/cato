@@ -89,6 +89,13 @@ human check against `TECH-DEBT.md`.
 - Older: with no Python 3 installed, the launcher in `tooling/` exits 1, so the Stop hook
   does not block.
 
+### Spec 0007, low finding (auditor, accepted as debt in HL-10)
+
+- If an update is cut halfway and the next one aims at a later version that changed the
+  same files again, they are reported as changed by the project, and the advice (commit and
+  `--keep`) would leave them at the version in between. Finish the first update with its own
+  `--to` before going on.
+
 ## v0.4 and earlier (historical)
 
 Kept for the record; the pieces they refer to (orchestrator, roles,

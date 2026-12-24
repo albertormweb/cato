@@ -42,13 +42,16 @@ def same_installation(found: dict, expected: dict) -> bool:
             == {k: v for k, v in expected.items() if k not in skip})
 
 
+def render(content: dict) -> bytes:
+    return (json.dumps(content, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
 def create(project: Path, content: dict) -> None:
     """Write a new manifest. Never replaces a file or writes through a link."""
     path = project / NAME
-    text = json.dumps(content, indent=2, sort_keys=True) + "\n"
     with open(path, "xb") as fh:  # fails if anything, even a dangling link, is there
         try:
-            fh.write(text.encode("utf-8"))
+            fh.write(render(content))
             fh.flush()
         except OSError:
             os.unlink(path)

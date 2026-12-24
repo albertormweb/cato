@@ -243,3 +243,77 @@ Five low findings; items 1, 2 and 5 are not yet in TECH-DEBT.md.
 artifacts: [specs/0006-failing-check-always-blocks.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md, CHANGELOG.md]
 next_action: Append this HANDOFF to memory/agent-log.md, copy low findings 1, 2 and 5 to TECH-DEBT.md under spec 0006, then close; merge only if GitHub is green (HL-6).
 ```
+
+### 2026-12-23, spec 0007, reviewer, 7cb2ed0..62015f0
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=3 low=6
+summary: 239 tests pass and the Betmaths copy updates correctly; no loss of project work found.
+  Medium: --to <version> refused when already installed; tests pass with the manifest written first
+  or a weaker Git check; the preview can fetch and run the project's core.sshCommand in a partial clone.
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
+next_action: Fix the 9 findings, with tests that fail on the listed mutants (above all a real kill between writes), and send back to reviewer (round 2).
+```
+
+### 2026-12-23, spec 0007, reviewer (round 2), 7cb2ed0..d120df7
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=6
+summary: 256 tests pass and the round-1 fixes hold in their main cases; Betmaths copy updates and undoes cleanly.
+  Six low findings block on L: undo advice misses a mode-only change, silent .cato-tmp, late Ctrl-C traceback,
+  rollback erases a concurrent edit, undo discards staged work, four surviving mutants.
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
+next_action: This is the second reviewer FAIL, the limit in .claude/config.md: ask the human whether to fix the six findings and allow a third round, and cite the ledger entry.
+```
+
+### 2026-12-24, spec 0007, reviewer (round 3), 7cb2ed0..aba8b69
+
+(Third round authorised in HL-9.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=4
+summary: 276 tests pass, the six round-2 fixes hold in their main cases, and a Betmaths copy updates and undoes cleanly.
+  Four low findings block on L: false "staged" reason without Git or commits, --keep of a mode-only change shown as done,
+  printed undo leaves added files staged after git add, two untested safety behaviours (staged after interruption, mode on rollback).
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
+next_action: The third round authorised by HL-9 is used up. Ask the human whether to fix the four findings and allow another round, and cite the ledger entry.
+```
+
+### 2026-12-24, spec 0007, reviewer (round 4), 7cb2ed0..4160743
+
+(Last round authorised in HL-10.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=0
+summary: 283 tests pass and the rules sync is clean. The four round-3 findings are fixed, and each new test fails when its fix is removed.
+  Betmaths copy, monorepo subfolder, worktree and autocrlf clone update and undo cleanly; no-Git, uncommitted and linked cases stop unwritten.
+  Not run on Windows.
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0007-update-project.md]
+next_action: Append this HANDOFF to memory/agent-log.md and launch the auditor on 7cb2ed0..HEAD. There are no low findings to record as debt from this round.
+```
+
+### 2026-12-24, spec 0007, auditor, 7cb2ed0..529274f
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The stated problem is solved: all 42 earlier real 0.7.x commits and a Betmaths clone update correctly, and every update that changed something was undone cleanly.
+  283 tests pass. No high or medium defects; HL-8 decisions applied; no ASSUMED entries.
+  One low: after an interrupted update, a later target reports Cato's own files as project changes.
+artifacts: [specs/0007-update-project.md, tooling/project_update.py, tooling/project_status.py, tooling/test_project_update.py, update.sh]
+next_action: Record the low finding in TECH-DEBT.md under spec 0007, citing HL-10, append this HANDOFF to memory/agent-log.md, and close. The merge still needs the human's approval.
+```

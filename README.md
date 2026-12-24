@@ -98,8 +98,9 @@ memory/adr/0000-template.md
 
 `./update.sh <project> --status` shows, without writing in the project, which of these
 files it has and how they differ from what Cato shipped; `--adopt` records that base in
-the project's `.cato-manifest.json`. Applying updates is not built
-yet: `docs/ROADMAP-CATO-UPDATES.md`.
+the project's `.cato-manifest.json`; `--update` previews a newer version and, with
+`--to <commit|version> --apply`, writes it. Contract: `specs/0007-update-project.md`. Plan:
+`docs/ROADMAP-CATO-UPDATES.md`.
 
 Everything else is Cato's own development: `benchmarks/` (protocols, oracles,
 results), `specs/0001-cato-framework.md`, `PLANNING.md`, `memory/`, and

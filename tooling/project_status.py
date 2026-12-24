@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Status and adoption of Cato in a project (`./update.sh <project> --status | --adopt`).
+"""Status, adoption and update of Cato in a project (`./update.sh <project> ...`).
 
 Compares the project with the commit of this repository that declares the same version
 and fits it best, or with the one its manifest names if Cato's history confirms it. Never
 with the working copy: that may hold uncommitted edits. Nothing in the project is
 executed, links are not followed, and only paths that Cato ships, or shipped once, are
 opened. `--adopt` creates the manifest (manifest.py) when the status is
-0, and writes nothing else; `--status` writes nothing at all.
+0, and writes nothing else; `--status` writes nothing at all. `--update` is in
+project_update.py.
 
 Exit codes: 0 nothing to decide; 1 a framework file is modified, missing or a link, a
 shared file is missing, a link or without what Cato needs in it, or the manifest does not
@@ -498,13 +499,24 @@ def adopt(project: Path, report: Report) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="update.sh", allow_abbrev=False,
-        description="Show what Cato controls in a project, or record it in a manifest.")
+        description="Show what Cato controls in a project, record it in a manifest, or update it.")
     parser.add_argument("project", help="the project's directory")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--status", action="store_true", help="report only, writes nothing")
     action.add_argument("--adopt", action="store_true",
                         help=f"create {manifest.NAME} if the status is 0, and nothing else")
+    action.add_argument("--update", action="store_true",
+                        help="show what an update would change; writes nothing without --apply")
+    parser.add_argument("--to", metavar="COMMIT|VERSION",
+                        help="with --update: the target (default: the last commit of this Cato)")
+    parser.add_argument("--keep", metavar="FILE", action="append", default=[],
+                        help="with --update: leave this file as the project has it")
+    parser.add_argument("--apply", action="store_true", help="with --update and --to: write it")
     args = parser.parse_args(argv)
+    if not args.update and (args.to is not None or args.keep or args.apply):
+        parser.error("--to, --keep and --apply go with --update")
+    if args.apply and args.to is None:
+        parser.error("--apply needs --to: the commit that the preview shows")
 
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -519,6 +531,9 @@ def main(argv: list[str] | None = None) -> int:
     if not any(os.path.lexists(project / p) for p in (VERSION_FILE, ".claude/flow.md")):
         parser.error("Cato is not installed there: no .framework-version or .claude/flow.md")
     try:
+        if args.update:
+            import project_update  # it imports this module
+            return project_update.run(project, args.to, args.keep, args.apply)
         report, head = examine(project)
         if args.adopt:
             return adopt(project, report)
