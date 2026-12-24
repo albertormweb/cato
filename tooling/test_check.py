@@ -248,3 +248,75 @@ def test_the_verdict_survives_an_output_that_cannot_write_the_name(tmp_path):
     out = subprocess.run([sys.executable, str(Path(check.__file__))], cwd=root, env=env,
                          capture_output=True, text=True)
     assert out.returncode == 1 and "CHECK FAIL" in out.stdout and "Traceback" not in out.stderr
+
+
+# --- spec 0006: a failing check always blocks -------------------------------------
+
+not_built = pytest.mark.xfail(strict=True, reason="spec 0006: not built yet")
+
+
+@not_built
+def test_output_that_python_cannot_decode_still_blocks(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "import sys; "
+                               "sys.stdout.buffer.write(b'bad \\xff\\x81 byte'); sys.exit(1)"])
+    hook = _cli(root, "--hook")
+    assert hook.returncode == 2 and "byte" in hook.stderr and "Traceback" not in hook.stderr
+    out = _cli(root)
+    assert out.returncode == 1 and "CHECK FAIL" in out.stdout
+
+
+@not_built
+def test_output_that_python_cannot_decode_can_pass(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c",
+                               "import sys; sys.stderr.buffer.write(b'\\xff')"])
+    assert _cli(root, "--hook").returncode == 0
+
+
+@not_built
+@pytest.mark.parametrize("name", ["a.txt", "new.txt"])  # tracked, untracked
+def test_an_edit_during_a_run_by_hand_is_not_taken_as_passed(tmp_path, name):
+    # The check reads the file and then edits it, as a person would during a slow run.
+    script = (f"import pathlib, sys; p = pathlib.Path({name!r}); old = p.read_text(); "
+              "p.write_text('broken'); sys.exit(old == 'broken')")
+    root = _project(tmp_path, [sys.executable, "-c", script])
+    (root / name).write_text("good", encoding="utf-8")
+    assert _cli(root).returncode == 0
+    assert _cli(root, "--hook").returncode == 2
+
+
+@not_built
+@pytest.mark.parametrize("text", ['{"command": [', "[]", '{"command": 5}'])
+def test_a_broken_configuration_blocks(tmp_path, text):
+    root = _project(tmp_path, ["true"])
+    (root / ".claude/check.json").write_text(text, encoding="utf-8")
+    hook = _cli(root, "--hook")
+    assert hook.returncode == 2 and "check.json" in hook.stderr
+    out = _cli(root)
+    assert out.returncode == 1 and "CHECK FAIL" in out.stdout
+
+
+@not_built
+def test_a_broken_configuration_does_not_trap_the_session(tmp_path):
+    root = _project(tmp_path, ["true"])
+    (root / ".claude/check.json").write_text("{", encoding="utf-8")
+    codes = [_cli(root, "--hook").returncode for _ in range(check.MAX_BLOCKS + 1)]
+    assert codes == [2] * check.MAX_BLOCKS + [0]
+
+
+@not_built
+def test_a_failure_by_hand_cancels_an_earlier_pass_of_the_same_tree(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c",
+                               "import os, sys; sys.exit(os.path.exists('.git/down'))"])
+    assert _cli(root).returncode == 0
+    (root / ".git/down").touch()  # the environment breaks; the tree is the same
+    assert _cli(root).returncode == 1
+    assert _cli(root, "--hook").returncode == 2
+    (root / ".git/down").unlink()
+    assert _cli(root, "--hook").returncode == 0
+
+
+@not_built
+def test_an_odd_state_file_does_not_disable_the_hook(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "raise SystemExit(1)"])
+    (root / ".claude/.check-state.json").write_text("[]", encoding="utf-8")
+    assert _cli(root, "--hook").returncode == 2

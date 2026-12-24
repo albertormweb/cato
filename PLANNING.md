@@ -20,9 +20,6 @@
 
 ## Next
 
-- Two older ways for a turn to end on a failing check: output that Python cannot decode,
-  and an edit during a run by hand (`TECH-DEBT.md`, "Spec 0005").
-
 - A second project adopted with `setup.sh` (not by hand), to check the guide.
 
 ## Blocked
@@ -34,3 +31,4 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0006-failing-check-always-blocks.md` | PENDING_APPROVAL | 2026-12-23 | A turn can end on a failing check |
