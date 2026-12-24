@@ -96,3 +96,19 @@ summary: Adoption adds only the manifest, repeats without change and records the
 artifacts: [specs/0003-adopt-manifest.md, update.sh, tooling/project_status.py, tooling/manifest.py, tooling/test_project_adopt.py]
 next_action: Add low defects 2, 3 and 4 to TECH-DEBT.md under spec 0003 (1 is already there), log this HANDOFF, and close. HL-3 allows the merge only once the GitHub check is also green.
 ```
+
+### 2026-12-23, spec 0004, reviewer, 733ef90..71983c1
+
+(`71983c1` was amended before publishing, so that 0.7.2 has a single content in history.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=3
+summary: The Betmaths case is fixed, 168 tests pass and the rule copies match. But "all known failures" is detected by matching pytest's text,
+  so with -q plus addopts -q, forced colour or xdist, such a project now gets CHECK FAIL; it passed before, and HL-4 says it must still pass.
+  Low: a false pass when -m/-k deselects unlisted tests, a misleading failure message, and changelog layout.
+artifacts: [tooling/check.py, tooling/test_check.py, specs/0004-check-without-tests.md, CHANGELOG.md]
+next_action: Fix finding 1 without depending on pytest's output format, add tests for -qq and forced colour, and send back to reviewer. Copy the low findings left unfixed to TECH-DEBT.md under spec 0004, unaccepted.
+```

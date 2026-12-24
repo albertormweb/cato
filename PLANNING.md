@@ -13,7 +13,8 @@
   Phase 1 is done (`specs/0003-adopt-manifest.md`, APPROVED (HL-3), reviewer PASS,
   auditor APPROVE). Betmaths is adopted since 2026-12-23, on `develop`; what to decide
   next is in the roadmap.
-- `specs/0004-check-without-tests.md`: found while adopting Betmaths.
+- `specs/0004-check-without-tests.md`, APPROVED (HL-4), in review: found while adopting
+  Betmaths. It is Cato 0.7.2, not installed in any project yet.
 
 ## Next
 
@@ -28,4 +29,3 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
-| `specs/0004-check-without-tests.md` | PENDING_APPROVAL | 2026-12-23 | The check passes without running tests |

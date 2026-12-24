@@ -11,6 +11,10 @@ were already failing before Cato was installed. They are deselected so the
 check can be green on a project with old red tests, and listed so nobody
 forgets them.
 
+A pytest command that runs no tests passes only if the project has none, or if every
+test it found is a known failure. Otherwise it is a failure: usually the command cannot see
+the tests (a container with an empty mount, a wrong directory).
+
 Usage:
     python tooling/check.py           # run it, exit with its status
     python tooling/check.py --hook    # as a Claude Code Stop hook
@@ -26,6 +30,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -103,6 +108,32 @@ def write_state(root: Path, state: dict) -> None:
 PYTEST_NO_TESTS = 5  # pytest exit code: no tests were collected
 
 
+def test_files(root: Path) -> list[str]:
+    """The project's own test files: pytest's default names, not ignored by Git and not
+    agents' scratch. Empty outside Git."""
+    try:
+        listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others",
+                                 "--exclude-standard"], cwd=root, capture_output=True,
+                                check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    paths = {p.decode("utf-8", errors="replace") for p in listed.split(b"\0") if p}
+    return sorted(p for p in paths
+                  if re.search(r"(^|/)(test_[^/]*|[^/]*_test)\.py$", p)
+                  and p.split("/")[0] not in SCRATCH_DIRS and (root / p).is_file())
+
+
+def collects_tests(root: Path) -> bool:
+    """Whether the same command finds tests when the known failures are not left out. By
+    exit code: pytest's text changes with -qq, colour and plugins."""
+    cmd = build_command(root, {**load_config(root), "known_failures": None})
+    try:
+        return subprocess.run([*cmd, "--collect-only"], cwd=root,
+                              capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
 def run_check(root: Path) -> tuple[bool | None, str]:
     """Return (passed, output). passed is None when no command is configured."""
     cmd = build_command(root, load_config(root))
@@ -114,6 +145,15 @@ def run_check(root: Path) -> tuple[bool | None, str]:
         return False, f"Check command could not start ({cmd[0]}): {exc}"
     out = (proc.stdout + proc.stderr)[-TAIL:]
     if proc.returncode == PYTEST_NO_TESTS and any("pytest" in part for part in cmd):
+        if "--deselect" in cmd and collects_tests(root):
+            return True, out + "\nNote: every test found is a known failure.\n"
+        tests = test_files(root)
+        if tests:
+            return False, out + (
+                f"\nNo test ran, but the project has {len(tests)} test file(s), for example "
+                f"{tests[0]}. Either the command does not see them (check its directory, or that "
+                "the container has the code), or it leaves them all out (-k, -m, skips), or "
+                "those files hold no tests.\n")
         # A new project has no tests yet: that is not a failure, but say so.
         return True, out + "\nNote: pytest collected no tests.\n"
     return proc.returncode == 0, out

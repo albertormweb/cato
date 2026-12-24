@@ -6,7 +6,7 @@
 
 CATO is a small set of files you install in a project: a flow the agent follows, two
 independent checking agents, a human-decision ledger, and a project check enforced by
-a hook. This is **Cato-lite (0.7.1)**, the version that kept only what changed outcomes
+a hook. This is **Cato-lite (0.7.2)**, the version that kept only what changed outcomes
 in the benchmarks.
 
 ## Status

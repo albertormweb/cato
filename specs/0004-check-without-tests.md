@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-4)
 ---
 
 # 0004 — A check that ran no tests is not a pass
@@ -38,6 +38,8 @@ Checked on 2026-12-23 at Cato `733ef90`.
 | Changing `check.py` can stay in 0.7.1 | Projects compare with the commits that declare their version; two contents under one version make that ambiguous (`specs/0003-adopt-manifest.md`) | false: needs a new version |
 
 ## Open decisions
+
+Decided by the human in HL-4: option (a) in both.
 
 1. **How to know that a project has tests.**
    (a) Git lists a file named `test_*.py` or `*_test.py`, committed or new, not ignored

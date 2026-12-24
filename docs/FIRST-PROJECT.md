@@ -18,7 +18,7 @@ It asks three things:
 | Stack | `Python 3.12, pytest` | `CLAUDE.md` |
 | Test command | `python -m pytest -q` | `.claude/check.json` |
 
-No tests yet is fine: with pytest, "no tests collected" counts as a pass. With another
+No tests yet is fine: with pytest, "no tests collected" counts as a pass until there is a test file. With another
 runner, leave the command empty until there are tests.
 
 Commit the result:
