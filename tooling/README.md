@@ -57,25 +57,35 @@ python tooling/sync_rules.py          # check; exit 1 if stale
 python tooling/sync_rules.py --fix    # rewrite the copies
 ```
 
-## `project_status.py` and `manifest.py` (Cato only)
+## `project_status.py`, `manifest.py` and `project_update.py` (Cato only)
 
-Status and adoption of Cato in a project, run through `update.sh`:
+Status, adoption and update of Cato in a project, run through `update.sh`:
 
 ```bash
 ./update.sh ../my-project --status   # report, writes nothing
 ./update.sh ../my-project --adopt    # creates .cato-manifest.json, nothing else
+./update.sh ../my-project --update   # preview of an update, writes nothing
+./update.sh ../my-project --update --to <commit|version> --apply
 ```
 
 `--status` finds the commit of this repository that declares the project's version and
 fits its files best, and classifies every path Cato installs or shares. `--adopt` records
 that commit and its file hashes, only when the status is 0; it never replaces an existing
-manifest, and adopting again changes nothing. Neither runs anything from the project or
-follows links inside it.
+manifest, and adopting again changes nothing. None of the three runs anything from the
+project or follows links inside it.
 
-Exit codes: `0` nothing to decide; `1` something to decide (a framework file modified,
+`--update` compares each file in three versions: the base the manifest names, the project's
+and the target's. What only Cato changed is updated; what only the project changed is kept;
+what both changed stops the whole update until the human settles it and repeats with
+`--keep <file>`. `CLAUDE.md` is never edited, only announced. `--apply` starts only if every
+file it would replace or remove is committed in the project, puts everything back if a write
+fails, and commits nothing. Work in a worktree if an agent is using the project.
+
+Exit codes: `0` done, or nothing to decide; `1` something to decide (a framework file modified,
 missing or a link; a shared file missing or without what Cato needs in it; a manifest that
 does not fit); `2` wrong use; `3` origin not verified; `4` something could not be read or
-written. Contracts: `specs/0002-project-status.md`, `specs/0003-adopt-manifest.md`.
+written. Contracts: `specs/0002-project-status.md`, `specs/0003-adopt-manifest.md`,
+`specs/0007-update-project.md`.
 
 ## `stats.py` (Cato only)
 

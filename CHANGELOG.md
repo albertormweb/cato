@@ -3,13 +3,17 @@
 All notable changes to Cato — the framework itself, not projects built with it.
 
 Already-cloned projects don't get upgrades automatically. This changelog exists
-so you can apply them by hand: compare your project's `.framework-version`
-against the entries below and apply only the intervening changes.
+so you know what an update brings: compare your project's `.framework-version`
+against the entries below.
 
 ## Upgrading a project
 
 Projects do not get upgrades automatically. `setup.sh` writes the framework
 version to the project's `.framework-version`; read the entries newer than it.
+
+A project with a `.cato-manifest.json` (`./update.sh <project> --adopt`, from 0.7) is
+updated with `./update.sh <project> --update`: first a preview, then the command it prints.
+Without one, by hand:
 
 1. Copy the framework files that changed: `.claude/flow.md`, `.claude/rules-hard.md`,
    `.claude/minimalism-ladder.md`, `.claude/agents/`, `.claude/settings.json`,
@@ -23,6 +27,12 @@ version to the project's `.framework-version`; read the entries newer than it.
 
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
+
+## Unreleased
+
+- New `./update.sh <project> --update` (Cato only): preview of an update of one adopted
+  project and, with `--to <commit|version> --apply`, the update itself, all or nothing.
+  Keeps the project's changes and never edits its `CLAUDE.md` (phase 2).
 
 ## 0.7.4 — 2026-12-23
 

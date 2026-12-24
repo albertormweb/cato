@@ -1,6 +1,6 @@
 ---
 size: L
-status: PENDING_APPROVAL
+status: APPROVED (HL-8)
 ---
 
 # 0007 — Update one project from a pinned revision
@@ -73,6 +73,8 @@ Exit codes: 0 done, or nothing to decide; 1 something needs a decision, nothing 
 2 wrong use; 3 the base is not verified; 4 something could not be read or written.
 
 ## Open decisions
+
+Decided by the human in HL-8: option (a) in the three.
 
 1. **A file changed by both the project and Cato.** (a) Stop, write nothing, and name the
    file. The human settles it by hand and repeats with `--keep <file>`, which leaves that

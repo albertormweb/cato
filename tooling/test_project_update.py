@@ -16,8 +16,7 @@ MANIFEST = ".cato-manifest.json"
 CHECK, FLOW, CONFIG = "tooling/check.py", ".claude/flow.md", ".claude/config.md"
 REMOVED, ADDED = ".claude/minimalism-ladder.md", ".claude/agents/helper.md"
 
-pytestmark = [pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash"),
-              pytest.mark.xfail(strict=True, reason="spec 0007: not built yet")]
+pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 
 
 def _release(cato, version, changes):
@@ -264,3 +263,65 @@ def test_an_older_or_unknown_target_is_refused(cato, adopted):
         out = _run(cato, adopted, "--update", "--to", target, "--apply")
         assert out.returncode == 2 and word in out.stderr
         assert _snapshot(adopted) == before
+
+
+# --- edges ----------------------------------------------------------------------
+
+
+def test_keep_also_holds_for_a_file_the_project_did_not_change(cato, adopted):
+    new = _release(cato, "9.0", {FLOW: "new\n", CHECK: "# new\n"})
+    before = (adopted / FLOW).read_bytes()
+    out = _run(cato, adopted, "--update", "--to", new, "--keep", FLOW, "--apply")
+    assert out.returncode == 0 and (adopted / FLOW).read_bytes() == before
+
+
+def test_an_absent_optional_template_stays_absent(cato, adopted):
+    template = "memory/adr/0000-template.md"
+    (adopted / template).unlink()
+    _commit(adopted, "no template")
+    new = _release(cato, "9.0", {template: "new\n", CHECK: "# new\n"})
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 0 and not (adopted / template).exists()
+    assert "absent" in next(l for l in out.stdout.splitlines() if template in l)
+    assert json.loads((adopted / MANIFEST).read_text())["template"] == {template: "absent"}
+    assert _status(cato, adopted)[0] == 0
+
+
+def test_a_file_with_the_same_name_in_other_capitals_survives(cato, adopted):
+    other = adopted / ".claude/agents/Helper.md"
+    other.write_text("mine\n")
+    _commit(adopted, "helper")
+    new = _release(cato, "9.0", {ADDED: "new\n"})
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    # On a disk that ignores case it is the same file: stop. Elsewhere there is room for both.
+    assert out.returncode in (0, 1) and other.read_text() == "mine\n"
+
+
+@needs_modes
+def test_a_failure_removes_the_folders_it_created(cato, adopted):
+    (cato / ".claude/skills/extra").mkdir()
+    new = _release(cato, "9.0", {".claude/skills/extra/SKILL.md": "new\n", CHECK: "# new\n"})
+    before = {p for p in adopted.rglob("*") if ".git" not in p.relative_to(adopted).parts}
+    (adopted / "tooling").chmod(0o555)
+    try:
+        assert _run(cato, adopted, "--update", "--to", new, "--apply").returncode == 4
+    finally:
+        (adopted / "tooling").chmod(0o755)
+    assert before == {p for p in adopted.rglob("*") if ".git" not in p.relative_to(adopted).parts}
+
+
+def test_the_rest_of_an_interrupted_write_is_cleaned(cato, adopted):
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    (adopted / (CHECK + ".cato-tmp")).write_text("half")
+    assert _run(cato, adopted, "--update", "--to", new, "--apply").returncode == 0
+    assert not (adopted / (CHECK + ".cato-tmp")).exists()
+
+
+@pytest.mark.parametrize("args", [["--status", "--to", "9.0"], ["--adopt", "--keep", FLOW],
+                                  ["--update", "--keep", "src.py"], ["--update", "--keep", "CLAUDE.md"],
+                                  ["--update", "--to", "HEAD"], ["--update", "--status"]])
+def test_wrong_use_is_refused(cato, adopted, args):
+    _release(cato, "9.0", {CHECK: "# new\n"})
+    before = _snapshot(adopted)
+    assert _run(cato, adopted, *args).returncode == 2
+    assert _snapshot(adopted) == before
