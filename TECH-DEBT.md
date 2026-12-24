@@ -80,6 +80,8 @@ human check against `TECH-DEBT.md`.
   pass. The same happens with the target of a `check.json` that is a link.
 - A `check.json` that is a link to a missing file counts as "no command", without a warning.
 - Absurdly nested JSON in `check.json` or the state file crashes the hook with exit 1.
+- Older: the state file can keep `"result": "FAIL"` after a bad edit is undone. The hook
+  lets the turn end, correctly, and no code reads that value.
 
 ## v0.4 and earlier (historical)
 

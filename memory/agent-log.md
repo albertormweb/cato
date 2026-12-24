@@ -213,3 +213,19 @@ summary: The four stated cases are fixed and 204 tests pass. But the block count
 artifacts: [tooling/check.py, tooling/test_check.py, specs/0006-failing-check-always-blocks.md]
 next_action: Make the count consecutive when the hook skips an already passed tree, with a test for it, then send back through reviewer and auditor. M allows 1 auditor cycle, so a second one needs a human-ledger entry. Copy the two low findings to TECH-DEBT.md.
 ```
+
+### 2026-12-23, spec 0006, reviewer (round 3), 581131c..5d06c2f
+
+(After the auditor REJECT. The human authorised a second auditor cycle in HL-7.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The block count now resets on return to the last passed tree; its test fails on 6bbef2b and passes on HEAD. All 206 tests pass and the rule copies match.
+HEAD matched an independent model in 15,150 random sequences (6bbef2b failed 1,033 of 3,000): no unblocked failure before the limit, no trapped session.
+Low, also in 0.7.3: the state file can keep "result": "FAIL" after a skip on a passed tree.
+artifacts: [tooling/check.py, tooling/test_check.py, specs/0006-failing-check-always-blocks.md, TECH-DEBT.md, CHANGELOG.md]
+next_action: Add the low finding to TECH-DEBT.md under spec 0006, unaccepted, and append this HANDOFF to memory/agent-log.md. Then ask the human to authorise a second auditor cycle (the limit on M is 1) and launch the auditor only with that ledger entry; without it the task is pending_human.
+```
