@@ -140,3 +140,17 @@ summary: The Betmaths false pass is reproduced with the old check.py and gone wi
 artifacts: [specs/0004-check-without-tests.md, tooling/check.py, tooling/test_check.py, TECH-DEBT.md, CHANGELOG.md]
 next_action: Add low defects 3, 4 and 5 to TECH-DEBT.md under spec 0004, unaccepted (1 and 2 are already there), log this HANDOFF, close, and mention no. 4 to the human. HL-4 allows the merge only once the GitHub check is also green.
 ```
+
+### 2026-12-23, spec 0005, reviewer, 4e4dd18..413ec5b
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=4
+summary: The hook now re-runs on content edits to untracked files and skips when nothing changed; 177 tests pass, and the 4 new-behaviour cases fail on the old code.
+  Low: nested repositories and chmod still missed, no test tells content from modification time.
+  Low, older than this diff: undecodable check output crashes the hook with exit 1, which does not block the turn.
+artifacts: [tooling/check.py, tooling/test_check.py, specs/0005-stop-hook-untracked.md, CHANGELOG.md]
+next_action: Copy the 4 low findings to TECH-DEBT.md under spec 0005, unaccepted, append this HANDOFF to memory/agent-log.md, then launch the auditor.
+```

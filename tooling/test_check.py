@@ -207,8 +207,10 @@ def _passed_with_untracked(tmp_path: Path, name: str) -> Path:
 @pytest.mark.parametrize("name", ["test_new.py", "my tests/test_ñu.py"])
 def test_editing_an_untracked_test_runs_the_check_again(tmp_path, name):
     root = _passed_with_untracked(tmp_path, name)
-    # Same length as before: only the content changes.
+    # Same length and modification time as before: only the content changes.
+    before = (root / name).stat()
     (root / name).write_text("def test_a():\n    assert 1 == 2\n", encoding="utf-8")
+    os.utime(root / name, ns=(before.st_atime_ns, before.st_mtime_ns))
     assert _cli(root).returncode == 1
     assert _cli(root, "--hook").returncode == 2
 
