@@ -39,7 +39,8 @@ It protects against mistakes, not against deliberate forgery, because agents run
 same OS user and the guard matches text:
 
 - `verify` finds an entry edited, or removed or reordered in the middle. It does not find an
-  entry added with a correct hash, the last entries deleted, or a full rewrite.
+  entry added with a correct hash, the last entry edited with its hash recomputed, the last
+  entries deleted, or a full rewrite.
 - `verify --transcripts` also looks for each typed message in Claude Code's transcript. It
   only warns, and it does not check the answers to questions.
 
