@@ -76,7 +76,8 @@ In real use, a large task has taken up to six review rounds. It also asks you qu
   does not detect a well-formed false entry (`tooling/README.md`). A choice made
   without an answer is `ASSUMED-n`, and the task ends `pending_human`, never DONE.
 - **Findings have a severity.** On S and M only high and medium findings block;
-  low ones go to `TECH-DEBT.md` and are listed when the task closes.
+  low ones go to `TECH-DEBT.md` and are listed when the task closes. On L low ones block too,
+  except those about the wording of an explanation.
 - **The project check is code, not a promise.** `tooling/check.py` runs the tests
   from a Claude Code Stop hook and blocks the end of a turn while they fail. After three
   blocks in a row it lets turns end, so that a broken environment cannot trap the session,

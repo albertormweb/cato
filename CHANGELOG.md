@@ -28,6 +28,13 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## Unreleased
+
+- On size L, a low finding that only corrects the wording of an explanation no longer causes a FAIL
+  or a REJECT: it is corrected without another round. Commands, texts users see, privacy, rules and
+  human decisions still block (`.claude/config.md`, "Text-only findings"; also changes `flow.md` and
+  both agents).
+
 ## 0.7.5 — 2026-12-25
 
 `.claude/flow.md` is the only file that changes in projects, and only its wording. The rest is for

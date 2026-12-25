@@ -24,7 +24,8 @@ Project-specific. List here what makes a change at least L in this project
 ## Severity
 
 Every `reviewer` finding and `auditor` defect carries one of these. On S and M,
-only high and medium block the task; on L, every finding blocks.
+only high and medium block the task; on L, low ones block too, except the text-only
+ones (below).
 
 | Severity | When |
 |---|---|
@@ -39,6 +40,31 @@ Severity comes from the reviewer or auditor, never from the writer.
 
 Origin: in the end-to-end test of a new project (2026-12-17), low findings
 alone cost three reviewer rounds and an auditor REJECT on a 90-line CLI.
+
+### Text-only findings
+
+A low finding is text-only when all it takes to correct it is to reword an
+explanation: in a spec, a plan, a changelog, a comment or an internal document.
+It is not text-only if the text:
+
+- is a command or a step that someone will run or follow;
+- is seen by a user of the product;
+- concerns privacy, law or security;
+- is a rule, a setting or a value that the project or an agent follows;
+- records or changes a human decision;
+
+or if code or a test must change too, or might have to. If the checker is not sure,
+it is not text-only.
+
+The checker marks each one "text-only" in its report. On L they do not block, but
+the writer corrects every one before closing. The `auditor` checks the correction
+of the `reviewer`'s. Those the `auditor` finds are corrected after its APPROVE and
+listed in the closing message as corrected and not checked again. A correction that
+changes anything else goes back to the `reviewer`. On S and M they are low findings
+like any other.
+
+Origin: in two projects, up to 2026-12-25, 5 of the 15 checks that blocked an L
+task with low findings only were clearly about a text, and probably a sixth (`specs/0008-text-only-findings.md` in Cato).
 
 ## Limits
 

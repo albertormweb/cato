@@ -23,9 +23,10 @@ parts the tests cover: tests check behaviour someone thought of.
 5. Every finding names a file and line, what goes wrong, how you reproduced
    it or would reproduce it, and its severity (high, medium or low, as
    defined in `.claude/config.md`, "Severity"). No vague feedback.
-6. `status: FAIL` if any finding blocks: high or medium on S and M, any
-   finding on L. Otherwise `status: PASS`, with the low findings listed
-   under "Low findings" in your report. The HANDOFF's `findings:` line
+6. `status: FAIL` if any finding blocks: high or medium on S and M; on L, any
+   finding except the text-only ones (`.claude/config.md`, "Text-only findings").
+   Mark those "text-only" and say why. Otherwise `status: PASS`, with the low
+   findings listed under "Low findings" in your report. The HANDOFF's `findings:` line
    counts every finding by severity, blocking or not.
 
 Never fix the code yourself and never edit tracked files.

@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-28)
 ---
 
 # 0008 — On size L, a low finding about text alone does not cost another round
@@ -54,6 +54,9 @@ the closing message lists it as corrected and not checked again; (b) REJECT, as 
 **D3. How the auditor learns what was corrected.** Options: (a) its task copies the reviewer's text-only
 findings word for word, as things to check and not as evidence; (b) it reads the agent log. Lean: (a),
 because it keeps the auditor away from the rest of the writer's and reviewer's reasoning.
+
+Decided by the human in HL-28: the spec, D1 (a) and D2 (a). D3 was not put to the human as a question;
+it follows the lean, in `memory/decisions.md`, for the human to confirm with the merge.
 
 In every case: when the checker is not sure that a finding is text-only, it blocks.
 

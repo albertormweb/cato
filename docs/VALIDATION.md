@@ -52,7 +52,9 @@ six of them size L, where every finding blocks.
 
 That rule is a large part of the cost. In Radar Canarias 0006 both FAILs were for one sentence of
 the plan; in Once Mítico 0008 four of the five were for low findings only, and the `auditor`
-rejected 0010 for one low finding.
+rejected 0010 for one low finding. Of 15 checks blocked by
+low findings only in these two projects, 5 were clearly about a text and probably a sixth; since
+`specs/0008-text-only-findings.md` those do not block.
 
 ### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
@@ -108,12 +110,12 @@ bugs (fixed) and led to the severity rule.
 - Results on projects the author did not write, or with another human.
 - Cost: only subagent call counts are measured, not tokens or time.
 - Whether the Stop hook ever blocked the end of a turn in real use: it leaves no record.
-- The severity rule's effect, not judged yet. Betmaths baseline before the rule: 9
-  tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
+- The severity rule over a longer time. On S and M it was judged on 2026-12-25 and stays.
+  Betmaths baseline before the rule: 9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
   auditor REJECT. Under it, 11 specs (0010–0020, ten of size M): 14 rounds, one FAIL,
   one medium finding and 20 low. The first 14 low ones were closed by later specs.
   One of them was a real production defect, pre-existing and outside the diff (a
   database error in one league lost the whole ingestion); it went to
-  `TECH-DEBT.md` and spec 0014 fixed it. The 10 M/L tasks the decision waited for
-  are done; the criterion is in `PLANNING.md`.
+  `TECH-DEBT.md` and spec 0014 fixed it. No low finding in a diff was found to escape
+  as a real bug. The exception for texts on L has not been used in a real task yet.
 - Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).

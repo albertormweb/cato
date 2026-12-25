@@ -9,8 +9,9 @@
 human written by the author; field use in three projects, all the author's
 (`docs/VALIDATION.md`, section 3). Needs a project and a human that are not the author's.
 
-**The severity rule is not judged yet.** Added after all benchmark runs (`.claude/config.md`,
-"Severity"). The field data it waited for exists; the decision is due (`PLANNING.md`).
+**The severity rule was judged on few data.** About nine days of three projects, all the author's
+(`PLANNING.md`). The exception for texts on L has only been tried on written cases
+(`benchmarks/text-only/PROTOCOL.md`), not in a real task.
 
 **Most of the flow is instruction-level.** The project check and the ledger are
 code; sizing, asking before building and not self-approving are instructions
