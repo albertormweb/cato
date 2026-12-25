@@ -486,3 +486,19 @@ summary: The new test fails on master 6 of 6, 289 tests pass, and the benchmark 
 artifacts: [.claude/config.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, docs/VALIDATION.md, <scratch>/mut.py, <scratch>/r2/t]
 next_action: This is the second reviewer FAIL, the limit in config.md, so ask the human before a third round. If authorised, make the list and count cover every reviewer HANDOFF of the spec and say what happens after an auditor REJECT. Fix the four lows in the same pass or copy them to TECH-DEBT.md under 0008.
 ```
+
+### 2026-12-25, spec 0008, reviewer (round 3), 6a76a66..184da2d
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=4
+summary: Round 2's medium is resolved: the count covers every earlier HANDOFF of the spec; the test fails on master 20 of 20 and 303 tests pass (tooling/check.py has no command here).
+  VALIDATION figures match both logs, and the benchmark report is still true.
+  Low: 12 of 14 wording mutations survive the test; findings' text is not logged, so the list can be lost between sessions; a HANDOFF without a number is undefined; decisions.md is out of date.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, memory/decisions.md, <scratch>/mut.py]
+next_action: Append this HANDOFF to memory/agent-log.md as round 3 and copy the four low findings to TECH-DEBT.md under 0008, unaccepted. L4 is a one-line fix worth making before the auditor. Changing the rules for L2 or L3 needs the reviewer again, so ask the human first. Then launch the auditor; merging still needs the human's approval.
+```

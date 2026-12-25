@@ -120,6 +120,16 @@ human check against `TECH-DEBT.md`.
   `--keep`) would leave them at the version in between. Finish the first update with its own
   `--to` before going on.
 
+### Spec 0008, low findings (reviewer, unaccepted)
+
+- `tooling/test_text_only_findings.py` still passes with some wrong wordings: 12 of the 14 one-sentence
+  changes that the reviewer tried, for example the auditor's list going back to the last HANDOFF
+  only in `config.md` step 3 or in `auditor.md`.
+- The log keeps the count of text-only findings, not their text. If an L task continues in a new session,
+  the writer may not have the list that the auditor needs, and gets a REJECT.
+- A logged HANDOFF without `text-only=<n>` has no defined treatment: one from before the rule, or
+  from a task raised from M to L. One auditor may read it as 0 and another reject.
+
 ## v0.4 and earlier (historical)
 
 "Míticos" and "Míticos FC" below are the project now called Once Mítico.
