@@ -48,6 +48,10 @@ Out: what blocks and what does not (0008), S and M, `tooling/stats.py`, installi
 
 Decided by the human in HL-32: D1 (a), which narrows HL-30, and D2 (a).
 
+Two consequences of D1 (a), left as they are: the texts that the approving `auditor` found are not compared if the
+spec is audited again (the closing message lists them as not checked); and a REJECT that the human accepted is
+not an APPROVE, so its findings are asked for again unless the `auditor` counts that acceptance.
+
 ## Acceptance checks
 
 1. `tooling/test_text_only_findings.py`: each file states the new steps the right way round. Expected failure until

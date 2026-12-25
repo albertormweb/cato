@@ -61,15 +61,19 @@ def test_checkers_and_flow_point_to_the_definition(path):
 
 
 @pytest.mark.parametrize("path, sentence", [
-    (".claude/flow.md", "On L, copy below it, word for word, the text-only findings of that report"),
+    (".claude/flow.md", "On L, copy below the HANDOFF, word for word and as list items, the text-only findings of "
+                         "that report, or all its low ones if the HANDOFF has no `text-only=<n>`"),
+    (".claude/flow.md", "When a task is raised to L, do it at once for its earlier HANDOFFs"),
     (".claude/config.md", "from the log, those of every HANDOFF of the same spec, `reviewer` or `auditor`, "
-                          "after its last `auditor` APPROVE"),
+                          "after its last `auditor` APPROVE (all of them if there is none)"),
     (".claude/config.md", "3. For each of those HANDOFFs in `memory/agent-log.md`, the `auditor` compares"),
-    (".claude/config.md", "Without that number, it uses `low=<n>`: every low finding of that HANDOFF"),
-    (".claude/config.md", "With neither, it blocks"),
+    (".claude/config.md", "Without that number, it uses `low=<n>`: every low finding of that HANDOFF "
+                           "must be listed and corrected"),
+    (".claude/config.md", "With neither, it blocks. One missing from the list or not corrected blocks"),
     (".claude/agents/auditor.md", "every HANDOFF of this spec, `reviewer` or `auditor`, after its last "
-                                  "`auditor` APPROVE"),
-    (".claude/agents/auditor.md", "Without that number, use `low=<n>`"),
+                                  "`auditor` APPROVE (all of them if there is none)"),
+    (".claude/agents/auditor.md", "Without that number, use `low=<n>`: every low finding of that HANDOFF "
+                                  "must be listed and corrected. With neither, it blocks"),
     ("docs/FIRST-PROJECT.md", "On S and M, low findings go to `TECH-DEBT.md`"),
 ])
 def test_the_list_can_be_copied_from_the_log(path, sentence):
@@ -79,6 +83,15 @@ def test_the_list_can_be_copied_from_the_log(path, sentence):
 @pytest.mark.parametrize("path, sentence", [
     (".claude/config.md", "goal, scope, decisions, acceptance checks, or a premise that would have changed"),
     (".claude/config.md", "in every round, also when it is 0"),
+    (".claude/config.md", "A HANDOFF without the number is sent back"),
+    (".claude/config.md", "copies into its task, word for word from the log"),
+    (".claude/config.md", "One repeated in two rounds is copied twice"),
+    (".claude/config.md", "and checks each correction in the files"),
+    (".claude/config.md", "entry accepts its absence"),
+    (".claude/agents/auditor.md", "check in the files that each is corrected"),
+    (".claude/agents/auditor.md", "Read only headings, statuses and those numbers in the log"),
+    (".claude/flow.md", "the `auditor`'s list comes from here, also in another session"),
+    ("docs/FIRST-PROJECT.md", "On L they block too, except those about wording alone"),
     (".claude/config.md", "The writer corrects them all before the `auditor` runs"),
     (".claude/config.md", "If it rejects, step 2 covers them"),
     (".claude/config.md", "the closing message lists them as not checked again"),
@@ -87,10 +100,11 @@ def test_the_list_can_be_copied_from_the_log(path, sentence):
     (".claude/agents/auditor.md", "Write `text-only=<n>` with the number of your own in the HANDOFF `summary`, "
                                   "also when it is 0"),
     (".claude/flow.md", "without another `reviewer` round"),
-    ("AGENTS.md", "On L the auditor also gets the text-only findings of the earlier checks of the same spec"),
+    ("AGENTS.md", "On L the auditor also gets the text-only findings of the earlier checks of the same spec "
+                  "since its last approval. Keep their text in `memory/agent-log.md`"),
     ("AGENTS.md", "On L low ones block too, except the text-only ones"),
 ])
-def test_wordings_whose_inversion_survived_the_reviews_of_0008(path, sentence):
+def test_wordings_whose_inversion_survived_the_reviews(path, sentence):
     assert sentence in _text(path)
 
 

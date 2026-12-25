@@ -518,3 +518,19 @@ summary: The five real text-only cases no longer cause a round on L, and the oth
 artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, benchmarks/results/2026-12-25-text-only-findings-raw.jsonl, <scratch>/audit0008/m.py]
 next_action: Append this HANDOFF to memory/agent-log.md, copy L4 and L5 to TECH-DEBT.md under 0008 (L1 to L3 are there; add L1's new witnesses), and list all five when closing. Merging to master still needs the human's explicit approval.
 ```
+
+### 2026-12-25, spec 0009, reviewer, 38b5a7f..87b8199
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=8
+summary: HL-32 is applied, S and M are unchanged, 321 tests pass and the benchmark matches its raw answers; tooling/check.py has no command configured here.
+  Medium: the test passes with the core of D1 and D2 inverted (17 of 17 changes survive); a task raised from M to L has no list in the log and can get a REJECT that no round clears.
+  Low: HANDOFF with neither number, accepted REJECT, the approving auditor's own findings, ambiguous "below it", stats edge case, AGENTS.md, TECH-DEBT.md, line wrap.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, <scratch>/rev0009/mut.py, <scratch>/rev0009/s.py]
+next_action: Extend the pins for M1 and add the sentence for tasks raised to L (M2), then send it back for round 2. L1, L4, L6 and L8 are cheap to fix in the same pass. L2 and L3 touch what HL-32 decided, so ask the human before changing those rules. Copy any low finding left to TECH-DEBT.md under 0009, unaccepted.
+```

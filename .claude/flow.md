@@ -73,9 +73,10 @@ heading in this exact form (Cato's `tooling/stats.py` reads it):
 ### <YYYY-MM-DD>, spec <NNNN>, <reviewer|auditor>[ (round <n>)], <base>..<head>
 ```
 
-On L, copy below it, word for word, the text-only findings of that report, or all
-its low ones if the HANDOFF has no `text-only=<n>`: the `auditor`'s list comes from
-here, also in another session.
+On L, copy below the HANDOFF, word for word and as list items, the text-only findings
+of that report, or all its low ones if the HANDOFF has no `text-only=<n>`: the
+`auditor`'s list comes from here, also in another session. When a task is raised to L,
+do it at once for its earlier HANDOFFs.
 
 ## 5. Close
 

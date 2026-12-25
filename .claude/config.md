@@ -64,7 +64,7 @@ findings like any other. On L:
 
 1. The `reviewer` and the `auditor` mark each one and write `text-only=<n>` in the
    HANDOFF `summary`, in every round, also when it is 0. A HANDOFF without the
-   number is sent back.
+   number is sent back, and the corrected one takes its place in the log.
 2. The writer corrects them all before the `auditor` runs, and copies into its task,
    word for word from the log, those of every HANDOFF of the same spec, `reviewer` or
    `auditor`, after its last `auditor` APPROVE (all of them if there is none), grouped
@@ -73,7 +73,8 @@ findings like any other. On L:
    `text-only=<n>` with the findings listed for it, and checks each correction in the
    files. Without that number, it uses `low=<n>`: every low finding of that HANDOFF
    must be listed and corrected. With neither, it blocks. One missing from the list or
-   not corrected blocks: REJECT.
+   not corrected blocks: REJECT. If a text cannot be recovered, only a human-ledger
+   entry accepts its absence.
 4. Those that the `auditor` finds itself do not block. If it approves, the writer
    corrects them afterwards and the closing message lists them as not checked again.
    If it rejects, step 2 covers them.

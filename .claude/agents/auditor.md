@@ -35,8 +35,8 @@ exists to solve is gone, not whether its checkboxes are ticked.
    that each is corrected; the list is not evidence. Without that number, use
    `low=<n>`: every low finding of that HANDOFF must be listed and corrected.
    With neither, it blocks. Read only headings, statuses and those numbers in
-   the log. One missing or not corrected blocks: REJECT. Write `text-only=<n>` with the number of your own in the HANDOFF
-   `summary`, also when it is 0.
+   the log. One missing or not corrected blocks: REJECT. Write `text-only=<n>`
+   with the number of your own in the HANDOFF `summary`, also when it is 0.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
    check. Never fix anything and never edit tracked files. Scratch goes under
    `_audit/`.
