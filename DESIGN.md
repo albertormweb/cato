@@ -28,6 +28,7 @@ without the hooks.
 | Hard rules | `.claude/rules-hard.md` | The few constraints that must not be retuned (no self-approval, human gates) |
 | Minimalism ladder | `.claude/minimalism-ladder.md` | The reviewer flags over-building as a defect |
 | `setup.sh` | repository root | Installs only the framework files, in new or existing projects |
+| `update.sh` | Cato only, run against a project | Reports what Cato controls there, records the installed version and updates it, keeping the project's changes (`specs/0007-update-project.md`) |
 | `tooling/stats.py` | Cato only, run against a project | Review rounds and findings by severity per task, read from the agent log: how the severity rule is measured |
 
 ## Decisions

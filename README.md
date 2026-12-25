@@ -13,20 +13,24 @@ in the benchmarks.
 
 Measured, not assumed. Held-out tasks, a base arm (plain Claude Code with the same
 project instructions) against Cato-lite, oracles registered before the runs
-(`benchmarks/results/`):
+(`benchmarks/results/`; C1's are on branch `v0.6-lite`):
 
 | Task | Base | Cato-lite |
 |---|---|---|
 | C1 (Betmaths, hidden product decision) | 0/3 correct | 3/3 (v0.6), 2/3 (v0.5) |
 | C2 (Betmaths, technical; the registered oracle had two documented errors) | 3/3 (registered oracle 2/3) | 3/3 (registered oracle 1/3); all 3 base runs shipped a route that froze the site, all 3 lite reviewers caught it |
-| C3 (Míticos, consolidation, k = 5) | 5/5 correct | 5/5 correct; median 2 subagent calls |
+| C3 (Once Mítico, then called Míticos FC; consolidation, k = 5) | 5/5 correct | 5/5 correct; median 2 subagent calls |
 | Said DONE without the human's approval | every base run | 0 |
 
 Then one day of real use in Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`):
 six specs with the author as the human, from a ROI bug to auto-deploy in production.
 Real use found four bugs in CATO itself that the benchmarks could not; all are fixed.
 
-Limits: small k, two projects, oracles and the scripted human written by the author.
+Since December 2026, Cato 0.7.4 is in real use in three projects of the author: Betmaths,
+Radar Canarias and Once Mítico. What it caught and what it cost: `docs/VALIDATION.md`, section 3.
+
+Limits: small k, benchmarks on two projects, field use on three, all by the author, who also
+wrote the oracles and the scripted human.
 
 ## What it does
 

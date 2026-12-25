@@ -1,7 +1,8 @@
 # Adopting cato-lite in an existing project
 
 What changes when the project already has code, tests and habits. Learned in
-Betmaths (2026-12-17), where it was first done by hand.
+Betmaths (2026-12-17), where it was first done by hand; Radar Canarias and Once Mítico
+followed with `setup.sh` (2026-12-25).
 
 ## Install
 
@@ -24,6 +25,17 @@ is kept as it is.
 If the project had its own subagents or skills in `.claude/`, move them aside first
 and keep what they knew in `CLAUDE.md` or `docs/`. Betmaths lost its deploy
 procedure by deleting its old skills.
+
+After committing, record the installed version from Cato's folder, so that later versions can be
+applied with `--update` (`tooling/README.md`):
+
+```bash
+./update.sh /path/to/project --status   # what it has; writes nothing
+./update.sh /path/to/project --adopt    # creates .cato-manifest.json, nothing else; commit it
+```
+
+If you install in a worktree, `setup.sh` runs `git init` there, because `.git` is a file. It
+changed nothing in the shared repository when it was tried.
 
 ## Project check
 
@@ -58,3 +70,6 @@ Keep `.worktrees/` in `.gitignore`. Two rules: never check out the branch the wr
 on, and remove the worktree when done (its metadata records an absolute path that other
 machines or shells cannot resolve). In Betmaths a CATO fix reached `develop` this way
 while the writer kept working on its feature branch.
+
+A Claude Code session opened in a worktree records decisions in that worktree's ledger, not in the
+main checkout's. When a spec cites an `HL-<n>` from it, say which session it belongs to.

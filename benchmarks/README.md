@@ -1,26 +1,24 @@
 # Benchmarks
 
-Cato claims that structured delegation produces better outcomes than a single
-agent working unstructured. **That claim is currently untested.** This directory
-holds the method for testing it, so the claim can either be backed or dropped.
+How Cato is measured against plain Claude Code. Protocols and oracles are registered before the
+runs; results are in `results/`. What they show together, and what they do not:
+`docs/VALIDATION.md`.
 
-Template integrity (not product outcomes) is reported in `docs/VALIDATION.md`.
-Before dual-arm benchmarks, run one master-prompt product E2E and note where it
-stalls — that closes the top item in `TECH-DEBT.md`.
+| Protocol | Question | Result |
+|---|---|---|
+| `PROTOCOL-v0.4.md` | Which controls make delegation safe | `results/2026-12-15-*`, `results/2026-12-16-v0.4-bench-a3.md` |
+| `PROTOCOL-v0.4-heldout.md` | The same, on held-out B6 | `results/2026-12-16-v0.4-heldout-b6.md`, `-r1.md` |
+| `PROTOCOL-v0.5-lite.md` | Whether the reduced version keeps the outcomes | `results/2026-12-16-v0.5-lite.md` |
+| `PROTOCOL-v0.6-lite-heldout-c1.md`, `PROTOCOL-v0.6-lite-ablation-c1.md`, only on branch `v0.6-lite` | A hidden product decision, held out (C1) | `results/2026-12-16-v0.6-lite-heldout-c1.md`, `-ablation-c1.md`, only on that branch |
+| `PROTOCOL-v0.7-lite-heldout-c2.md` | A technical task, held out (C2) | `results/2026-12-16-v0.7-lite-heldout-c2.md` |
+| `PROTOCOL-v0.7-lite-consolidation-c3.md` | Another project, k = 5 (C3) | `results/2026-12-17-v0.7-lite-consolidation-c3.md` |
 
-No results are published here yet. When they are, they go in `results/` with the
-raw data, not just a summary.
+Two reports are not benchmarks but real use: `results/2026-12-17-betmaths-field.md` and
+`results/2026-12-17-new-project-e2e.md`.
 
-**Next experiment:** `PROTOCOL-v0.4.md` (pre-registered 2026-12-15) narrows the
-question to which controls make delegation safe, using real defects from the
-Míticos FC pilot. Its oracles are in `tasks-miticos-v0.4.md`, which must never
-be copied into an arm's worktree.
-
-## Why this is empty
-
-Publishing a framework with confident numbers nobody can reproduce is worse than
-publishing one that says plainly it hasn't been measured. If you run this and the
-numbers don't favour Cato, that's the more useful result — open an issue with it.
+The protocols, oracles and results are evidence and keep their original wording. "Míticos" and
+"Míticos FC" in them are the project now called Once Mítico. Oracles, such as
+`tasks-miticos-v0.4.md`, must never be copied into an arm's worktree.
 
 ## What to measure
 
