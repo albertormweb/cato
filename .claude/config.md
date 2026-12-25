@@ -66,11 +66,14 @@ findings like any other. On L:
    HANDOFF `summary`, in every round, also when it is 0. A HANDOFF without the
    number is sent back.
 2. The writer corrects them all before the `auditor` runs, and copies into its task,
-   word for word, those of every earlier HANDOFF of the same spec, `reviewer` or
-   `auditor`, grouped by HANDOFF. One repeated in two rounds is copied twice.
-3. For each earlier HANDOFF of the spec in `memory/agent-log.md`, the `auditor`
-   compares its `text-only=<n>` with the findings listed for it, and checks each
-   correction in the files. One missing from the list or not corrected blocks: REJECT.
+   word for word from the log, those of every HANDOFF of the same spec, `reviewer` or
+   `auditor`, after its last `auditor` APPROVE (all of them if there is none), grouped
+   by HANDOFF. One repeated in two rounds is copied twice.
+3. For each of those HANDOFFs in `memory/agent-log.md`, the `auditor` compares its
+   `text-only=<n>` with the findings listed for it, and checks each correction in the
+   files. Without that number, it uses `low=<n>`: every low finding of that HANDOFF
+   must be listed and corrected. With neither, it blocks. One missing from the list or
+   not corrected blocks: REJECT.
 4. Those that the `auditor` finds itself do not block. If it approves, the writer
    corrects them afterwards and the closing message lists them as not checked again.
    If it rejects, step 2 covers them.

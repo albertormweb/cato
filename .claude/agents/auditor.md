@@ -28,12 +28,14 @@ exists to solve is gone, not whether its checkboxes are ticked.
    on M, and text-only ones on L, do not block: list them, marked, and APPROVE
    if nothing else blocks. The HANDOFF's `findings:` line counts every defect
    by severity.
-   On L, your task lists the text-only findings of every earlier HANDOFF of
-   this spec, `reviewer` or `auditor`. For each of those HANDOFFs in
-   `memory/agent-log.md`, compare its `text-only=<n>` with the findings listed
-   for it (read only that number there), and check in the files that each is
-   corrected; the list is not evidence. One missing or not corrected blocks:
-   REJECT. Write `text-only=<n>` with the number of your own in the HANDOFF
+   On L, your task lists the text-only findings of every HANDOFF of this spec,
+   `reviewer` or `auditor`, after its last `auditor` APPROVE (all of them if
+   there is none). For each of those HANDOFFs in `memory/agent-log.md`, compare
+   its `text-only=<n>` with the findings listed for it, and check in the files
+   that each is corrected; the list is not evidence. Without that number, use
+   `low=<n>`: every low finding of that HANDOFF must be listed and corrected.
+   With neither, it blocks. Read only headings, statuses and those numbers in
+   the log. One missing or not corrected blocks: REJECT. Write `text-only=<n>` with the number of your own in the HANDOFF
    `summary`, also when it is 0.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
    check. Never fix anything and never edit tracked files. Scratch goes under

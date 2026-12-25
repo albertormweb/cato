@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-32)
 ---
 
 # 0009 — The list of text-only findings survives a change of session
@@ -45,6 +45,8 @@ Out: what blocks and what does not (0008), S and M, `tooling/stats.py`, installi
   corrected, and with no `findings:` line either, it blocks; (b) it counts as 0; (c) it always blocks. Lean:
   (a). On L every low finding has to be corrected anyway; (b) lets a forgotten number hide a text; (c) stops
   every task that was under way when the project is updated.
+
+Decided by the human in HL-32: D1 (a), which narrows HL-30, and D2 (a).
 
 ## Acceptance checks
 

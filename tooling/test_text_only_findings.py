@@ -37,7 +37,6 @@ def test_config_defines_text_only_and_what_still_blocks():
 @pytest.mark.parametrize("path, sentence", [
     (".claude/config.md", "on L, low ones block too, except the text-only ones"),
     (".claude/config.md", "its help (a changelog is not)"),
-    (".claude/config.md", "those of every earlier HANDOFF of the same spec, `reviewer` or `auditor`"),
     (".claude/config.md", "Those that the `auditor` finds itself do not block"),
     (".claude/agents/reviewer.md", "on L, any finding except the text-only ones"),
     (".claude/agents/reviewer.md", "write `text-only=<n>` in the HANDOFF `summary`, also when it is 0"),
@@ -47,7 +46,7 @@ def test_config_defines_text_only_and_what_still_blocks():
     (".claude/agents/auditor.md", "One missing or not corrected blocks: REJECT"),
     (".claude/flow.md", "On L low ones block too, except the text-only ones"),
     (".claude/flow.md", "correct those before the `auditor` runs"),
-    (".claude/flow.md", "text-only findings of every earlier HANDOFF of the spec, copied word for word"),
+    (".claude/flow.md", "text-only findings of the spec's HANDOFFs, copied word for word from the log"),
     (".claude/flow.md", "on L, every text-only finding is corrected"),
     ("AGENTS.md", "the auditor rejects if one is missing or uncorrected"),
 ])
@@ -61,7 +60,6 @@ def test_checkers_and_flow_point_to_the_definition(path):
     assert '"Text-only findings"' in _text(path)
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0009, not built yet")
 @pytest.mark.parametrize("path, sentence", [
     (".claude/flow.md", "On L, copy below it, word for word, the text-only findings of that report"),
     (".claude/config.md", "from the log, those of every HANDOFF of the same spec, `reviewer` or `auditor`, "
