@@ -454,3 +454,19 @@ summary: The changelog matches the real diff since v0.7.4, and flow.md is the on
 artifacts: [CHANGELOG.md, .framework-version, README.md, TECH-DEBT.md, docs/VALIDATION.md, <scratch>/t (test logs)]
 next_action: Append this HANDOFF to memory/agent-log.md. Merging to master needs the human's explicit approval; tag v0.7.5 after the merge.
 ```
+
+### 2026-12-25, spec 0008, reviewer, 6a76a66..67b713b
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=8
+summary: The definition is sound, S and M are unchanged, 288 tests pass, and the count of 15 blocked checks matches the logs.
+  Medium: a reviewer's text-only finding can stay uncorrected unnoticed (list only from the writer, no verdict, not a closing condition).
+  Low: the test passes an inverted rule; VALIDATION says six cases no longer block, but two of them would.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, docs/VALIDATION.md, <scratch>/rev0008]
+next_action: Fix M1 in flow.md, config.md and the agent files, asking the human if the verdict for an uncorrected text is a new choice; then send it back to the reviewer. Low findings go to TECH-DEBT.md under 0008 unless corrected in the same pass; L1, L2 and L4 are cheap to fix now.
+```

@@ -19,3 +19,8 @@ ones are. **Before the change** every finding on L blocks, so the second half fa
 Limits: the author wrote the cases, from the reports of two projects of the same author, and the expected
 answers. The cases are summaries: a real reviewer sees the code. The sixth text case of the
 spec is left out because its report does not say what the findings were.
+
+**Second set (registered before it runs).** The review of spec 0008 changed the rule after the first three
+runs: what counts as seen by users, the parts of a spec that an approval rests on, and the count that the
+auditor compares. So 3 more runs, with the same cases, question and threshold. The first set stays on record.
+The answers of every run are kept word for word.

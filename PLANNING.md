@@ -24,7 +24,7 @@
   round 4 (HL-9, HL-10), auditor APPROVE. Phase 3 done:
   three real tasks in Betmaths with 0.7.4. Phase 4 done: real tasks in Radar Canarias
   with 0.7.4; its own hook recorded an approval for the first time in 0008.
-  Phase 5 done: nine specs in Once Mítico (formerly Míticos FC), with its own hooks and ledger.
+  Phase 5 done: ten specs in Once Mítico (formerly Míticos FC), with its own hooks and ledger.
 
 ## Next
 

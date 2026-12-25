@@ -26,9 +26,11 @@ exists to solve is gone, not whether its checkboxes are ticked.
    ones, `.claude/config.md`, "Text-only findings") counts as accepted only
    if a human-ledger entry (`HL-<n>`) accepts it with its size. Low defects
    on M, and text-only ones on L, do not block: list them, marked, and APPROVE
-   if nothing else blocks. If your task lists text-only findings of the
-   `reviewer`, check in the files that each is corrected; the list is not
-   evidence. The
+   if nothing else blocks. On L, count the text-only findings of the
+   `reviewer` in your task: the number must be the `text-only=<n>` of its last
+   HANDOFF in `memory/agent-log.md` (read only that number there). Check in the
+   files that each is corrected; the list is not evidence. One missing or not
+   corrected blocks: REJECT. The
    HANDOFF's `findings:` line counts every defect by severity.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
    check. Never fix anything and never edit tracked files. Scratch goes under

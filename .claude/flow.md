@@ -60,7 +60,8 @@ the turn end with the check still failing, the task is not done.
 - Findings carry a severity (`config.md`, "Severity"). On S and M only high
   and medium block; low findings go to `TECH-DEBT.md` under the spec,
   unaccepted. On L low ones block too, except the text-only ones (`config.md`,
-  "Text-only findings"): correct those without another `reviewer` round.
+  "Text-only findings"): correct those before the `auditor` runs, without another
+  `reviewer` round.
 - `reviewer` FAIL: fix and send it back, within the limits in `config.md`.
 - `auditor` REJECT: see `rules-hard.md`, "After an auditor REJECT".
 
@@ -79,6 +80,7 @@ A task is done only when all of these hold:
 - `reviewer` PASS;
 - on M and L, `auditor` APPROVE, or the human's ledger-recorded acceptance of
   its REJECT;
+- on L, every text-only finding is corrected;
 - on M and L, the spec is `APPROVED (HL-<n>)`.
 
 Otherwise the task ends as `pending_human`, with the missing items listed in

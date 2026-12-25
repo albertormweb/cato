@@ -70,7 +70,8 @@ most two FAIL rounds before the human decides.
 ## Auditor
 
 A fresh subagent on M and L, after the reviewer passes. It gets only the spec,
-the diff range, the data, `memory/decisions.md` and the ledger, and checks that
+the diff range, the data, `memory/decisions.md` and the ledger (on L, also the texts the
+reviewer asked to correct, to check that they are), and checks that
 the problem the spec exists for is gone. Returns APPROVE or REJECT. Only the
 human accepts a REJECT.
 

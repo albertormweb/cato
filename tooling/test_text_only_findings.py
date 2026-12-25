@@ -18,10 +18,29 @@ def _text(path: str) -> str:
 
 def test_config_defines_text_only_and_what_still_blocks():
     config = _text(".claude/config.md")
-    assert "### Text-only findings" in config
     section = config.split("### Text-only findings")[1].split(" ## ")[0]
-    for part in ("run", "user", "privacy", "rule", "human decision", "code or a test", "not sure"):
-        assert part in section, f"the definition does not mention: {part}"
+    for sentence in (
+        "A low finding is text-only when all it takes to correct it is to reword an explanation",
+        "It is not text-only if the text: - is a command or a step",
+        "- is shown to users in the product",
+        "- concerns privacy, law or security",
+        "- is a rule, a setting or a value",
+        "- records or changes a human decision",
+        "or if code or a test must change too, or might have to",
+        "If the checker is not sure, it is not text-only",
+        "On L they do not block, but none may be left uncorrected",
+        "One missing from the list or not corrected blocks: REJECT",
+    ):
+        assert sentence in section, f"the rule no longer says: {sentence}"
+
+
+def test_none_can_be_left_uncorrected_unnoticed():
+    assert "`text-only=<n>`" in _text(".claude/agents/reviewer.md")
+    auditor = _text(".claude/agents/auditor.md")
+    assert "`text-only=<n>`" in auditor
+    assert "One missing or not corrected blocks: REJECT" in auditor
+    close = _text(".claude/flow.md").split("## 5. Close")[1]
+    assert "on L, every text-only finding is corrected" in close
 
 
 @pytest.mark.parametrize("path", [".claude/agents/reviewer.md", ".claude/agents/auditor.md",

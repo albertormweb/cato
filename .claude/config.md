@@ -48,23 +48,36 @@ explanation: in a spec, a plan, a changelog, a comment or an internal document.
 It is not text-only if the text:
 
 - is a command or a step that someone will run or follow;
-- is seen by a user of the product;
+- is shown to users in the product: a page, an email, an error, its help (a
+  changelog is not);
 - concerns privacy, law or security;
 - is a rule, a setting or a value that the project or an agent follows;
-- records or changes a human decision;
+- records or changes a human decision, or is a part of the spec that the approval
+  rests on: goal, scope, decisions, acceptance checks, or a premise that would
+  have changed the decision;
 
 or if code or a test must change too, or might have to. If the checker is not sure,
 it is not text-only.
 
-The checker marks each one "text-only" in its report. On L they do not block, but
-the writer corrects every one before closing. The `auditor` checks the correction
-of the `reviewer`'s. Those the `auditor` finds are corrected after its APPROVE and
-listed in the closing message as corrected and not checked again. A correction that
-changes anything else goes back to the `reviewer`. On S and M they are low findings
-like any other.
+On L they do not block, but none may be left uncorrected. On S and M they are low
+findings like any other. On L:
+
+1. The `reviewer` marks each one and writes `text-only=<n>` in its HANDOFF
+   `summary`, also when it is 0.
+2. The writer corrects them all before the `auditor` runs, and copies them word for
+   word into its task.
+3. The `auditor` compares their number with `text-only=<n>` in the last `reviewer`
+   HANDOFF of `memory/agent-log.md`, and checks each correction in the files. One
+   missing from the list or not corrected blocks: REJECT.
+4. Those the `auditor` finds itself do not block. The writer corrects them after the
+   APPROVE and the closing message lists them as not checked again.
+
+A correction that changes anything but the wording needs the `reviewer` again, and
+the `auditor` after it.
 
 Origin: in two projects, up to 2026-12-25, 5 of the 15 checks that blocked an L
-task with low findings only were clearly about a text, and probably a sixth (`specs/0008-text-only-findings.md` in Cato).
+task with low findings only were about a text (`specs/0008-text-only-findings.md`
+in Cato).
 
 ## Limits
 

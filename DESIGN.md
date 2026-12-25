@@ -40,7 +40,8 @@ without the hooks.
    scripts run by hooks, not promises in prose. The rest (sizing, asking
    first, not self-approving) stays instruction-level, and the docs say so.
 3. **Fresh context for checkers.** The reviewer and the auditor never see the
-   writer's reasoning, only the spec, the diff and the data.
+   writer's reasoning, only the spec, the diff and the data (on L the auditor also
+   gets the texts that the reviewer asked to correct).
 4. **Tunable numbers in one file.** `.claude/config.md`; structure tests fail if
    a number is restated elsewhere.
 5. **Honest about tamper resistance.** The ledger is hash-chained and guarded

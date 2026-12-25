@@ -10,8 +10,9 @@ status: APPROVED (HL-28)
 On size L every finding blocks. In Radar Canarias and Once Mítico, up to 2026-12-25, 15 checks
 blocked with low findings only: 12 `reviewer` FAILs and 3 `auditor` REJECTs. Read one by one, 9
 were worth the round (7 about code that misbehaved or could never work, one about a test, one a
-decision for the human). In the other 6 the correction was only to a text: a sentence of a plan, of a
-changelog, of a record or of a spec. At least three times the human had to be asked because of them.
+decision for the human). In the other 6 the correction was only to a document: a sentence of a plan, of a
+changelog, of a record or of a spec. (Corrected in the review: the record is not text-only by the rule
+below, since its correction changed commands. The number is 5, not 6.) At least three times the human had to be asked because of them.
 
 On S and M the rule works: no low finding in a diff was found to escape as a real bug, and in
 Betmaths rounds per task went from 1.33 to 1.27.
@@ -56,7 +57,11 @@ findings word for word, as things to check and not as evidence; (b) it reads the
 because it keeps the auditor away from the rest of the writer's and reviewer's reasoning.
 
 Decided by the human in HL-28: the spec, D1 (a) and D2 (a). D3 was not put to the human as a question;
-it follows the lean, in `memory/decisions.md`, for the human to confirm with the merge.
+it follows the lean, in `memory/decisions.md`.
+
+Decided by the human in HL-29, after the first review: D3 (a), with a count. The reviewer writes how many
+text-only findings there are, the auditor compares, and one missing or uncorrected means REJECT. Also,
+"a user of the product sees it" in D1 does not include a changelog.
 
 In every case: when the checker is not sure that a finding is text-only, it blocks.
 

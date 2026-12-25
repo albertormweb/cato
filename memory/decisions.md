@@ -32,9 +32,9 @@ its own — it only reports.
      ascending (least sure at the top of that block). -->
 
 ### How the auditor learns which texts were corrected
-- confidence: medium
+- confidence: high
 - decided: on L, the auditor's task copies the reviewer's text-only findings word for word, as things to check
-- spec said: 0008, D3, lean (a); the human approved the spec (HL-28) but was not asked about D3 on its own
+- spec said: 0008, D3, lean (a); confirmed by the human in HL-29, which adds the count and the REJECT
 - alternatives: the auditor reads `memory/agent-log.md`
 - reverse cost: cheap (two sentences)
 - lives in: `.claude/flow.md` section 4, `.claude/agents/auditor.md`
