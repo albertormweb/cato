@@ -6,7 +6,7 @@ Date of this page: 2026-12-25, Cato 0.7.5. All real use below is with 0.7.4 or e
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 303 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 331 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 

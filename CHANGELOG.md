@@ -32,7 +32,7 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 
 - On size L, a low finding that only corrects the wording of an explanation no longer causes a FAIL
   or a REJECT: it is corrected without another `reviewer` round, and the `auditor` checks that none
-  is left. Commands, texts users see, privacy, rules and
+  is left, against a list kept in `memory/agent-log.md`. Commands, texts users see, privacy, rules and
   human decisions still block (`.claude/config.md`, "Text-only findings"; also changes `flow.md` and
   both agents).
 

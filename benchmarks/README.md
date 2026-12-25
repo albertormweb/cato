@@ -13,6 +13,7 @@ runs; results are in `results/`. What they show together, and what they do not:
 | `PROTOCOL-v0.7-lite-heldout-c2.md` | A technical task, held out (C2) | `results/2026-12-16-v0.7-lite-heldout-c2.md` |
 | `PROTOCOL-v0.7-lite-consolidation-c3.md` | Another project, k = 5 (C3) | `results/2026-12-17-v0.7-lite-consolidation-c3.md` |
 | `text-only/PROTOCOL.md` | Whether a checker tells a text-only finding apart; no comparison with plain Claude Code | `results/2026-12-25-text-only-findings.md` |
+| `text-only/LOG-PROTOCOL.md` | Whether auditors judge the list of those findings the same way | `results/2026-12-25-text-only-log.md` |
 
 Two reports are not benchmarks but real use: `results/2026-12-17-betmaths-field.md` and
 `results/2026-12-17-new-project-e2e.md`.

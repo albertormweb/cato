@@ -16,7 +16,8 @@ same in one page.
 If your host has no subagents, run the reviewer and the auditor as separate,
 new sessions, and give them only the spec, the diff range and the data to
 check. On L the auditor also gets the text-only findings of the earlier
-checks of the same spec.
+checks of the same spec since its last approval. Keep their text in
+`memory/agent-log.md`, below each HANDOFF.
 
 ## The steps
 
