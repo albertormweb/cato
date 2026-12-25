@@ -101,7 +101,7 @@ agent hosts: `AGENTS.md`.
 
 ## Evidence and limits
 
-This is **Cato-lite 0.7.4**, the version that kept only what changed outcomes in the benchmarks.
+This is **Cato-lite 0.7.5**, the version that kept only what changed outcomes in the benchmarks.
 They compare plain Claude Code, with the same project instructions, against Cato-lite, on tasks
 not used to design it and with the pass criteria registered before the runs (`benchmarks/results/`;
 C1's are on branch `v0.6-lite`):

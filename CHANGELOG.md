@@ -28,13 +28,18 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
-## Unreleased
+## 0.7.5 — 2026-12-25
+
+`.claude/flow.md` is the only file that changes in projects, and only its wording. The rest is for
+Cato's own folder.
 
 - New `./update.sh <project> --update` (Cato only): preview of an update of one adopted
   project and, with `--to <commit|version> --apply`, the update itself, all or nothing.
   Keeps the project's changes and never edits its `CLAUDE.md` (phase 2).
 - `.claude/flow.md`: says that the Stop hook stops blocking after a limit, and that the task
-  is still not done then. Wording only; the hook works as before.
+  is still not done then. The hook works as before.
+- The documentation says what the Stop hook and the human ledger do not guarantee, and the README
+  starts with the problem Cato solves and an example.
 
 ## 0.7.4 — 2026-12-23
 
