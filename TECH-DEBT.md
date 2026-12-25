@@ -16,8 +16,15 @@ human written by the author; field use in three projects, all the author's
 code; sizing, asking before building and not self-approving are instructions
 the model follows. The benchmarks measured that it does, not that it must.
 
-**The ledger guard matches strings.** A determined shell command gets past it;
-the hash chain and `verify --transcripts` make that visible, not impossible.
+**The ledger does not resist forgery.** The guard matches strings, so a shell command
+can evade it. `verify` then finds only edits that break the chain: an entry added with a
+correct hash, the last entries deleted or a full rewrite pass as OK.
+`verify --transcripts` compares typed messages with Claude Code's transcript, but only
+warns, and skips the answers to questions, which are what usually approves a spec.
+
+**The Stop hook gives up quietly.** After its limit of blocks it writes its message and
+exits 0. Whether Claude Code shows that message to anyone has not been checked in a live
+session; the failure is in `.claude/.check-state.json`.
 
 **Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
 `py.sh` covers the missing `python3`.
