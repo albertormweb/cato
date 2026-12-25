@@ -4,11 +4,10 @@
 
 ## Now
 
-- Due: judge the severity rule. The 10 M/L tasks it waited for are done (Betmaths, specs 0010
-  to 0020 except 0013: `python tooling/stats.py ../proyecto-beteando`). Once Mítico adds five
-  size M and Radar Canarias one; on their L tasks every finding blocks, so they say little
-  about it. Keep it if no low finding in the diff
-  escapes as a real bug and rounds per task do not rise; revert it if one does.
+- The severity rule, judged on 2026-12-25 (HL-28). On S and M it stays: no low finding in a diff was
+  found to escape as a real bug, and rounds per task in Betmaths did not rise (1.33 before, 1.27
+  after). On L, a low finding about text alone stops blocking: `specs/0008-text-only-findings.md`,
+  size M, APPROVED (HL-28), reviewer PASS on round 3 (HL-29, HL-30), auditor APPROVE. Not released yet.
 
 - Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is done
   (`specs/0002-project-status.md`, APPROVED (HL-1), reviewer PASS, auditor APPROVE).
@@ -25,7 +24,7 @@
   round 4 (HL-9, HL-10), auditor APPROVE. Phase 3 done:
   three real tasks in Betmaths with 0.7.4. Phase 4 done: real tasks in Radar Canarias
   with 0.7.4; its own hook recorded an approval for the first time in 0008.
-  Phase 5 done: nine specs in Once Mítico (formerly Míticos FC), with its own hooks and ledger.
+  Phase 5 done: ten specs in Once Mítico (formerly Míticos FC), with its own hooks and ledger.
 
 ## Next
 

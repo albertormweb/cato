@@ -30,3 +30,12 @@ its own — it only reports.
 
 <!-- New session blocks append below. Within a session, order by confidence
      ascending (least sure at the top of that block). -->
+
+### How the auditor learns which texts were corrected
+- confidence: high
+- decided: on L, the auditor's task copies word for word the text-only findings of every earlier reviewer and auditor HANDOFF of the spec, as things to check
+- spec said: 0008, D3, lean (a); confirmed by the human in HL-29, which adds the count and the REJECT; every earlier HANDOFF, not only the last, since HL-30
+- alternatives: the auditor reads `memory/agent-log.md`
+- reverse cost: cheap (two sentences)
+- lives in: `.claude/flow.md` section 4, `.claude/agents/auditor.md`
+- session: 2026-12-25

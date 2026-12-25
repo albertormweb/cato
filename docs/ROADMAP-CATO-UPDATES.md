@@ -101,7 +101,8 @@ merge, and the auditor never saw the line. By `flow.md` the task was not done wh
 
 Two more specs followed that day, both size L: a daily puzzle (0008) and a new front page with a
 contact form (0010). Both ended with `reviewer` PASS and `auditor` APPROVE, after six and three
-`reviewer` rounds; the `auditor` rejected 0010 once.
+`reviewer` rounds; the `auditor` rejected 0010 once. A third, 0011 (size L, drawings in the posts for X),
+was rejected once by the `auditor` for two low findings, which the human accepted.
 
 Not shown: on that date the project's `PLANNING.md` still listed a check of 0004 to do on a real
 phone, and the steps to publish 0008 and 0010.

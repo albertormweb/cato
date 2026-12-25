@@ -15,7 +15,8 @@ same in one page.
 
 If your host has no subagents, run the reviewer and the auditor as separate,
 new sessions, and give them only the spec, the diff range and the data to
-check.
+check. On L the auditor also gets the text-only findings of the earlier
+checks of the same spec.
 
 ## The steps
 
@@ -35,7 +36,11 @@ check.
    and the spec approved by the human. Otherwise the task is
    `pending_human`. Findings are rated high, medium or low
    (`.claude/config.md`): on S and M only high and medium block; low ones go
-   to `TECH-DEBT.md`, unaccepted, and are listed when closing.
+   to `TECH-DEBT.md`, unaccepted, and are listed when closing. On L low ones
+   block too, except the text-only ones. Each check reports how many of those it
+   found, the writer corrects them before the auditor runs, and the auditor
+   rejects if one is missing or uncorrected. Those that the approving auditor
+   finds are corrected afterwards and listed when closing as not checked again.
 
 ## When nobody answers
 

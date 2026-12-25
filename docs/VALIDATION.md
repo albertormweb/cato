@@ -6,7 +6,7 @@ Date of this page: 2026-12-25, Cato 0.7.5. All real use below is with 0.7.4 or e
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 283 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 303 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -36,23 +36,27 @@ projects.
 
 ## 3. Field use
 
-Review figures come from `python tooling/stats.py <project>` on 2026-12-25. All three projects
+Review figures come from `python tooling/stats.py <project>` on 2026-12-25 (Radar Canarias at commit
+`b4c3dde`, Once Mítico at `15d1396`). All three projects
 are the author's, who is also the human in all of them.
 
 | Project | Tasks | Reviewer rounds (mean) | Tasks with a FAIL | At the limit of 2 FAILs | Auditor REJECT |
 |---|---|---|---|---|---|
 | Betmaths | 21 | 27 (1.3) | 4 | 0 | 0 |
-| Radar Canarias | 8 | 22 (2.8) | 6 | 4 | 0 |
-| Once Mítico | 11 | 28 (2.5) | 6 | 3 | 2 |
+| Radar Canarias | 8 | 24 (3.0) | 6 | 4 | 0 |
+| Once Mítico | 12 | 30 (2.5) | 7 | 3 | 3 |
 
 A task is one heading group in the project's agent log, so the count is not the number of specs:
 Betmaths has two entries without a spec and one that covers two specs; Once Mítico has two
 entries without a spec file. The Radar Canarias row covers specs 0001 to 0008,
-six of them size L, where every finding blocks.
+six of them size L, where every finding blocked at the time.
 
 That rule is a large part of the cost. In Radar Canarias 0006 both FAILs were for one sentence of
 the plan; in Once Mítico 0008 four of the five were for low findings only, and the `auditor`
-rejected 0010 for one low finding.
+rejected 0010 for one low finding. In these two projects 15 checks blocked
+with low findings only, and 5 of them were about a text. Since `specs/0008-text-only-findings.md` that
+kind does not block: in a trial on written cases, 4 or 5 of those 5 were let through in each run
+(`benchmarks/results/2026-12-25-text-only-findings.md`).
 
 ### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
@@ -80,12 +84,12 @@ seen blocking anything.
 
 ### Once Mítico (formerly Míticos FC)
 
-0.7.4 installed on 2026-12-25; nine specs that day, four of size L, in sessions of its own: its
+0.7.4 installed on 2026-12-25; ten specs that day, five of size L, in sessions of its own: its
 hooks recorded the approvals and its guard was seen blocking a command. Of
 the three projects, it has the only high findings recorded (two, in the L spec 0004; Betmaths' first
-nine tasks have no severity data) and the only auditor REJECTs, both on work the `reviewer` had passed:
-two wrong figures in the premises of 0001, and in 0010 a limit on contact messages that simultaneous
-sends could exceed. The `auditor` also found low defects that the `reviewer`
+nine tasks have no severity data) and the only auditor REJECTs, three, all on work the `reviewer` had passed:
+two wrong figures in the premises of 0001, in 0010 a limit on contact messages that simultaneous
+sends could exceed, and in 0011 a rule the human had not approved. The `auditor` also found low defects that the `reviewer`
 had not reported in 0002, 0003 and 0005. 0005 was merged when the last `reviewer` report on `main` was a FAIL that only asked for a recorded approval.
 The human gave it (HL-14); a PASS on it reached `main` with the next merge.
 
@@ -108,12 +112,12 @@ bugs (fixed) and led to the severity rule.
 - Results on projects the author did not write, or with another human.
 - Cost: only subagent call counts are measured, not tokens or time.
 - Whether the Stop hook ever blocked the end of a turn in real use: it leaves no record.
-- The severity rule's effect, not judged yet. Betmaths baseline before the rule: 9
-  tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
+- The severity rule over a longer time. On S and M it was judged on 2026-12-25 and stays.
+  Betmaths baseline before the rule: 9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
   auditor REJECT. Under it, 11 specs (0010–0020, ten of size M): 14 rounds, one FAIL,
   one medium finding and 20 low. The first 14 low ones were closed by later specs.
   One of them was a real production defect, pre-existing and outside the diff (a
   database error in one league lost the whole ingestion); it went to
-  `TECH-DEBT.md` and spec 0014 fixed it. The 10 M/L tasks the decision waited for
-  are done; the criterion is in `PLANNING.md`.
+  `TECH-DEBT.md` and spec 0014 fixed it. No low finding in a diff was found to escape
+  as a real bug. The exception for texts on L has not been used in a real task yet.
 - Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).

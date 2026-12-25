@@ -12,6 +12,7 @@ runs; results are in `results/`. What they show together, and what they do not:
 | `PROTOCOL-v0.6-lite-heldout-c1.md`, `PROTOCOL-v0.6-lite-ablation-c1.md`, only on branch `v0.6-lite` | A hidden product decision, held out (C1) | `results/2026-12-16-v0.6-lite-heldout-c1.md`, `-ablation-c1.md`, only on that branch |
 | `PROTOCOL-v0.7-lite-heldout-c2.md` | A technical task, held out (C2) | `results/2026-12-16-v0.7-lite-heldout-c2.md` |
 | `PROTOCOL-v0.7-lite-consolidation-c3.md` | Another project, k = 5 (C3) | `results/2026-12-17-v0.7-lite-consolidation-c3.md` |
+| `text-only/PROTOCOL.md` | Whether a checker tells a text-only finding apart; no comparison with plain Claude Code | `results/2026-12-25-text-only-findings.md` |
 
 Two reports are not benchmarks but real use: `results/2026-12-17-betmaths-field.md` and
 `results/2026-12-17-new-project-e2e.md`.

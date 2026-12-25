@@ -23,7 +23,7 @@ without the hooks.
 | Unattended delivery (`ASSUMED-n`, `pending_human`) | `.claude/flow.md` | Base runs said DONE without approval in every benchmark; lite runs never did |
 | `reviewer`, every size, fresh subagent | `.claude/agents/reviewer.md` | Caught a site-freezing route in all three C2 base deliveries, and weak tests in Betmaths |
 | `auditor`, M/L, fresh subagent, verifies the goal | `.claude/agents/auditor.md` | Caught defects the tests and the reviewer passed (Bench A, B6). Kept on probation: `.claude/config.md` |
-| Severity (high/medium/low) | `.claude/config.md` | Low findings alone cost three review rounds on a small task; on S and M they go to `TECH-DEBT.md` instead of blocking |
+| Severity (high/medium/low) | `.claude/config.md` | Low findings alone cost three review rounds on a small task; on S and M they go to `TECH-DEBT.md` instead of blocking; on L they block, except those about the wording of an explanation |
 | Project check in a Stop hook | `tooling/check.py`, `.claude/check.json` | "Tests pass" is checked by code, not claimed. It blocks the end of the turn while they fail; after three blocks in a row it lets go until the check passes again |
 | Hard rules | `.claude/rules-hard.md` | The few constraints that must not be retuned (no self-approval, human gates) |
 | Minimalism ladder | `.claude/minimalism-ladder.md` | The reviewer flags over-building as a defect |
@@ -40,7 +40,8 @@ without the hooks.
    scripts run by hooks, not promises in prose. The rest (sizing, asking
    first, not self-approving) stays instruction-level, and the docs say so.
 3. **Fresh context for checkers.** The reviewer and the auditor never see the
-   writer's reasoning, only the spec, the diff and the data.
+   writer's reasoning, only the spec, the diff and the data (on L the auditor also
+   gets the texts that earlier checks asked to correct).
 4. **Tunable numbers in one file.** `.claude/config.md`; structure tests fail if
    a number is restated elsewhere.
 5. **Honest about tamper resistance.** The ledger is hash-chained and guarded

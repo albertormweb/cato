@@ -55,11 +55,13 @@ the turn end with the check still failing, the task is not done.
   defects the tests would not catch.
 - **`auditor`**, sizes M and L, as a fresh subagent after `reviewer` PASS.
   Its task names only the spec, the diff range, the data or database to
-  check, `memory/decisions.md` and the human ledger. Never your summary or a
-  HANDOFF.
+  check, `memory/decisions.md` and the human ledger, and on L the
+  text-only findings of every earlier HANDOFF of the spec, copied word for word. Never your summary or a HANDOFF.
 - Findings carry a severity (`config.md`, "Severity"). On S and M only high
   and medium block; low findings go to `TECH-DEBT.md` under the spec,
-  unaccepted.
+  unaccepted. On L low ones block too, except the text-only ones (`config.md`,
+  "Text-only findings"): correct those before the `auditor` runs, without another
+  `reviewer` round.
 - `reviewer` FAIL: fix and send it back, within the limits in `config.md`.
 - `auditor` REJECT: see `rules-hard.md`, "After an auditor REJECT".
 
@@ -78,13 +80,15 @@ A task is done only when all of these hold:
 - `reviewer` PASS;
 - on M and L, `auditor` APPROVE, or the human's ledger-recorded acceptance of
   its REJECT;
+- on L, every text-only finding is corrected;
 - on M and L, the spec is `APPROVED (HL-<n>)`.
 
 Otherwise the task ends as `pending_human`, with the missing items listed in
 `PLANNING.md`. Never report `pending_human` as done.
 
 The closing message lists the low findings left in `TECH-DEBT.md`, so the
-human can ask for any of them.
+human can ask for any of them. On L it also lists the texts corrected after the
+`auditor`'s APPROVE, which nobody checked again.
 
 ## Unattended delivery
 

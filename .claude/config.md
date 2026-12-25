@@ -24,7 +24,8 @@ Project-specific. List here what makes a change at least L in this project
 ## Severity
 
 Every `reviewer` finding and `auditor` defect carries one of these. On S and M,
-only high and medium block the task; on L, every finding blocks.
+only high and medium block the task; on L, low ones block too, except the text-only
+ones (below).
 
 | Severity | When |
 |---|---|
@@ -39,6 +40,47 @@ Severity comes from the reviewer or auditor, never from the writer.
 
 Origin: in the end-to-end test of a new project (2026-12-17), low findings
 alone cost three reviewer rounds and an auditor REJECT on a 90-line CLI.
+
+### Text-only findings
+
+A low finding is text-only when all it takes to correct it is to reword an
+explanation: in a spec, a plan, a changelog, a comment or an internal document.
+It is not text-only if the text:
+
+- is a command or a step that someone will run or follow;
+- is shown to users in the product: a page, an email, an error, its help (a
+  changelog is not);
+- concerns privacy, law or security;
+- is a rule, a setting or a value that the project or an agent follows;
+- records or changes a human decision, or is a part of the spec that the approval
+  rests on: goal, scope, decisions, acceptance checks, or a premise that would
+  have changed the decision;
+
+or if code or a test must change too, or might have to. If the checker is not sure,
+it is not text-only.
+
+On L they do not block, but none may be left uncorrected. On S and M they are low
+findings like any other. On L:
+
+1. The `reviewer` and the `auditor` mark each one and write `text-only=<n>` in the
+   HANDOFF `summary`, in every round, also when it is 0. A HANDOFF without the
+   number is sent back.
+2. The writer corrects them all before the `auditor` runs, and copies into its task,
+   word for word, those of every earlier HANDOFF of the same spec, `reviewer` or
+   `auditor`, grouped by HANDOFF. One repeated in two rounds is copied twice.
+3. For each earlier HANDOFF of the spec in `memory/agent-log.md`, the `auditor`
+   compares its `text-only=<n>` with the findings listed for it, and checks each
+   correction in the files. One missing from the list or not corrected blocks: REJECT.
+4. Those that the `auditor` finds itself do not block. If it approves, the writer
+   corrects them afterwards and the closing message lists them as not checked again.
+   If it rejects, step 2 covers them.
+
+A correction that changes anything but the wording needs the `reviewer` again, and
+the `auditor` after it.
+
+Origin: in two projects, up to 2026-12-25, 5 of the 15 checks that blocked an L
+task with low findings only were about a text (`specs/0008-text-only-findings.md`
+in Cato).
 
 ## Limits
 

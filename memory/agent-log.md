@@ -454,3 +454,67 @@ summary: The changelog matches the real diff since v0.7.4, and flow.md is the on
 artifacts: [CHANGELOG.md, .framework-version, README.md, TECH-DEBT.md, docs/VALIDATION.md, <scratch>/t (test logs)]
 next_action: Append this HANDOFF to memory/agent-log.md. Merging to master needs the human's explicit approval; tag v0.7.5 after the merge.
 ```
+
+### 2026-12-25, spec 0008, reviewer, 6a76a66..67b713b
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=8
+summary: The definition is sound, S and M are unchanged, 288 tests pass, and the count of 15 blocked checks matches the logs.
+  Medium: a reviewer's text-only finding can stay uncorrected unnoticed (list only from the writer, no verdict, not a closing condition).
+  Low: the test passes an inverted rule; VALIDATION says six cases no longer block, but two of them would.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, docs/VALIDATION.md, <scratch>/rev0008]
+next_action: Fix M1 in flow.md, config.md and the agent files, asking the human if the verdict for an uncorrected text is a new choice; then send it back to the reviewer. Low findings go to TECH-DEBT.md under 0008 unless corrected in the same pass; L1, L2 and L4 are cheap to fix now.
+```
+
+### 2026-12-25, spec 0008, reviewer (round 2), 6a76a66..b5e6e11
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=4
+summary: The new test fails on master 6 of 6, 289 tests pass, and the benchmark table matches its raw answers and protocol.
+  Medium: the auditor compares only the last reviewer HANDOFF, so a text-only finding of an earlier FAIL round can be lost, or an honest full list rejected; "last" is not tied to the spec.
+  Low: the test misses inversions in the agent files and flow.md; AGENTS.md is incomplete; two sentences or figures in VALIDATION.md.
+artifacts: [.claude/config.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, docs/VALIDATION.md, <scratch>/mut.py, <scratch>/r2/t]
+next_action: This is the second reviewer FAIL, the limit in config.md, so ask the human before a third round. If authorised, make the list and count cover every reviewer HANDOFF of the spec and say what happens after an auditor REJECT. Fix the four lows in the same pass or copy them to TECH-DEBT.md under 0008.
+```
+
+### 2026-12-25, spec 0008, reviewer (round 3), 6a76a66..184da2d
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=4
+summary: Round 2's medium is resolved: the count covers every earlier HANDOFF of the spec; the test fails on master 20 of 20 and 303 tests pass (tooling/check.py has no command here).
+  VALIDATION figures match both logs, and the benchmark report is still true.
+  Low: 12 of 14 wording mutations survive the test; findings' text is not logged, so the list can be lost between sessions; a HANDOFF without a number is undefined; decisions.md is out of date.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, memory/decisions.md, <scratch>/mut.py]
+next_action: Append this HANDOFF to memory/agent-log.md as round 3 and copy the four low findings to TECH-DEBT.md under 0008, unaccepted. L4 is a one-line fix worth making before the auditor. Changing the rules for L2 or L3 needs the reviewer again, so ask the human first. Then launch the auditor; merging still needs the human's approval.
+```
+
+### 2026-12-25, spec 0008, auditor, 6a76a66..ac2bb38
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=5
+summary: The five real text-only cases no longer cause a round on L, and the other ten still block; counts recomputed from both logs.
+  Both acceptance checks are met: 20 of 20 tests (20 of 20 fail on master), 303 in total, and 6 of 6 benchmark runs, matched to their transcripts.
+  Not verified: the ledger hash chain (guard hook) and the rule in a real L task.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, benchmarks/results/2026-12-25-text-only-findings-raw.jsonl, <scratch>/audit0008/m.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy L4 and L5 to TECH-DEBT.md under 0008 (L1 to L3 are there; add L1's new witnesses), and list all five when closing. Merging to master still needs the human's explicit approval.
+```

@@ -22,10 +22,19 @@ exists to solve is gone, not whether its checkboxes are ticked.
 4. Judge every `ASSUMED-<n>`: does the delivery still meet the spec if the
    human reverts it? An assumption is not a human decision.
 5. Rate every defect high, medium or low (`.claude/config.md`, "Severity").
-   A blocking defect (high or medium on M, any on L) counts as accepted only
+   A blocking defect (high or medium on M; on L, any except the text-only
+   ones, `.claude/config.md`, "Text-only findings") counts as accepted only
    if a human-ledger entry (`HL-<n>`) accepts it with its size. Low defects
-   on M do not block: list them, and APPROVE if nothing else blocks. The
-   HANDOFF's `findings:` line counts every defect by severity.
+   on M, and text-only ones on L, do not block: list them, marked, and APPROVE
+   if nothing else blocks. The HANDOFF's `findings:` line counts every defect
+   by severity.
+   On L, your task lists the text-only findings of every earlier HANDOFF of
+   this spec, `reviewer` or `auditor`. For each of those HANDOFFs in
+   `memory/agent-log.md`, compare its `text-only=<n>` with the findings listed
+   for it (read only that number there), and check in the files that each is
+   corrected; the list is not evidence. One missing or not corrected blocks:
+   REJECT. Write `text-only=<n>` with the number of your own in the HANDOFF
+   `summary`, also when it is 0.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
    check. Never fix anything and never edit tracked files. Scratch goes under
    `_audit/`.
