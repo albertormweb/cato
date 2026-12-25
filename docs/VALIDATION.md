@@ -47,8 +47,8 @@ are the author's, who is also the human in all of them.
 
 A task is one heading group in the project's agent log, so the count is not the number of specs:
 Betmaths has two entries without a spec and one that covers two specs; Once Mítico has two
-entries without a spec file. Four of the five Radar Canarias tasks are size L, where every finding
-blocks.
+entries without a spec file. The Radar Canarias row covers specs 0001 to 0005; 0006 was still
+open. Four of those five are size L, where every finding blocks.
 
 ### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
