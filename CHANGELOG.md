@@ -28,13 +28,26 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
-## Unreleased
+## 0.7.6 — 2026-12-25
+
+Four files change in projects, all of them rules: `.claude/config.md`, `.claude/flow.md` and both agents. Only
+size L changes; S and M work as before.
 
 - On size L, a low finding that only corrects the wording of an explanation no longer causes a FAIL
-  or a REJECT: it is corrected without another `reviewer` round, and the `auditor` checks that none
-  is left, against a list kept in `memory/agent-log.md`. Commands, texts users see, privacy, rules and
-  human decisions still block (`.claude/config.md`, "Text-only findings"; also changes `flow.md` and
-  both agents).
+  or a REJECT: it is corrected without another `reviewer` round. Commands, texts users see in the product, privacy,
+  rules and human decisions still block, and so does any case where the checker is not sure
+  (`.claude/config.md`, "Text-only findings").
+- Those found before the `auditor` approves cannot be left uncorrected unnoticed: each check writes `text-only=<n>`, the findings are copied into
+  `memory/agent-log.md`, and the `auditor` compares both and rejects if one is missing. Those
+  that the approving `auditor` finds are corrected afterwards and listed at closing as not checked again.
+- If an L task is under way when a project is updated, its earlier HANDOFFs have no such number. Before the `auditor`
+  runs, copy all their low findings, word for word, below each HANDOFF in the log, and correct each one in the
+  file it is about. A HANDOFF with no `low=<n>` either makes the `auditor` reject: only you can accept that.
+- If a project has changed its `.claude/config.md` (its "Critical areas", for example), `--update` stops there. Add
+  the new section "Text-only findings" and the changed lines of "Severity" by hand, commit, and repeat with
+  `--keep .claude/config.md`. Don't keep the old file as it is: `flow.md` and both agents point to that section.
+- Tried on written cases only (`benchmarks/results/2026-12-25-text-only-findings.md` and `-text-only-log.md`), not
+  yet in a real L task.
 
 ## 0.7.5 — 2026-12-25
 
