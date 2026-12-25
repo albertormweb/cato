@@ -24,13 +24,13 @@
 - `specs/0007-update-project.md` (phase 2, size L), APPROVED (HL-8), reviewer PASS on
   round 4 (HL-9, HL-10), auditor APPROVE. Phase 3 done:
   three real tasks in Betmaths with 0.7.4. Phase 4 done: real tasks in Radar Canarias
-  with 0.7.4, run from a session in this repository, so its own hooks are still unproven.
-  Phase 5 done: seven specs in Once Mítico (formerly Míticos FC), with its own hooks and ledger.
+  with 0.7.4; its own hook recorded an approval for the first time in 0008.
+  Phase 5 done: nine specs in Once Mítico (formerly Míticos FC), with its own hooks and ledger.
 
 ## Next
 
 - Phases 6 and 7 of the roadmap are only proposed; nothing is started.
-- One real task from a session opened in Radar Canarias, to exercise its own hooks.
+- Someone other than the author installs Cato and says where they got stuck.
 
 ## Blocked
 

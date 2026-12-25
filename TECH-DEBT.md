@@ -59,7 +59,8 @@ human check against `TECH-DEBT.md`.
 - If two contents of one version have the same framework files and fit a project equally
   well, adoption records the older commit and does not say so. The base of
   `.claude/config.md` could then be wrong, which matters for phase 2. No released
-  version has two contents today.
+  version has two contents today, but `master` still says 0.7.4 with a newer `.claude/flow.md`
+  until the next release.
 - Imports inside an HTML comment in `CLAUDE.md` count as present.
 - On a case-insensitive disk, a rename only in case is seen in `.claude/` and `tooling/`,
   not elsewhere (`claude.md`, `specs/template.md`).
