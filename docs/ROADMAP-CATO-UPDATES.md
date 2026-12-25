@@ -85,13 +85,18 @@ the shared repository. The branch was merged into its `main` that day and the wo
 removed.
 
 Real use the same day, read from the project's own records on `main`: seven specs, all APPROVED by
-the human and with an `auditor` APPROVE. Two are size L (0001, player pages
+the human. Six closed with `reviewer` PASS and `auditor` APPROVE; 0005 skipped a step (below). Two are size L (0001, player pages
 without doubtful data; 0004, moving a player's streak to the new address) and five size M. 0004 took
 five `reviewer` rounds, with two high findings, and went past the limit with the human's
 permission. The `auditor` rejected 0001 once. Figures: `docs/VALIDATION.md`, section 3.
 
-Not shown: 0004 and 0005 had passed review and were merged, but on that date the project's
-`PLANNING.md` still listed checks to do after publishing them.
+0005 was merged with its last `reviewer` report a FAIL. After the `auditor`'s APPROVE, one line of
+the privacy text changed; the reviewer asked for a recorded approval of the new wording. The human
+gave it (HL-14), but the log holds no review after that, and the auditor never saw the line. By
+`flow.md` the task was not done.
+
+Not shown: 0004 and 0005 were merged, but on that date the project's `PLANNING.md` still listed
+checks to do after publishing them.
 
 ## Rules for every phase
 

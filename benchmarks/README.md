@@ -1,7 +1,7 @@
 # Benchmarks
 
 How Cato is measured against plain Claude Code. Protocols and oracles are registered before the
-runs; results are in `results/`, with the raw data. What they show together, and what they do not:
+runs; results are in `results/`. What they show together, and what they do not:
 `docs/VALIDATION.md`.
 
 | Protocol | Question | Result |
@@ -9,6 +9,7 @@ runs; results are in `results/`, with the raw data. What they show together, and
 | `PROTOCOL-v0.4.md` | Which controls make delegation safe | `results/2026-12-15-*`, `results/2026-12-16-v0.4-bench-a3.md` |
 | `PROTOCOL-v0.4-heldout.md` | The same, on held-out B6 | `results/2026-12-16-v0.4-heldout-b6.md`, `-r1.md` |
 | `PROTOCOL-v0.5-lite.md` | Whether the reduced version keeps the outcomes | `results/2026-12-16-v0.5-lite.md` |
+| `PROTOCOL-v0.6-lite-heldout-c1.md`, `PROTOCOL-v0.6-lite-ablation-c1.md`, only on branch `v0.6-lite` | A hidden product decision, held out (C1) | `results/2026-12-16-v0.6-lite-heldout-c1.md`, `-ablation-c1.md`, only on that branch |
 | `PROTOCOL-v0.7-lite-heldout-c2.md` | A technical task, held out (C2) | `results/2026-12-16-v0.7-lite-heldout-c2.md` |
 | `PROTOCOL-v0.7-lite-consolidation-c3.md` | Another project, k = 5 (C3) | `results/2026-12-17-v0.7-lite-consolidation-c3.md` |
 

@@ -13,7 +13,7 @@ in the benchmarks.
 
 Measured, not assumed. Held-out tasks, a base arm (plain Claude Code with the same
 project instructions) against Cato-lite, oracles registered before the runs
-(`benchmarks/results/`):
+(`benchmarks/results/`; C1's are on branch `v0.6-lite`):
 
 | Task | Base | Cato-lite |
 |---|---|---|

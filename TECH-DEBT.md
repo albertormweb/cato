@@ -33,7 +33,11 @@ decisions (seen in Once Mítico, where the specs say which session each one come
 happens when a project is worked on from a session in another folder (Radar Canarias).
 
 **`stats.py` trusts the agent log.** A HANDOFF pasted without its status line counts as
-BLOCKED, even if the checker approved (seen in Once Mítico, specs 0002 and 0003).
+BLOCKED, and one pasted under another task's heading counts for that task (both seen in Once
+Mítico, specs 0001 to 0003).
+
+**Nothing stops a merge after a `reviewer` FAIL.** The rule is only written in `flow.md`. Seen in
+Once Mítico, spec 0005 (`docs/ROADMAP-CATO-UPDATES.md`, phase 5).
 
 **Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
 without hooks or subagent isolation.

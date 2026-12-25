@@ -23,7 +23,7 @@ They do not show that an agent follows the flow.
 
 Base Claude Code against Cato-lite on the same task, oracle registered before
 the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
-`benchmarks/results/`.
+`benchmarks/results/`. Those of C1 are only on branch `v0.6-lite`, in the same folders.
 
 | Task | What it tests | Result |
 |---|---|---|
@@ -45,7 +45,10 @@ are the author's, who is also the human in all of them.
 | Radar Canarias | 5 | 15 (3.0) | 5 | 3 | 0 |
 | Once Mítico | 9 | 18 (2.0) | 4 | 2 | 1 |
 
-Four of the five Radar Canarias tasks are size L, where every finding blocks.
+A task is one heading group in the project's agent log, so the count is not the number of specs:
+Betmaths has two entries without a spec and one that covers two specs; Once Mítico has two
+entries without a spec file. Four of the five Radar Canarias tasks are size L, where every finding
+blocks.
 
 ### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
@@ -72,18 +75,20 @@ not exercised.
 ### Once Mítico (formerly Míticos FC)
 
 0.7.4 installed on 2026-12-25; seven specs that day, two of size L, in sessions of its own: its
-hooks recorded the approvals and its guard was seen blocking a command. It is
-the first project with high findings (two, in the L spec 0004) and the first auditor REJECT: two
-wrong figures in the premises of 0001, which the `reviewer` had passed. The `auditor` also
+hooks recorded the approvals and its guard was seen blocking a command. Of
+the three projects, it has the only high findings recorded (two, in the L spec 0004; Betmaths' first
+nine tasks have no severity data) and the only auditor REJECT: two wrong figures in the premises of 0001, which the `reviewer` had passed. The `auditor` also
 found low defects that the `reviewer` had not reported in 0002, 0003 and 0005. The last
 `reviewer` report on 0005 is a FAIL that only asked for a recorded approval; the human gave it (HL-14)
-and the log holds no later review.
+and it was merged with no later review, which `flow.md` does not allow.
 
 Two sessions in separate worktrees each kept their own ledger, so the project has two different HL-1
 (`TECH-DEBT.md`).
 
-`stats.py` shows the auditor of 0002 and 0003 as BLOCKED. Both approved; their reports were pasted
-into the log without the status line. The table depends on the log being verbatim.
+In that log, several reports of 0001, 0002 and 0003 sit under another task's heading, some without
+their status line. `stats.py` therefore shows the auditor of 0002 and 0003 as BLOCKED, although both
+reports tell the writer to close, and may give a task another's findings. The totals of rounds and FAILs
+above are what `stats.py` prints.
 
 ## 4. New project, end to end (`benchmarks/results/2026-12-17-new-project-e2e.md`)
 
