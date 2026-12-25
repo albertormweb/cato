@@ -1,7 +1,7 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2026-12-25, Cato 0.7.4.
+Date of this page: 2026-12-25, Cato 0.7.5. All real use below is with 0.7.4 or earlier.
 
 ## 1. Framework tests (every push, CI)
 
