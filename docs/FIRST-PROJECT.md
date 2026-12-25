@@ -73,8 +73,8 @@ After the code, without you asking:
   the writer; after two FAIL rounds it stops and asks you. Low findings go to
   `TECH-DEBT.md` and are listed when the task closes, so you can ask for any.
 - `auditor` (M/L only) checks the goal itself, on seeded or real data.
-- The Stop hook runs the project check at the end of every turn and blocks while
-  it fails.
+- The Stop hook runs the project check at the end of a turn and blocks while it
+  fails. If you see it give up after three blocks in a row, the task is not done.
 
 Their reports are copied verbatim to `memory/agent-log.md`. The spec closes, or
 `PLANNING.md` says what is waiting for you.

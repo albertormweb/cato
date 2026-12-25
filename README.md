@@ -40,12 +40,15 @@ wrote the oracles and the scripted human.
   checked against the code, the open product decisions, and acceptance checks that
   fail before the change. The human approves the spec before any code.
 - **The human decides; the ledger remembers.** Answers are recorded by a hook in
-  `memory/human-ledger.jsonl` (hash-chained; agents cannot write it). A choice made
+  `memory/human-ledger.jsonl`, hash-chained. A guard blocks agents from writing it; a determined
+  command could get past the guard, but `verify` is there to expose it. A choice made
   without an answer is `ASSUMED-n`, and the task ends `pending_human`, never DONE.
 - **Findings have a severity.** On S and M only high and medium findings block;
   low ones go to `TECH-DEBT.md` and are listed when the task closes.
 - **The project check is code, not a promise.** `tooling/check.py` runs the tests
-  from a Claude Code Stop hook and blocks the end of a turn while they fail.
+  from a Claude Code Stop hook and blocks the end of a turn while they fail. After three
+  blocks in a row it lets the turn end, saying the task is not done, so that a broken
+  environment cannot trap the session.
 
 Flow: `.claude/flow.md`. Constraints: `.claude/rules-hard.md`. Same rules for other
 agent hosts: `AGENTS.md`.
