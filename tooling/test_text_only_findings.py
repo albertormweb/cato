@@ -61,6 +61,41 @@ def test_checkers_and_flow_point_to_the_definition(path):
     assert '"Text-only findings"' in _text(path)
 
 
+@pytest.mark.xfail(strict=True, reason="spec 0009, not built yet")
+@pytest.mark.parametrize("path, sentence", [
+    (".claude/flow.md", "On L, copy below it, word for word, the text-only findings of that report"),
+    (".claude/config.md", "from the log, those of every HANDOFF of the same spec, `reviewer` or `auditor`, "
+                          "after its last `auditor` APPROVE"),
+    (".claude/config.md", "3. For each of those HANDOFFs in `memory/agent-log.md`, the `auditor` compares"),
+    (".claude/config.md", "Without that number, it uses `low=<n>`: every low finding of that HANDOFF"),
+    (".claude/config.md", "With neither, it blocks"),
+    (".claude/agents/auditor.md", "every HANDOFF of this spec, `reviewer` or `auditor`, after its last "
+                                  "`auditor` APPROVE"),
+    (".claude/agents/auditor.md", "Without that number, use `low=<n>`"),
+    ("docs/FIRST-PROJECT.md", "On S and M, low findings go to `TECH-DEBT.md`"),
+])
+def test_the_list_can_be_copied_from_the_log(path, sentence):
+    assert sentence in _text(path)
+
+
+@pytest.mark.parametrize("path, sentence", [
+    (".claude/config.md", "goal, scope, decisions, acceptance checks, or a premise that would have changed"),
+    (".claude/config.md", "in every round, also when it is 0"),
+    (".claude/config.md", "The writer corrects them all before the `auditor` runs"),
+    (".claude/config.md", "If it rejects, step 2 covers them"),
+    (".claude/config.md", "the closing message lists them as not checked again"),
+    (".claude/config.md", "On S and M they are low findings like any other"),
+    (".claude/agents/auditor.md", "the list is not evidence"),
+    (".claude/agents/auditor.md", "Write `text-only=<n>` with the number of your own in the HANDOFF `summary`, "
+                                  "also when it is 0"),
+    (".claude/flow.md", "without another `reviewer` round"),
+    ("AGENTS.md", "On L the auditor also gets the text-only findings of the earlier checks of the same spec"),
+    ("AGENTS.md", "On L low ones block too, except the text-only ones"),
+])
+def test_wordings_whose_inversion_survived_the_reviews_of_0008(path, sentence):
+    assert sentence in _text(path)
+
+
 def test_no_document_says_that_on_l_everything_blocks():
     stale = re.compile(r"on L,? every finding blocks|any finding on L\.|any on L\)", re.IGNORECASE)
     paths = [".claude/config.md", ".claude/agents/reviewer.md", ".claude/agents/auditor.md",

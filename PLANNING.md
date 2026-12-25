@@ -4,6 +4,8 @@
 
 ## Now
 
+- Pending approval: `specs/0009-text-only-list-in-the-log.md`, size M, PENDING_APPROVAL: the four low findings
+  left by 0008, before releasing 0.7.6.
 - The severity rule, judged on 2026-12-25 (HL-28). On S and M it stays: no low finding in a diff was
   found to escape as a real bug, and rounds per task in Betmaths did not rise (1.33 before, 1.27
   after). On L, a low finding about text alone stops blocking: `specs/0008-text-only-findings.md`,
