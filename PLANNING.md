@@ -4,7 +4,7 @@
 
 ## Now
 
-- `specs/0009-text-only-list-in-the-log.md`, size M, APPROVED (HL-32), being built: the four low findings left
+- `specs/0009-text-only-list-in-the-log.md`, size M, APPROVED (HL-32), reviewer PASS on round 2: the four low findings left
   by 0008, before releasing 0.7.6.
 - The severity rule, judged on 2026-12-25 (HL-28). On S and M it stays: no low finding in a diff was
   found to escape as a real bug, and rounds per task in Betmaths did not rise (1.33 before, 1.27

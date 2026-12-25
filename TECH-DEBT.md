@@ -130,6 +130,9 @@ rests on, not every wording.
 - A spec closed by a REJECT that the human accepted has no APPROVE to count from. If it is reopened, the
   `auditor` asks for its findings again (Once Mítico 0011 would be one).
 - The text-only findings of the `auditor` that approves are not compared if the spec is audited again.
+- `config.md` says that the corrected version of a HANDOFF sent back takes its place in the log, and `flow.md` that every
+  HANDOFF is appended. A writer who keeps both, the first with neither number, gets a REJECT.
+- The test does not notice if someone other than the human could accept a text that cannot be recovered.
 
 ## v0.4 and earlier (historical)
 
