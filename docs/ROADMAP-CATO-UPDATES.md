@@ -54,12 +54,15 @@ into its `develop` by the human's decision. `update.sh --status` that evening: n
 
 Real use the same day, four specs, all size L: unused code removed (0001), a field that was never
 filled (0002), a classification rule (0003) and release 3.5.2 (0004). Each is APPROVED and passed
-its check, `reviewer` and `auditor`. The release was then deployed with the project's own scripts
-and the human's go-ahead.
+its check, `reviewer` and `auditor`, but none at the first attempt: before the merges, 12 `reviewer`
+rounds, with a FAIL in all four and the limit of 2 reached in three, which went on with the human's
+permission (HL-15, HL-17, HL-18, HL-20). They held 7 medium findings, all in 0002 and 0003. The
+`auditor` found nothing new. The release was then deployed with the project's own scripts.
 
 What this does not show: the work was done from a session open in Cato's folder, so the approvals
 (HL-13 to HL-21) are in this repository's local ledger, not in the project's, and the project's
-own hooks were not exercised. Míticos FC, or a session opened in Radar Canarias, has to show that.
+own hooks were not exercised. The merges and the deployment were approved in the chat and have no
+ledger entry. Míticos FC, or a session opened in Radar Canarias, has to show that.
 
 ## Phase 5 (Míticos FC is on 0.7.4 in `main`)
 

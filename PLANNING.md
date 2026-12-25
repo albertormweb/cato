@@ -4,8 +4,9 @@
 
 ## Now
 
-- Judge the severity rule at 10 M/L tasks under it (Betmaths has 6:
-  `python tooling/stats.py ../beteando2`). Keep it if no low finding in the diff
+- Due: judge the severity rule. The 10 M/L tasks it waited for are done (Betmaths, specs 0010
+  to 0020 except 0013: `python tooling/stats.py ../proyecto-beteando`). Radar Canarias's four are
+  size L, where every finding blocks, so they say little about it. Keep it if no low finding in the diff
   escapes as a real bug and rounds per task do not rise; revert it if one does.
 
 - Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is done
