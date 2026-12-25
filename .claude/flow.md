@@ -42,7 +42,8 @@ Size S skips this step but still adds at least one test for the change.
 
 Implement until the acceptance checks pass, and commit with git. The project
 check (`tooling/check.py`) must pass. The Stop hook runs it and blocks the end
-of your turn while it fails.
+of your turn while it fails, up to a limit of blocks in a row. If it lets
+the turn end with the check still failing, the task is not done.
 
 ## 4. Check
 
