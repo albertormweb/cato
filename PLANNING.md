@@ -20,12 +20,13 @@
 - `specs/0006-failing-check-always-blocks.md`, APPROVED (HL-6), reviewer PASS, auditor
   APPROVE on a second cycle (HL-7). It is Cato 0.7.4, first installed in Betmaths.
 - `specs/0007-update-project.md` (phase 2, size L), APPROVED (HL-8), reviewer PASS on
-  round 4 (HL-9, HL-10), auditor APPROVE. Phase 3: Betmaths is on
-  0.7.4 in its `develop`; one real task with it is pending.
+  round 4 (HL-9, HL-10), auditor APPROVE. Phase 3 done:
+  three real tasks in Betmaths with 0.7.4.
 
 ## Next
 
-- A second project adopted with `setup.sh` (not by hand), to check the guide.
+- Míticos FC, the second project adopted and the first with `setup.sh`: installed in a
+  worktree, on a branch not merged yet. One real feature with it is pending.
 
 ## Blocked
 
