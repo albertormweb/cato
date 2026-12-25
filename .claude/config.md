@@ -62,15 +62,18 @@ it is not text-only.
 On L they do not block, but none may be left uncorrected. On S and M they are low
 findings like any other. On L:
 
-1. The `reviewer` marks each one and writes `text-only=<n>` in its HANDOFF
-   `summary`, also when it is 0.
-2. The writer corrects them all before the `auditor` runs, and copies them word for
-   word into its task.
-3. The `auditor` compares their number with `text-only=<n>` in the last `reviewer`
-   HANDOFF of `memory/agent-log.md`, and checks each correction in the files. One
-   missing from the list or not corrected blocks: REJECT.
-4. Those the `auditor` finds itself do not block. The writer corrects them after the
-   APPROVE and the closing message lists them as not checked again.
+1. The `reviewer` and the `auditor` mark each one and write `text-only=<n>` in the
+   HANDOFF `summary`, in every round, also when it is 0. A HANDOFF without the
+   number is sent back.
+2. The writer corrects them all before the `auditor` runs, and copies into its task,
+   word for word, those of every earlier HANDOFF of the same spec, `reviewer` or
+   `auditor`, grouped by HANDOFF. One repeated in two rounds is copied twice.
+3. For each earlier HANDOFF of the spec in `memory/agent-log.md`, the `auditor`
+   compares its `text-only=<n>` with the findings listed for it, and checks each
+   correction in the files. One missing from the list or not corrected blocks: REJECT.
+4. Those that the `auditor` finds itself do not block. If it approves, the writer
+   corrects them afterwards and the closing message lists them as not checked again.
+   If it rejects, step 2 covers them.
 
 A correction that changes anything but the wording needs the `reviewer` again, and
 the `auditor` after it.

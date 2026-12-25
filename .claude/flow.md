@@ -55,8 +55,8 @@ the turn end with the check still failing, the task is not done.
   defects the tests would not catch.
 - **`auditor`**, sizes M and L, as a fresh subagent after `reviewer` PASS.
   Its task names only the spec, the diff range, the data or database to
-  check, `memory/decisions.md` and the human ledger, and on L the `reviewer`'s
-  text-only findings, copied word for word. Never your summary or a HANDOFF.
+  check, `memory/decisions.md` and the human ledger, and on L the
+  text-only findings of every earlier HANDOFF of the spec, copied word for word. Never your summary or a HANDOFF.
 - Findings carry a severity (`config.md`, "Severity"). On S and M only high
   and medium block; low findings go to `TECH-DEBT.md` under the spec,
   unaccepted. On L low ones block too, except the text-only ones (`config.md`,

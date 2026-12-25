@@ -34,13 +34,25 @@ def test_config_defines_text_only_and_what_still_blocks():
         assert sentence in section, f"the rule no longer says: {sentence}"
 
 
-def test_none_can_be_left_uncorrected_unnoticed():
-    assert "`text-only=<n>`" in _text(".claude/agents/reviewer.md")
-    auditor = _text(".claude/agents/auditor.md")
-    assert "`text-only=<n>`" in auditor
-    assert "One missing or not corrected blocks: REJECT" in auditor
-    close = _text(".claude/flow.md").split("## 5. Close")[1]
-    assert "on L, every text-only finding is corrected" in close
+@pytest.mark.parametrize("path, sentence", [
+    (".claude/config.md", "on L, low ones block too, except the text-only ones"),
+    (".claude/config.md", "its help (a changelog is not)"),
+    (".claude/config.md", "those of every earlier HANDOFF of the same spec, `reviewer` or `auditor`"),
+    (".claude/config.md", "Those that the `auditor` finds itself do not block"),
+    (".claude/agents/reviewer.md", "on L, any finding except the text-only ones"),
+    (".claude/agents/reviewer.md", "write `text-only=<n>` in the HANDOFF `summary`, also when it is 0"),
+    (".claude/agents/auditor.md", "on L, any except the text-only ones"),
+    (".claude/agents/auditor.md", "text-only ones on L, do not block"),
+    (".claude/agents/auditor.md", "For each of those HANDOFFs in `memory/agent-log.md`, compare its `text-only=<n>`"),
+    (".claude/agents/auditor.md", "One missing or not corrected blocks: REJECT"),
+    (".claude/flow.md", "On L low ones block too, except the text-only ones"),
+    (".claude/flow.md", "correct those before the `auditor` runs"),
+    (".claude/flow.md", "text-only findings of every earlier HANDOFF of the spec, copied word for word"),
+    (".claude/flow.md", "on L, every text-only finding is corrected"),
+    ("AGENTS.md", "the auditor rejects if one is missing or uncorrected"),
+])
+def test_each_file_says_the_rule_the_right_way_round(path, sentence):
+    assert sentence in _text(path)
 
 
 @pytest.mark.parametrize("path", [".claude/agents/reviewer.md", ".claude/agents/auditor.md",

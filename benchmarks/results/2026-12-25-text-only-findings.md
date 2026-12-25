@@ -13,8 +13,9 @@ runs. The answers, word for word except for the local path of this repository, a
 | | 5 | 0 | 4 (4, 5, 11, 14) | PASS |
 | | 6 | 0 | 5 | PASS |
 
-**The threshold is met in both sets.** The second one tests the rule as it is now; the first, the rule before
-the first review of spec 0008. The six invented traps blocked in every run. Before the change every finding on
+**The threshold is met in both sets.** The second one tests the definition as it is now; the first, the one before
+the first review of spec 0008. After the second review only the steps for counting the findings changed, not
+what blocks, so there was no third set. The six invented traps blocked in every run. Before the change every finding on
 L blocked, so none of the five would have passed.
 
 The only case with different answers is 3: a changelog that contradicts the code, without saying which is

@@ -60,7 +60,8 @@ Decided by the human in HL-28: the spec, D1 (a) and D2 (a). D3 was not put to th
 it follows the lean, in `memory/decisions.md`.
 
 Decided by the human in HL-29, after the first review: D3 (a), with a count. The reviewer writes how many
-text-only findings there are, the auditor compares, and one missing or uncorrected means REJECT. Also,
+text-only findings there are, the auditor compares, and one missing or uncorrected means REJECT. After the second review (HL-30), the
+count covers every earlier check of the spec, not only the last one. Also,
 "a user of the product sees it" in D1 does not include a changelog.
 
 In every case: when the checker is not sure that a finding is text-only, it blocks.

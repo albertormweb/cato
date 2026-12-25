@@ -470,3 +470,19 @@ summary: The definition is sound, S and M are unchanged, 288 tests pass, and the
 artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, docs/VALIDATION.md, <scratch>/rev0008]
 next_action: Fix M1 in flow.md, config.md and the agent files, asking the human if the verdict for an uncorrected text is a new choice; then send it back to the reviewer. Low findings go to TECH-DEBT.md under 0008 unless corrected in the same pass; L1, L2 and L4 are cheap to fix now.
 ```
+
+### 2026-12-25, spec 0008, reviewer (round 2), 6a76a66..b5e6e11
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=4
+summary: The new test fails on master 6 of 6, 289 tests pass, and the benchmark table matches its raw answers and protocol.
+  Medium: the auditor compares only the last reviewer HANDOFF, so a text-only finding of an earlier FAIL round can be lost, or an honest full list rejected; "last" is not tied to the spec.
+  Low: the test misses inversions in the agent files and flow.md; AGENTS.md is incomplete; two sentences or figures in VALIDATION.md.
+artifacts: [.claude/config.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, docs/VALIDATION.md, <scratch>/mut.py, <scratch>/r2/t]
+next_action: This is the second reviewer FAIL, the limit in config.md, so ask the human before a third round. If authorised, make the list and count cover every reviewer HANDOFF of the spec and say what happens after an auditor REJECT. Fix the four lows in the same pass or copy them to TECH-DEBT.md under 0008.
+```

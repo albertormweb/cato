@@ -6,7 +6,7 @@ Date of this page: 2026-12-25, Cato 0.7.5. All real use below is with 0.7.4 or e
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 289 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 303 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -36,13 +36,14 @@ projects.
 
 ## 3. Field use
 
-Review figures come from `python tooling/stats.py <project>` on 2026-12-25. All three projects
+Review figures come from `python tooling/stats.py <project>` on 2026-12-25 (Radar Canarias at commit
+`b4c3dde`, Once Mítico at `15d1396`). All three projects
 are the author's, who is also the human in all of them.
 
 | Project | Tasks | Reviewer rounds (mean) | Tasks with a FAIL | At the limit of 2 FAILs | Auditor REJECT |
 |---|---|---|---|---|---|
 | Betmaths | 21 | 27 (1.3) | 4 | 0 | 0 |
-| Radar Canarias | 8 | 23 (2.9) | 6 | 4 | 0 |
+| Radar Canarias | 8 | 24 (3.0) | 6 | 4 | 0 |
 | Once Mítico | 12 | 30 (2.5) | 7 | 3 | 3 |
 
 A task is one heading group in the project's agent log, so the count is not the number of specs:
@@ -86,9 +87,9 @@ seen blocking anything.
 0.7.4 installed on 2026-12-25; ten specs that day, five of size L, in sessions of its own: its
 hooks recorded the approvals and its guard was seen blocking a command. Of
 the three projects, it has the only high findings recorded (two, in the L spec 0004; Betmaths' first
-nine tasks have no severity data) and the only auditor REJECTs, both on work the `reviewer` had passed:
-two wrong figures in the premises of 0001, and in 0010 a limit on contact messages that simultaneous
-sends could exceed. A third, in 0011, was about a rule the human had not approved. The `auditor` also found low defects that the `reviewer`
+nine tasks have no severity data) and the only auditor REJECTs, three, all on work the `reviewer` had passed:
+two wrong figures in the premises of 0001, in 0010 a limit on contact messages that simultaneous
+sends could exceed, and in 0011 a rule the human had not approved. The `auditor` also found low defects that the `reviewer`
 had not reported in 0002, 0003 and 0005. 0005 was merged when the last `reviewer` report on `main` was a FAIL that only asked for a recorded approval.
 The human gave it (HL-14); a PASS on it reached `main` with the next merge.
 
