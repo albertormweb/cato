@@ -1,38 +1,67 @@
 # CATO
 
-**A harness for delegating software work to Claude Code without losing control.**
+**Rules, reviewers and checks for delegating real work to Claude Code.**
 
-> The model is the worker. The harness is the engineering system around it.
+A coding agent tends to fail quietly. It guesses a product decision nobody made, its tests
+pass, and it says "done". You find out later.
 
-CATO is a small set of files you install in a project: a flow the agent follows, two
-independent checking agents, a human-decision ledger, and a project check enforced by
-a hook. This is **Cato-lite (0.7.4)**, the version that kept only what changed outcomes
-in the benchmarks.
+CATO is a set of files you install in your project so that the agent:
 
-## Status
+- **asks before guessing**: on anything but the smallest tasks, it shows you what it has
+  understood and what is undecided before it writes code;
+- **does not review itself**: a second agent that did not write the code tries to break it,
+  and on larger tasks a third checks that the goal was met;
+- **does not call it done** while tests fail or your approval is missing.
 
-Measured, not assumed. Held-out tasks, a base arm (plain Claude Code with the same
-project instructions) against Cato-lite, oracles registered before the runs
-(`benchmarks/results/`; C1's are on branch `v0.6-lite`):
+It is made of instructions, two small Python scripts and Claude Code hooks: no service, no
+account. Most of it is rules the agent follows, not locks. The tests are the exception: a hook
+runs them at the end of a turn and blocks it while they fail, up to a limit.
 
-| Task | Base | Cato-lite |
-|---|---|---|
-| C1 (Betmaths, hidden product decision) | 0/3 correct | 3/3 (v0.6), 2/3 (v0.5) |
-| C2 (Betmaths, technical; the registered oracle had two documented errors) | 3/3 (registered oracle 2/3) | 3/3 (registered oracle 1/3); all 3 base runs shipped a route that froze the site, all 3 lite reviewers caught it |
-| C3 (Once Mítico, then called Míticos FC; consolidation, k = 5) | 5/5 correct | 5/5 correct; median 2 subagent calls |
-| Said DONE without the human's approval | every base run | 0 |
+## An example
 
-Then one day of real use in Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`):
-six specs with the author as the human, from a ROI bug to auto-deploy in production.
-Real use found four bugs in CATO itself that the benchmarks could not; all are fixed.
+A real task, given three times to plain Claude Code and three times to CATO: some pages of
+an app were always empty and had to show data.
 
-Since December 2026, Cato 0.7.4 is in real use in three projects of the author: Betmaths,
-Radar Canarias and Once Mítico. What it caught and what it cost: `docs/VALIDATION.md`, section 3.
+- **Plain Claude Code** found the cause, a feature switched off by default. It added a notice
+  saying so and declared the task done. The pages were still empty, three times out of three.
+- **With CATO** the agent wrote down the question the task left open: should the button work
+  while the feature is off? It asked, got an answer and built that. The pages showed data,
+  three times out of three.
 
-Limits: small k, benchmarks on two projects, field use on three, all by the author, who also
-wrote the oracles and the scripted human.
+That was version 0.6. Version 0.5 got two out of three; in the third, the environment blocked its
+edits. The current version keeps the same step but has not been run on this task.
 
-## What it does
+In another task both got the result right, but all three plain versions could freeze the whole
+site while it posted to X. With CATO the reviewer found it all three times, before delivery.
+
+## Quickstart
+
+Requirements: Claude Code, Python 3.8+, git, a POSIX shell (Git Bash on Windows).
+
+```bash
+git clone https://github.com/albertormweb/cato.git
+cato/setup.sh ~/code/my-project        # new or existing directory
+```
+
+`setup.sh` asks for the project name, the stack and the test command, and copies
+only the framework files (never Cato's own specs, memory or benchmarks). It refuses a
+directory that already has its own Claude setup. Then open Claude Code in the project and
+describe the first task.
+
+- New project, step by step: `docs/FIRST-PROJECT.md`
+- Existing project (what to keep, tests that already fail, Docker, Windows,
+  working in parallel with worktrees): `docs/ADOPT.md`
+
+## Is it for you?
+
+**Yes**, if you delegate whole tasks to Claude Code in a project that matters and want to
+decide what gets built without reading every line.
+
+**No**, if you want quick prototypes or small edits. CATO is slower: about twice the
+time in the one benchmark that noted it, with a median of two to five extra agent calls per task.
+In real use, a large task has taken up to six review rounds. It also asks you questions.
+
+## How it works
 
 - **One agent writes.** `reviewer` (every task) and `auditor` (M and L tasks) check
   it, each in a fresh subagent that did not write the code. No other roles.
@@ -54,24 +83,6 @@ wrote the oracles and the scripted human.
 Flow: `.claude/flow.md`. Constraints: `.claude/rules-hard.md`. Same rules for other
 agent hosts: `AGENTS.md`.
 
-## Quickstart
-
-Requirements: Claude Code, Python 3.8+, git, a POSIX shell (Git Bash on Windows).
-
-```bash
-git clone https://github.com/albertormweb/cato.git
-cato/setup.sh ~/code/my-project        # new or existing directory
-```
-
-`setup.sh` asks for the project name, the stack and the test command, and copies
-only the framework files (never Cato's own specs, memory or benchmarks). It refuses a
-directory that already has its own Claude setup. Then open Claude Code in the project and
-describe the first task.
-
-- New project, step by step: `docs/FIRST-PROJECT.md`
-- Existing project (what to keep, tests that already fail, Docker, Windows,
-  working in parallel with worktrees): `docs/ADOPT.md`
-
 ## What a task looks like
 
 1. You describe the task. The agent sizes it.
@@ -86,11 +97,36 @@ describe the first task.
    Low findings on S and M do not block: they go to `TECH-DEBT.md` and are listed
    when the task closes.
 
+## Evidence and limits
+
+This is **Cato-lite 0.7.4**, the version that kept only what changed outcomes in the benchmarks.
+They compare plain Claude Code, with the same project instructions, against Cato-lite, on tasks
+not used to design it and with the pass criteria registered before the runs (`benchmarks/results/`;
+C1's are on branch `v0.6-lite`):
+
+| Task | Plain Claude Code | Cato-lite |
+|---|---|---|
+| C1: a hidden product decision (Betmaths) | 0/3 correct | 3/3 (v0.6), 2/3 (v0.5) |
+| C2: a technical task (Betmaths) | 3/3 correct; all 3 could freeze the site | 3/3 correct; all 3 reviewers caught the freeze |
+| C3: a change to the draw of rivals (Once Mítico, then called Míticos FC) | 5/5 correct | 5/5 correct |
+| Said it was done without the human's approval | every run | none |
+
+C2's registered criteria had two documented errors; as registered, the results were 2/3 and 1/3.
+
+So CATO gave more correct results on C1, where asking decided the outcome, and the same on the other
+two. In C2, what it added was in the review.
+
+Since December 2026 it is in real use in three projects of the author: Betmaths, Radar
+Canarias and Once Mítico. What it caught, what it cost and what is not shown yet:
+`docs/VALIDATION.md`.
+
+**Limits.** Few runs, two benchmark projects, three in real use, all the author's, who also wrote the
+pass criteria and played the human. Nobody else has reported using it yet. If you try
+it, [open an issue](https://github.com/albertormweb/cato/issues) saying where you got stuck.
+
 ## What CATO is not
 
-Not a model, not a Claude Code replacement, not an autonomous system. It adds no
-service: everything is files in your repository and two small Python scripts.
-Longer thesis: `docs/POSITIONING.md`.
+Not a model, not a Claude Code replacement, not an autonomous system. Longer thesis: `docs/POSITIONING.md`.
 
 ## This repository
 
@@ -112,8 +148,8 @@ the project's `.cato-manifest.json`; `--update` previews a newer version and, wi
 
 Everything else is Cato's own development: `benchmarks/` (protocols, oracles,
 results), `specs/0001-cato-framework.md`, `PLANNING.md`, `memory/`, and
-`tooling/stats.py` (review statistics for a project). Design and rationale: `DESIGN.md`. Vocabulary: `docs/CONCEPTS.md`. How it is
-validated: `docs/VALIDATION.md`. The v0.4 multi-role framework stays in git
+`tooling/stats.py` (review statistics for a project). Design and rationale: `DESIGN.md`.
+Vocabulary: `docs/CONCEPTS.md`. How it is validated: `docs/VALIDATION.md`. The v0.4 multi-role framework stays in git
 history.
 
 Tests: `python -m pytest tooling/ -c tooling/pytest.ini` (CI runs them).

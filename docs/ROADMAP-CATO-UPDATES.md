@@ -63,10 +63,12 @@ permission (HL-15, HL-17, HL-18, HL-20). They held 7 medium findings, all in 000
 What this does not show: the work was done from a session open in Cato's folder, so the approvals
 (HL-13 to HL-21) are in this repository's local ledger, not in the project's, and the project's
 own hooks were not exercised. The merges and the deployment were approved in the chat and have no
-ledger entry. Once Mítico showed the first two (phase 5); in Radar Canarias they are still unproven.
+ledger entry. Once Mítico showed the first two (phase 5).
 
 A fifth spec (0005, size M) followed on the same day and in the same way: a filter that failed when
 its amount boxes were left blank, found by the human in production.
+Three more came the same day: release 3.5.3 (0006), a change of text (0007) and release 3.5.4 (0008).
+0008 was done from a session of the project, whose own hook recorded the approval in its own ledger.
 
 ## Phase 5 (Once Mítico, done)
 
@@ -84,16 +86,21 @@ because in a worktree `.git` is a file; tried on a clone first, it changed nothi
 the shared repository. The branch was merged into its `main` that day and the worktree
 removed.
 
-Real use the same day, read from the project's own records on `main`: seven specs, all APPROVED by
-the human. Six closed with `reviewer` PASS and `auditor` APPROVE; 0005 skipped a step (below). Two are size L (0001, player pages
+Real use the same day, read from the project's own records on `main`. The first seven
+specs were all APPROVED by the human. Six closed with `reviewer` PASS and `auditor` APPROVE; 0005 skipped a step (below).
+Two are size L (0001, player pages
 without doubtful data; 0004, moving a player's streak to the new address) and five size M. 0004 took
 five `reviewer` rounds, with two high findings, and went past the limit with the human's
 permission. The `auditor` rejected 0001 once. Figures: `docs/VALIDATION.md`, section 3.
 
 0005 was merged with its last `reviewer` report a FAIL. After the `auditor`'s APPROVE, one line of
 the privacy text changed; the reviewer asked for a recorded approval of the new wording. The human
-gave it (HL-14), but the log holds no review after that, and the auditor never saw the line. By
-`flow.md` the task was not done.
+gave it (HL-14), and a later `reviewer` report is a PASS, but it reached `main` only with the next
+merge, and the auditor never saw the line. By `flow.md` the task was not done when it was merged.
+
+Two more specs followed that day, both size L: a daily puzzle (0008) and a new front page with a
+contact form (0010). Both ended with `reviewer` PASS and `auditor` APPROVE, after six and three
+`reviewer` rounds; the `auditor` rejected 0010 once.
 
 Not shown: 0004 and 0005 were merged, but on that date the project's `PLANNING.md` still listed
 checks to do after publishing them.

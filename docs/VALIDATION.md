@@ -42,13 +42,17 @@ are the author's, who is also the human in all of them.
 | Project | Tasks | Reviewer rounds (mean) | Tasks with a FAIL | At the limit of 2 FAILs | Auditor REJECT |
 |---|---|---|---|---|---|
 | Betmaths | 21 | 27 (1.3) | 4 | 0 | 0 |
-| Radar Canarias | 5 | 15 (3.0) | 5 | 3 | 0 |
-| Once Mítico | 9 | 18 (2.0) | 4 | 2 | 1 |
+| Radar Canarias | 8 | 22 (2.8) | 6 | 4 | 0 |
+| Once Mítico | 11 | 28 (2.5) | 6 | 3 | 2 |
 
 A task is one heading group in the project's agent log, so the count is not the number of specs:
 Betmaths has two entries without a spec and one that covers two specs; Once Mítico has two
-entries without a spec file. The Radar Canarias row covers specs 0001 to 0005; 0006 was still
-open. Four of those five are size L, where every finding blocks.
+entries without a spec file. The Radar Canarias row covers specs 0001 to 0008,
+six of them size L, where every finding blocks.
+
+That rule is a large part of the cost. In Radar Canarias 0006 both FAILs were for one sentence of
+the plan; in Once Mítico 0008 four of the five were for low findings only, and the `auditor`
+rejected 0010 for one low finding.
 
 ### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
@@ -66,21 +70,22 @@ After Cato 0.7.4, four more (0017–0020). The `reviewer` found three pages that
 
 ### Radar Canarias
 
-0.7.4 installed on 2026-12-25; five specs (0001–0005) that day. The `reviewer` found 7 medium
-defects in the four L tasks and one in the M task: a filter still applied while its box
-showed blank, with every test passing. The work was done from a session open in Cato's
-folder, so the approvals are in this repository's local ledger and the project's own hooks were
-not exercised.
+0.7.4 installed on 2026-12-25; eight specs that day. The `reviewer` found 8 medium
+defects: 7 in the L tasks 0002 and 0003, and one in the M task 0005, a filter still
+applied while its box showed blank, with every test passing. Specs 0001 to 0006 were done from a session open in Cato's folder, so their approvals are in this repository's local ledger.
+0008 was done from the project itself, and its own hook recorded the approval (its HL-1). Its guard
+and its Stop hook have not been seen blocking anything.
 
 ### Once Mítico (formerly Míticos FC)
 
-0.7.4 installed on 2026-12-25; seven specs that day, two of size L, in sessions of its own: its
+0.7.4 installed on 2026-12-25; nine specs that day, four of size L, in sessions of its own: its
 hooks recorded the approvals and its guard was seen blocking a command. Of
 the three projects, it has the only high findings recorded (two, in the L spec 0004; Betmaths' first
-nine tasks have no severity data) and the only auditor REJECT: two wrong figures in the premises of 0001, which the `reviewer` had passed. The `auditor` also
-found low defects that the `reviewer` had not reported in 0002, 0003 and 0005. The last
-`reviewer` report on 0005 is a FAIL that only asked for a recorded approval; the human gave it (HL-14)
-and it was merged with no later review, which `flow.md` does not allow.
+nine tasks have no severity data) and the only auditor REJECTs, both on work the `reviewer` had passed:
+two wrong figures in the premises of 0001, and in 0010 a limit on contact messages that simultaneous
+sends could exceed. The `auditor` also found low defects that the `reviewer`
+had not reported in 0002, 0003 and 0005. 0005 was merged when the last `reviewer` report on `main` was a FAIL that only asked for a recorded approval.
+The human gave it (HL-14); a PASS on it reached `main` with the next merge.
 
 Two sessions in separate worktrees each kept their own ledger, so the project has two different HL-1
 (`TECH-DEBT.md`).
