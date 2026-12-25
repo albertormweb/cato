@@ -14,6 +14,10 @@ local paths: `2026-12-25-text-only-log-raw.jsonl`.
 (case 3) and let through two HANDOFFs without the number (cases 5 and 9), which it marked as uncertain because
 the rules did not say what to do.
 
+After these runs, the first review of the spec added three sentences to the rules (a corrected HANDOFF replaces the
+one sent back, a text that cannot be recovered, a task raised to L). None changes what the nine cases ask, so
+there was no second set; no case covers them.
+
 ## Limits
 
 - **Not fully blind.** Two of the three agents with the new rules said that their starting context held the
