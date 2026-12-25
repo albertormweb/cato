@@ -11,7 +11,8 @@ CATO is a set of files you install in your project so that the agent:
   understood and what is undecided before it writes code;
 - **does not review itself**: a second agent that did not write the code tries to break it,
   and on larger tasks a third checks that the goal was met;
-- **does not call it done** while tests fail or your approval is missing.
+- **does not call it done** while tests fail or, on anything but the smallest tasks, while your
+  approval is missing.
 
 It is made of instructions, two small Python scripts and Claude Code hooks: no service, no
 account. Most of it is rules the agent follows, not locks. The tests are the exception: a hook
@@ -28,8 +29,9 @@ an app were always empty and had to show data.
   while the feature is off? It asked, got an answer and built that. The pages showed data,
   three times out of three.
 
-That was version 0.6. Version 0.5 got two out of three; in the third, the environment blocked its
-edits. The current version keeps the same step but has not been run on this task.
+That was version 0.6, which had one more check, since removed. The current version is built on 0.5,
+which asked the same question and got two out of three; in the third, the environment blocked its
+edits. The current version has not been run on this task.
 
 In another task both got the result right, but all three plain versions could freeze the whole
 site while it posted to X. With CATO the reviewer found it all three times, before delivery.

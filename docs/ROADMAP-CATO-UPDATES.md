@@ -67,7 +67,8 @@ ledger entry. Once Mítico showed the first two (phase 5).
 
 A fifth spec (0005, size M) followed on the same day and in the same way: a filter that failed when
 its amount boxes were left blank, found by the human in production.
-Three more came the same day: release 3.5.3 (0006), a change of text (0007) and release 3.5.4 (0008).
+Three more came the same day: release 3.5.3 (0006), a change of text (0007) and the
+preparation of release 3.5.4 (0008), reviewed and audited but not yet published when this was written.
 0008 was done from a session of the project, whose own hook recorded the approval in its own ledger.
 
 ## Phase 5 (Once Mítico, done)
@@ -102,8 +103,8 @@ Two more specs followed that day, both size L: a daily puzzle (0008) and a new f
 contact form (0010). Both ended with `reviewer` PASS and `auditor` APPROVE, after six and three
 `reviewer` rounds; the `auditor` rejected 0010 once.
 
-Not shown: 0004 and 0005 were merged, but on that date the project's `PLANNING.md` still listed
-checks to do after publishing them.
+Not shown: on that date the project's `PLANNING.md` still listed a check of 0004 to do on a real
+phone, and the steps to publish 0008 and 0010.
 
 ## Rules for every phase
 

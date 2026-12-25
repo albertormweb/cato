@@ -72,9 +72,11 @@ After Cato 0.7.4, four more (0017–0020). The `reviewer` found three pages that
 
 0.7.4 installed on 2026-12-25; eight specs that day. The `reviewer` found 8 medium
 defects: 7 in the L tasks 0002 and 0003, and one in the M task 0005, a filter still
-applied while its box showed blank, with every test passing. Specs 0001 to 0006 were done from a session open in Cato's folder, so their approvals are in this repository's local ledger.
-0008 was done from the project itself, and its own hook recorded the approval (its HL-1). Its guard
-and its Stop hook have not been seen blocking anything.
+applied while its box showed blank, with every test passing. Specs 0001 to 0006
+were done from a session open in Cato's folder, so their approvals are in this repository's local
+ledger. 0008 was done from the project itself, and its own hook recorded the approval (its
+HL-1). 0007, size S, needed no recorded approval. The project's guard and its Stop hook have not been
+seen blocking anything.
 
 ### Once Mítico (formerly Míticos FC)
 
