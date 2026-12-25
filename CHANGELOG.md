@@ -33,6 +33,8 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 - New `./update.sh <project> --update` (Cato only): preview of an update of one adopted
   project and, with `--to <commit|version> --apply`, the update itself, all or nothing.
   Keeps the project's changes and never edits its `CLAUDE.md` (phase 2).
+- `.claude/flow.md`: says that the Stop hook stops blocking after a limit, and that the task
+  is still not done then. Wording only; the hook works as before.
 
 ## 0.7.4 — 2026-12-23
 

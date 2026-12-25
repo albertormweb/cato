@@ -393,3 +393,19 @@ summary: All five round 1 findings are resolved, and the new text matches check.
 artifacts: [README.md, DESIGN.md, TECH-DEBT.md, docs/CONCEPTS.md, docs/FIRST-PROJECT.md, tooling/README.md, tooling/check.py, tooling/human_ledger.py]
 next_action: Append this HANDOFF to memory/agent-log.md, then fix the two low findings or copy them to TECH-DEBT.md, unaccepted, and list them in the closing message. Do not commit memory/human-ledger.jsonl. Merging to master needs the human's approval.
 ```
+
+### 2026-12-25, no spec (flow wording, Stop hook limit), reviewer, f6b803e..ffcd9a0
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The new sentence and the changelog line match hook() in tooling/check.py; no number restated, no conflict with Close or rules-hard.md, AGENTS.md needs no change.
+  Structure tests and sync_rules pass; check.py has no command configured here (exit 0).
+  Low: the chat approval to edit .claude/ has no human-ledger entry (the ledger ends at HL-24).
+artifacts: [.claude/flow.md, CHANGELOG.md, tooling/check.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the low finding to TECH-DEBT.md or resolve it by getting the approval recorded through the input tool, and ask the human before merging to master.
+```
