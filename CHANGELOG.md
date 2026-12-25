@@ -37,10 +37,12 @@ size L changes; S and M work as before.
   or a REJECT: it is corrected without another `reviewer` round. Commands, texts users see in the product, privacy,
   rules and human decisions still block, and so does any case where the checker is not sure
   (`.claude/config.md`, "Text-only findings").
-- None can be left uncorrected unnoticed: each check writes `text-only=<n>`, the findings are copied into
-  `memory/agent-log.md`, and the `auditor` compares both and rejects if one is missing.
-- If an L task is under way when a project is updated, its earlier HANDOFFs have no such number: copy all their
-  low findings below them in the log, corrected, before the `auditor` runs.
+- Those found before the `auditor` approves cannot be left uncorrected unnoticed: each check writes `text-only=<n>`, the findings are copied into
+  `memory/agent-log.md`, and the `auditor` compares both and rejects if one is missing. Those
+  that the approving `auditor` finds are corrected afterwards and listed at closing as not checked again.
+- If an L task is under way when a project is updated, its earlier HANDOFFs have no such number. Before the `auditor`
+  runs, copy all their low findings, word for word, below each HANDOFF in the log, and correct each one in the
+  file it is about. A HANDOFF with no `low=<n>` either makes the `auditor` reject: only you can accept that.
 - If a project has changed its `.claude/config.md` (its "Critical areas", for example), `--update` stops there. Add
   the new section "Text-only findings" and the changed lines of "Severity" by hand, commit, and repeat with
   `--keep .claude/config.md`. Don't keep the old file as it is: `flow.md` and both agents point to that section.
