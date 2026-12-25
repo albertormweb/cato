@@ -21,7 +21,8 @@
   APPROVE on a second cycle (HL-7). It is Cato 0.7.4, first installed in Betmaths.
 - `specs/0007-update-project.md` (phase 2, size L), APPROVED (HL-8), reviewer PASS on
   round 4 (HL-9, HL-10), auditor APPROVE. Phase 3 done:
-  three real tasks in Betmaths with 0.7.4.
+  three real tasks in Betmaths with 0.7.4. Phase 4 done: four real tasks in Radar Canarias
+  with 0.7.4, run from a session in this repository, so its own hooks are still unproven.
 
 ## Next
 
