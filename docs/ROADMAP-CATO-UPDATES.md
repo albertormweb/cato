@@ -14,7 +14,7 @@ available in the session.
 | 2 | Update of one project from a pinned revision | Preview by default, explicit apply, tested recovery; compares installed base, local state and target version | Done 2026-12-24 (`specs/0007-update-project.md`) |
 | 3 | Betmaths pilot | Works in an isolated copy before the development repository is touched | Done 2026-12-25 |
 | 4 | Radar Canarias adoption | Its state is checked first; one real feature is built with Cato | Proposed |
-| 5 | Míticos FC adoption | Installed with `setup.sh` in its own worktree; one real feature is built with Cato | Installed on a branch 2026-12-25, not merged |
+| 5 | Míticos FC adoption | Installed with `setup.sh`; one real feature is built with Cato | Merged 2026-12-25; real use pending |
 | 6 | Local registry, selective or batch updates | Each project has its own independent result | Proposed |
 | 7 | Compatibility and stable version | Documented compatibility, one new app from scratch, stable release assessed | Proposed |
 
@@ -47,17 +47,18 @@ three pages the change had missed (one medium), with every test passing. The `au
 nothing new in any of them. Version 0.7.4 reached `master` with the first two. Not seen: whether the
 Stop hook blocked the end of a turn, since it leaves no record.
 
-## Phase 5 (Míticos FC, installed on a branch)
+## Phase 5 (Míticos FC is on 0.7.4 in `main`)
 
 This phase was planned as a migration from an older Cato. That was wrong for the current
-repository: neither its history nor any of its branches has Cato files. The copy with Cato
+repository: neither its history nor any of its branches had Cato files. The copy with Cato
 0.3.1 that the benchmarks used was another one, not found on this machine or on GitHub.
 
 On 2026-12-25 Cato 0.7.4 was installed with `setup.sh` in a separate worktree of the
 project and adopted: the human asked for a worktree so that work with Cato and the usual
 work go on independently. The project's `CLAUDE.md` was kept whole. The installer ran `git init`
 because in a worktree `.git` is a file; tried on a clone first, it changed nothing in
-the shared repository.
+the shared repository. The branch was merged into its `main` that day and the worktree
+removed. What is left is one real feature done there with 0.7.4.
 
 ## Rules for every phase
 

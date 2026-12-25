@@ -25,8 +25,8 @@
 
 ## Next
 
-- Míticos FC, the second project adopted and the first with `setup.sh`: installed in a
-  worktree, on a branch not merged yet. One real feature with it is pending.
+- Míticos FC, the second project adopted and the first with `setup.sh`: 0.7.4 is in its
+  `main`. One real feature with it is pending.
 
 ## Blocked
 
