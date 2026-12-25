@@ -5,12 +5,12 @@
 
 ## Cato-lite (current)
 
-**Evidence is thin.** Two projects, small k, oracles and the scripted human
-written by the author, one field day. Needs a project and a human that are not
-the author's.
+**Evidence is thin.** Benchmarks on two projects with small k, oracles and the scripted
+human written by the author; field use in three projects, all the author's
+(`docs/VALIDATION.md`, section 3). Needs a project and a human that are not the author's.
 
-**The severity rule is unmeasured.** Added after all runs (`.claude/config.md`,
-"Severity"). Watch rounds per task and low findings a human later asks to fix.
+**The severity rule is not judged yet.** Added after all benchmark runs (`.claude/config.md`,
+"Severity"). The field data it waited for exists; the decision is due (`PLANNING.md`).
 
 **Most of the flow is instruction-level.** The project check and the ledger are
 code; sizing, asking before building and not self-approving are instructions
@@ -22,8 +22,18 @@ the hash chain and `verify --transcripts` make that visible, not impossible.
 **Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
 `py.sh` covers the missing `python3`.
 
-**No upgrade tool for projects.** `update.sh` reports and records the
-installed base (`--adopt`); upgrading is by hand (`CHANGELOG.md`, "Upgrading a project"). Plan: `docs/ROADMAP-CATO-UPDATES.md`.
+**Updates go one project at a time.** `update.sh --update` needs a project with a
+manifest (`--adopt`); without one, upgrading is by hand (`CHANGELOG.md`, "Upgrading a
+project"). No registry of projects or batch update: phase 6 of
+`docs/ROADMAP-CATO-UPDATES.md`, only proposed.
+
+**One ledger per worktree.** Hooks write the ledger of the checkout the session is open in. Two
+sessions in two worktrees number their entries separately, so the same `HL-<n>` can mean two
+decisions (seen in Once Mítico, where the specs say which session each one comes from). The same
+happens when a project is worked on from a session in another folder (Radar Canarias).
+
+**`stats.py` trusts the agent log.** A HANDOFF pasted without its status line counts as
+BLOCKED, even if the checker approved (seen in Once Mítico, specs 0002 and 0003).
 
 **Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
 without hooks or subagent isolation.
@@ -97,6 +107,8 @@ human check against `TECH-DEBT.md`.
   `--to` before going on.
 
 ## v0.4 and earlier (historical)
+
+"Míticos" and "Míticos FC" below are the project now called Once Mítico.
 
 Kept for the record; the pieces they refer to (orchestrator, roles,
 `/init-project`, budgets) were removed in 0.5-lite.

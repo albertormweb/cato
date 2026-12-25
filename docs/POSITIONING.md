@@ -1,8 +1,8 @@
 # Positioning — CATO and Harness Engineering
 
 Conceptual map of what CATO is aiming at. This is **not** a claim that every
-capability below is fully implemented or proven. For maturity labels, see the
-tables in `README.md` and the honesty notes in `docs/VALIDATION.md`.
+capability below is fully implemented or proven. For what is, see "Status" in
+`README.md` and `docs/VALIDATION.md`.
 
 ## Discipline: Harness Engineering
 
@@ -155,7 +155,8 @@ Do not read “currently Claude Code” as “CATO is Claude forever.”
 > defects, regressions, or false trust?
 
 First measurements: `docs/VALIDATION.md`. They show fewer wrong deliveries when a
-product decision is hidden and no false DONE, on two projects with small k. Keep
+product decision is hidden and no false DONE, on two projects with small k, plus field use in
+three projects of the author. Keep
 speaking in **aims to** / **is testing whether** for anything beyond that.
 
 ## Business direction (not a result)

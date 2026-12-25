@@ -88,6 +88,12 @@ The project's test command in `.claude/check.json`, run by `tooling/check.py`.
 The Stop hook runs it at the end of every turn and blocks while it fails. Tests
 that already failed before Cato are listed as known failures.
 
+## Manifest
+
+`.cato-manifest.json`, created in a project by `update.sh --adopt`: the Cato version and commit
+it has installed and the hash of each framework file. `update.sh --update` compares against it, so
+that it can keep the project's own changes.
+
 ## Minimalism ladder
 
 `.claude/minimalism-ladder.md`: before writing something, check whether it
@@ -123,4 +129,5 @@ approved by the human. Anything less is `pending_human`.
 | Human decisions | `memory/human-ledger.jsonl` |
 | Assumptions | `memory/decisions.md` |
 | Checker reports | `memory/agent-log.md` |
+| Installed Cato version | `.framework-version`, `.cato-manifest.json` |
 | Known debt and low findings | `TECH-DEBT.md` |

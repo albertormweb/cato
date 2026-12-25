@@ -14,7 +14,7 @@ available in the session.
 | 2 | Update of one project from a pinned revision | Preview by default, explicit apply, tested recovery; compares installed base, local state and target version | Done 2026-12-24 (`specs/0007-update-project.md`) |
 | 3 | Betmaths pilot | Works in an isolated copy before the development repository is touched | Done 2026-12-25 |
 | 4 | Radar Canarias adoption | Its state is checked first; one real feature is built with Cato | Done 2026-12-25 |
-| 5 | Míticos FC adoption | Installed with `setup.sh`; one real feature is built with Cato | Merged 2026-12-25; real use pending |
+| 5 | Once Mítico adoption (formerly Míticos FC) | Installed with `setup.sh`; one real feature is built with Cato | Done 2026-12-25 |
 | 6 | Local registry, selective or batch updates | Each project has its own independent result | Proposed |
 | 7 | Compatibility and stable version | Documented compatibility, one new app from scratch, stable release assessed | Proposed |
 
@@ -40,7 +40,8 @@ by the human's decision. Its old
 choice.
 
 Real use, read from the project's own records (specs 0017 to 0019, all size M, in its usual
-folder): the three passed the check, `reviewer` and `auditor`, and the human's approvals are in
+folder; 0020 followed on 2026-12-25): the three passed the check, `reviewer` and `auditor`,
+and the human's approvals are in
 its ledger (HL-18 to HL-20). Task 0017 brought back a disabled test; checking its premises
 found a real defect in the application, fixed in 0018. In 0019 the `reviewer` found
 three pages the change had missed (one medium), with every test passing. The `auditor` found
@@ -62,9 +63,15 @@ permission (HL-15, HL-17, HL-18, HL-20). They held 7 medium findings, all in 000
 What this does not show: the work was done from a session open in Cato's folder, so the approvals
 (HL-13 to HL-21) are in this repository's local ledger, not in the project's, and the project's
 own hooks were not exercised. The merges and the deployment were approved in the chat and have no
-ledger entry. Míticos FC, or a session opened in Radar Canarias, has to show that.
+ledger entry. Once Mítico showed the first two (phase 5); in Radar Canarias they are still unproven.
 
-## Phase 5 (Míticos FC is on 0.7.4 in `main`)
+A fifth spec (0005, size M) followed on the same day and in the same way: a filter that failed when
+its amount boxes were left blank, found by the human in production.
+
+## Phase 5 (Once Mítico, done)
+
+The project was called Míticos FC until December 2026. The game is now Once Mítico, at
+oncemitico.com; its repository is still `proyecto-miticos-fc`. The benchmarks keep the old name.
 
 This phase was planned as a migration from an older Cato. That was wrong for the current
 repository: neither its history nor any of its branches had Cato files. The copy with Cato
@@ -75,7 +82,16 @@ project and adopted: the human asked for a worktree so that work with Cato and t
 work go on independently. The project's `CLAUDE.md` was kept whole. The installer ran `git init`
 because in a worktree `.git` is a file; tried on a clone first, it changed nothing in
 the shared repository. The branch was merged into its `main` that day and the worktree
-removed. What is left is one real feature done there with 0.7.4.
+removed.
+
+Real use the same day, read from the project's own records on `main`: seven specs, all APPROVED by
+the human and with an `auditor` APPROVE. Two are size L (0001, player pages
+without doubtful data; 0004, moving a player's streak to the new address) and five size M. 0004 took
+five `reviewer` rounds, with two high findings, and went past the limit with the human's
+permission. The `auditor` rejected 0001 once. Figures: `docs/VALIDATION.md`, section 3.
+
+Not shown: 0004 and 0005 had passed review and were merged, but on that date the project's
+`PLANNING.md` still listed checks to do after publishing them.
 
 ## Rules for every phase
 

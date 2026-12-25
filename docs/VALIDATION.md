@@ -1,7 +1,7 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2026-12-23, Cato 0.7.4.
+Date of this page: 2026-12-25, Cato 0.7.4.
 
 ## 1. Framework tests (every push, CI)
 
@@ -29,12 +29,25 @@ the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
 |---|---|---|
 | C1, Betmaths (held-out) | A hidden product decision | base 0/3, lite 3/3 (v0.6), 2/3 (v0.5) |
 | C2, Betmaths (held-out) | A technical task | 3/3 each with the corrected oracle; lite reviewers caught a site freeze in all 3 base runs |
-| C3, Míticos (consolidation) | Another project, k = 5, pre-set threshold | 5/5 each, lite 0 false DONE, median 2 subagent calls: threshold met |
+| C3, Once Mítico, then called Míticos FC (consolidation) | Another project, k = 5, pre-set threshold | 5/5 each, lite 0 false DONE, median 2 subagent calls: threshold met |
 
 Limits: small k, oracles and the scripted human written by the author, two
 projects.
 
-## 3. Field use (`benchmarks/results/2026-12-17-betmaths-field.md`)
+## 3. Field use
+
+Review figures come from `python tooling/stats.py <project>` on 2026-12-25. All three projects
+are the author's, who is also the human in all of them.
+
+| Project | Tasks | Reviewer rounds (mean) | Tasks with a FAIL | At the limit of 2 FAILs | Auditor REJECT |
+|---|---|---|---|---|---|
+| Betmaths | 21 | 27 (1.3) | 4 | 0 | 0 |
+| Radar Canarias | 5 | 15 (3.0) | 5 | 3 | 0 |
+| Once Mítico | 9 | 18 (2.0) | 4 | 2 | 1 |
+
+Four of the five Radar Canarias tasks are size L, where every finding blocks.
+
+### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
 Six real specs in Betmaths with the author as the human, through deploy to
 production. It found four bugs in Cato that the benchmarks could not (a subagent
@@ -43,9 +56,34 @@ Windows, a crash in `check.py`), all fixed with tests.
 
 After Cato 0.7.1, ten more specs (0007–0016), all through deploy. The last seven
 cleared the project's technical debt: the three tests excluded from the check now
-pass, and `TECH-DEBT.md` is empty. With `stats.py ../beteando2`: 16 tasks, 21
-reviewer rounds (mean 1.31), 3 tasks with a FAIL, none at the round limit, no
-auditor REJECT.
+passed, and `TECH-DEBT.md` was empty.
+
+After Cato 0.7.4, four more (0017–0020). The `reviewer` found three pages that the change of
+0019 had missed, with every test passing.
+
+### Radar Canarias
+
+0.7.4 installed on 2026-12-25; five specs (0001–0005) that day. The `reviewer` found 7 medium
+defects in the four L tasks and one in the M task: a filter still applied while its box
+showed blank, with every test passing. The work was done from a session open in Cato's
+folder, so the approvals are in this repository's local ledger and the project's own hooks were
+not exercised.
+
+### Once Mítico (formerly Míticos FC)
+
+0.7.4 installed on 2026-12-25; seven specs that day, two of size L, in sessions of its own: its
+hooks recorded the approvals and its guard was seen blocking a command. It is
+the first project with high findings (two, in the L spec 0004) and the first auditor REJECT: two
+wrong figures in the premises of 0001, which the `reviewer` had passed. The `auditor` also
+found low defects that the `reviewer` had not reported in 0002, 0003 and 0005. The last
+`reviewer` report on 0005 is a FAIL that only asked for a recorded approval; the human gave it (HL-14)
+and the log holds no later review.
+
+Two sessions in separate worktrees each kept their own ledger, so the project has two different HL-1
+(`TECH-DEBT.md`).
+
+`stats.py` shows the auditor of 0002 and 0003 as BLOCKED. Both approved; their reports were pasted
+into the log without the status line. The table depends on the log being verbatim.
 
 ## 4. New project, end to end (`benchmarks/results/2026-12-17-new-project-e2e.md`)
 
@@ -57,12 +95,13 @@ bugs (fixed) and led to the severity rule.
 
 - Results on projects the author did not write, or with another human.
 - Cost: only subagent call counts are measured, not tokens or time.
-- The severity rule's effect, only partly. Betmaths baseline before the rule: 9
+- Whether the Stop hook ever blocked the end of a turn in real use: it leaves no record.
+- The severity rule's effect, not judged yet. Betmaths baseline before the rule: 9
   tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
-  auditor REJECT. First 7 tasks under it (0010–0016): 14 findings, all low, so
-  no FAIL and no round spent on them; all 14 were closed by later specs. One low
-  finding was a real production defect, pre-existing and outside the diff (a
+  auditor REJECT. Under it, 11 specs (0010–0020, ten of size M): 14 rounds, one FAIL,
+  one medium finding and 20 low. The first 14 low ones were closed by later specs.
+  One of them was a real production defect, pre-existing and outside the diff (a
   database error in one league lost the whole ingestion); it went to
-  `TECH-DEBT.md` and spec 0014 fixed it. Too few tasks to judge: the decision
-  criterion stays the one in `PLANNING.md`, at 10 M/L tasks.
+  `TECH-DEBT.md` and spec 0014 fixed it. The 10 M/L tasks the decision waited for
+  are done; the criterion is in `PLANNING.md`.
 - Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).

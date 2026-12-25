@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-08-20
+- **Note (2026-12-25):** still instructions plus scripts, but the eight specialists, the master
+  prompt and `process.md` were removed in 0.5-lite (`CHANGELOG.md`). Current design: `DESIGN.md`.
 
 ## Context
 
