@@ -19,12 +19,12 @@ without the hooks.
 | One writer | `.claude/flow.md` | Coordinators and specialist roles (v0.4) added cost without changing outcomes in Bench A |
 | Size S/M/L | `.claude/config.md` | Spends review and human time where a task can go wrong |
 | Spec before code (M/L): premises, open decisions, failing acceptance checks | `.claude/flow.md`, `specs/TEMPLATE.md` | Base Claude Code built the wrong thing when a product decision was hidden (C1: 0/3); asking first fixed it (3/3) |
-| Human ledger | `tooling/human_ledger.py`, `memory/human-ledger.jsonl` | A decision is the human's only if a hook recorded it; agents cannot write it. Without it, "the human approved" is just text |
+| Human ledger | `tooling/human_ledger.py`, `memory/human-ledger.jsonl` | A decision is the human's only if a hook recorded it; a guard blocks ordinary attempts by an agent to write it (limits: decision 5 below). Without it, "the human approved" is just text |
 | Unattended delivery (`ASSUMED-n`, `pending_human`) | `.claude/flow.md` | Base runs said DONE without approval in every benchmark; lite runs never did |
 | `reviewer`, every size, fresh subagent | `.claude/agents/reviewer.md` | Caught a site-freezing route in all three C2 base deliveries, and weak tests in Betmaths |
 | `auditor`, M/L, fresh subagent, verifies the goal | `.claude/agents/auditor.md` | Caught defects the tests and the reviewer passed (Bench A, B6). Kept on probation: `.claude/config.md` |
 | Severity (high/medium/low) | `.claude/config.md` | Low findings alone cost three review rounds on a small task; on S and M they go to `TECH-DEBT.md` instead of blocking |
-| Project check in a Stop hook | `tooling/check.py`, `.claude/check.json` | "Tests pass" becomes a fact the turn cannot end without |
+| Project check in a Stop hook | `tooling/check.py`, `.claude/check.json` | "Tests pass" is checked by code, not claimed. It blocks the end of the turn while they fail; after three blocks in a row it lets go until the check passes again |
 | Hard rules | `.claude/rules-hard.md` | The few constraints that must not be retuned (no self-approval, human gates) |
 | Minimalism ladder | `.claude/minimalism-ladder.md` | The reviewer flags over-building as a defect |
 | `setup.sh` | repository root | Installs only the framework files, in new or existing projects |
@@ -43,8 +43,9 @@ without the hooks.
    writer's reasoning, only the spec, the diff and the data.
 4. **Tunable numbers in one file.** `.claude/config.md`; structure tests fail if
    a number is restated elsewhere.
-5. **Honest about tamper resistance.** The ledger is hash-chained and guarded,
-   so edits are evident, not impossible: agents run as the same OS user.
+5. **Honest about tamper resistance.** The ledger is hash-chained and guarded
+   against mistakes and careless edits, not against deliberate forgery: agents run
+   as the same OS user and could compute a valid hash (`tooling/README.md`).
 
 ## Out of scope
 

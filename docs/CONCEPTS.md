@@ -12,9 +12,10 @@ for Claude Code.
 
 ## Prompt vs control
 
-A prompt asks ("run the tests"). A control makes it so (the Stop hook runs them
-and the turn cannot end while they fail). Cato-lite turns into controls what it
-can, and says plainly what is still only an instruction.
+A prompt asks ("run the tests"). A control is code that acts whether or not the
+model complies (the Stop hook runs them and blocks the end of the turn while they
+fail, up to a limit). Cato-lite turns into controls what it can, and says plainly
+what is still only an instruction.
 
 ## Writer
 
@@ -47,9 +48,11 @@ the ledger entry that records the approval.
 ## Human ledger, HL-n
 
 `memory/human-ledger.jsonl`. Hooks record the human's decision messages and
-answers there, hash-chained; agents cannot write it. A decision counts as the
-human's only if it has an `HL-n`. Check it with
-`python tooling/human_ledger.py verify`.
+answers there, hash-chained, and a guard blocks ordinary attempts by an agent to
+write it. A decision counts as the human's only if it has an `HL-n`.
+`python tooling/human_ledger.py verify` finds edits that break the chain, not a
+well-formed false entry: the ledger protects against mistakes, not against
+deliberate forgery (`tooling/README.md`).
 
 ## ASSUMED-n and pending_human
 
@@ -85,8 +88,11 @@ action. The writer copies every HANDOFF verbatim to `memory/agent-log.md`.
 ## Project check
 
 The project's test command in `.claude/check.json`, run by `tooling/check.py`.
-The Stop hook runs it at the end of every turn and blocks while it fails. Tests
-that already failed before Cato are listed as known failures.
+The Stop hook runs it at the end of a turn, unless nothing changed since the last
+pass, and blocks while it fails. After three blocks in a row it lets turns end, and
+does not block again until the check passes or the files go back to a state that
+passed; by the rules the task is still not done. Tests that already failed before
+Cato are listed as known failures.
 
 ## Manifest
 

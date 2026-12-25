@@ -16,8 +16,16 @@ human written by the author; field use in three projects, all the author's
 code; sizing, asking before building and not self-approving are instructions
 the model follows. The benchmarks measured that it does, not that it must.
 
-**The ledger guard matches strings.** A determined shell command gets past it;
-the hash chain and `verify --transcripts` make that visible, not impossible.
+**The ledger does not resist forgery.** The guard matches strings, so a shell command
+can evade it. `verify` then finds only edits that break the chain: an entry added with a
+correct hash, the last entry edited with its hash recomputed, the last entries deleted or a
+full rewrite pass as OK.
+`verify --transcripts` compares typed messages with Claude Code's transcript, but only
+warns, and skips the answers to questions, which are what usually approves a spec.
+
+**The Stop hook gives up quietly.** After its limit of blocks it writes its message and
+exits 0. Whether Claude Code shows that message to anyone has not been checked in a live
+session; the failure is in `.claude/.check-state.json`.
 
 **Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
 `py.sh` covers the missing `python3`.
@@ -154,7 +162,8 @@ Human acceptances: moved to a hook-written, hash-chained ledger
 approval. Still open: (1) the hooks have unit tests but have not run in a live
 Claude Code session (the `AskUserQuestion` payload shape is assumed); (2) the guard matches strings, so a
 determined shell command gets past it; the chain and the transcript
-cross-check make that visible, not impossible.
+cross-check make that visible, not impossible (too strong: see "The ledger does not
+resist forgery" above).
 
 **Budgets and approval gates are instruction-level.** Invocation caps and
 `PENDING_APPROVAL` are orchestrator discipline, not a scripted lock. Optional

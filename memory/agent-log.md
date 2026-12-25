@@ -363,3 +363,33 @@ summary: Both round 1 mediums are resolved, and the new claims match the logs, g
 artifacts: [docs/VALIDATION.md, docs/ROADMAP-CATO-UPDATES.md, benchmarks/README.md, TECH-DEBT.md, PLANNING.md, README.md, memory/agent-log.md]
 next_action: Append this HANDOFF to memory/agent-log.md, then fix the low finding or copy it to TECH-DEBT.md, unaccepted, and list it in the closing message. Do not commit memory/human-ledger.jsonl. Merging to master needs the human's approval.
 ```
+
+### 2026-12-25, no spec (docs, control limits), reviewer, 016b5e7..6b5e112
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=4
+summary: The Stop hook text matches the code, with omissions rated low. README.md:43-44 still
+overclaims: plain `verify` does not expose a well-formed forged entry, and `--transcripts`
+skips question answers and only warns.
+artifacts: [README.md, DESIGN.md, docs/CONCEPTS.md, docs/FIRST-PROJECT.md, tooling/check.py, tooling/human_ledger.py]
+next_action: Correct README.md:43-44 to say what `verify` and `verify --transcripts` detect and miss, ideally with finding 2, then send it back to the reviewer. Copy any low finding left unfixed to TECH-DEBT.md, unaccepted.
+```
+
+### 2026-12-25, no spec (docs, control limits), reviewer (round 2), 016b5e7..4d147bd
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: All five round 1 findings are resolved, and the new text matches check.py and human_ledger.py except for low finding A.
+  Low: tooling/README.md:41 omits that the newest entry can be edited and rehashed unnoticed; TECH-DEBT.md:162-164 (historical) keeps the old "visible" claim.
+  All 283 tooling tests and sync_rules pass; check.py has no command configured here.
+artifacts: [README.md, DESIGN.md, TECH-DEBT.md, docs/CONCEPTS.md, docs/FIRST-PROJECT.md, tooling/README.md, tooling/check.py, tooling/human_ledger.py]
+next_action: Append this HANDOFF to memory/agent-log.md, then fix the two low findings or copy them to TECH-DEBT.md, unaccepted, and list them in the closing message. Do not commit memory/human-ledger.jsonl. Merging to master needs the human's approval.
+```

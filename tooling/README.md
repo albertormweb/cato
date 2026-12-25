@@ -33,8 +33,16 @@ by agents: decision messages (`UserPromptSubmit`) and `AskUserQuestion` answers
 (`PostToolUse`), hash-chained in `memory/human-ledger.jsonl`. Messages the
 harness injects (subagent hand-backs, task notifications) are never recorded.
 A `PreToolUse` guard blocks agent writes to the ledger, the hook configuration,
-this script and `py.sh`. Tamper-evident, not tamper-proof: agents run as the
-same OS user.
+this script and `py.sh`.
+
+It protects against mistakes, not against deliberate forgery, because agents run as the
+same OS user and the guard matches text:
+
+- `verify` finds an entry edited, or removed or reordered in the middle. It does not find an
+  entry added with a correct hash, the last entry edited with its hash recomputed, the last
+  entries deleted, or a full rewrite.
+- `verify --transcripts` also looks for each typed message in Claude Code's transcript. It
+  only warns, and it does not check the answers to questions.
 
 ```bash
 python tooling/human_ledger.py verify [--transcripts]
