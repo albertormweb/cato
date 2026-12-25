@@ -54,7 +54,7 @@ That rule is a large part of the cost. In Radar Canarias 0006 both FAILs were fo
 the plan; in Once Mítico 0008 four of the five were for low findings only, and the `auditor`
 rejected 0010 for one low finding. In these two projects 15 checks blocked
 with low findings only, and 5 of them were about a text. Since `specs/0008-text-only-findings.md` that
-kind does not block: in a trial on written cases, 4 of those 5 were let through
+kind does not block: in a trial on written cases, 4 or 5 of those 5 were let through in each run
 (`benchmarks/results/2026-12-25-text-only-findings.md`).
 
 ### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
