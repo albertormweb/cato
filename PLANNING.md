@@ -41,3 +41,4 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0008-text-only-findings.md` | `PENDING_APPROVAL` | 2026-12-25 | Changing the severity rule on size L |
