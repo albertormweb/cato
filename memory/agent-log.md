@@ -502,3 +502,19 @@ summary: Round 2's medium is resolved: the count covers every earlier HANDOFF of
 artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, memory/decisions.md, <scratch>/mut.py]
 next_action: Append this HANDOFF to memory/agent-log.md as round 3 and copy the four low findings to TECH-DEBT.md under 0008, unaccepted. L4 is a one-line fix worth making before the auditor. Changing the rules for L2 or L3 needs the reviewer again, so ask the human first. Then launch the auditor; merging still needs the human's approval.
 ```
+
+### 2026-12-25, spec 0008, auditor, 6a76a66..ac2bb38
+
+(`artifacts` paths made relative to this repository.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=5
+summary: The five real text-only cases no longer cause a round on L, and the other ten still block; counts recomputed from both logs.
+  Both acceptance checks are met: 20 of 20 tests (20 of 20 fail on master), 303 in total, and 6 of 6 benchmark runs, matched to their transcripts.
+  Not verified: the ledger hash chain (guard hook) and the rule in a real L task.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, tooling/test_text_only_findings.py, benchmarks/results/2026-12-25-text-only-findings-raw.jsonl, <scratch>/audit0008/m.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy L4 and L5 to TECH-DEBT.md under 0008 (L1 to L3 are there; add L1's new witnesses), and list all five when closing. Merging to master still needs the human's explicit approval.
+```

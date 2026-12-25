@@ -7,7 +7,7 @@
 - The severity rule, judged on 2026-12-25 (HL-28). On S and M it stays: no low finding in a diff was
   found to escape as a real bug, and rounds per task in Betmaths did not rise (1.33 before, 1.27
   after). On L, a low finding about text alone stops blocking: `specs/0008-text-only-findings.md`,
-  size M, APPROVED (HL-28), being built.
+  size M, APPROVED (HL-28), reviewer PASS on round 3 (HL-29, HL-30), auditor APPROVE. Not released yet.
 
 - Updating Cato in projects: `docs/ROADMAP-CATO-UPDATES.md`. Phase 0 is done
   (`specs/0002-project-status.md`, APPROVED (HL-1), reviewer PASS, auditor APPROVE).
