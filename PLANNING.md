@@ -4,8 +4,8 @@
 
 ## Now
 
-- `specs/0012-release-notice-low-findings.md`, the low findings of 0011: size M, APPROVED (HL-41), built, waiting for
-  the checks. Not released yet.
+- `specs/0012-release-notice-low-findings.md`, the low findings of 0011: size M, APPROVED (HL-41), reviewer PASS,
+  auditor APPROVE. Not released yet.
 - `specs/0011-project-releases.md`, projects that use Cato version what they publish: size M, APPROVED (HL-39),
   reviewer PASS, auditor APPROVE. Not released yet.
 - `specs/0010-messages-from-other-sessions.md`, messages from other sessions recorded as the human's: size M,

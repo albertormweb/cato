@@ -673,3 +673,17 @@ summary: The four behaviours of HL-41 work; the 8 new cases fail on the old code
 artifacts: [tooling/check.py, tooling/test_releases.py, specs/0012-release-notice-low-findings.md, tooling/README.md, docs/ADOPT.md]
 next_action: Copy the low finding to TECH-DEBT.md under spec 0012, unaccepted, and launch the auditor. If you fix it instead, send the change back to the reviewer first.
 ```
+
+### 2026-12-28, spec 0012, auditor, bee9c78..322b303
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=2
+summary: APPROVE. Acceptance checks hold and fail on the old code; all 16 mutations caught.
+ On Radar's real history 9 of 56 notices were false and are gone; no other notice changed.
+ Two low defects: crash on an impossible version_file name; `v1.1rc1` named over `v1.1`. text-only=0
+artifacts: [tooling/check.py, tooling/test_releases.py, specs/0012-release-notice-low-findings.md]
+next_action: Add the second low defect to TECH-DEBT.md under spec 0012, log this HANDOFF, close the spec, and ask the human before merging.
+```

@@ -148,6 +148,7 @@ rests on, not every wording.
 
 - A `version_file` that the system refuses to look up (a name of 300 characters) crashes `tooling/check.py` after the
   project's command has passed: `is_file()` in `release_notice` is outside any `try`. The Stop hook does not call it.
+- With `v1.1rc1` (no hyphen) and `v1.1` on the same history, the notice names the candidate. The count is right.
 
 ### Spec 0010, low findings (auditor, unaccepted)
 
