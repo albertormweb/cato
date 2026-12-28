@@ -209,13 +209,14 @@ def run_check(root: Path) -> tuple[bool | None, str]:
 
 
 # Never the application: documents, tests, and the files of the flow and of Git.
-NOT_APPLICATION = ("*.md", "docs", "tests", "specs", "memory", ".claude", "tooling", ".github",
+NOT_APPLICATION = ("*.md", "docs", "specs", "memory", ".claude", "tooling", ".github",
                    ".framework-version", ".cato-manifest.json", ".gitignore", ".gitattributes")
+TESTS = ("tests/**", "test/**", "__tests__/**", "test_*.py", "*_test.py", "*.test.*", "*.spec.*")
 
 
 def release_notice(root: Path) -> str | None:
-    """What the branch that publishes has and no version tag does. No network: it reads the
-    last `origin/<branch>` fetched, or the local branch if there is none."""
+    """What the branch that publishes has and no version tag does, whatever branch the tag is on.
+    No network: it reads the last `origin/<branch>` fetched, or the local one if there is none."""
     def git(*args: str) -> str | None:
         try:
             done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True,
@@ -234,6 +235,9 @@ def release_notice(root: Path) -> str | None:
     branch = cfg.get("branch") if isinstance(cfg, dict) else None
     if not isinstance(branch, str) or not branch:
         return unusable + 'it needs a "branch", or must be false.'
+    version_file = cfg.get("version_file")
+    if not isinstance(version_file, str) or not (root / version_file).is_file():
+        return unusable + 'its "version_file" must be the file that holds the number.'
     extra = cfg.get("not_application") or []
     if not isinstance(extra, list) or not all(isinstance(p, str) and p for p in extra):
         return unusable + '"not_application" must be a list of paths.'
@@ -241,10 +245,12 @@ def release_notice(root: Path) -> str | None:
                 if git("rev-parse", "--verify", "--quiet", r)), None)
     if ref is None:
         return unusable + f"there is no branch {branch}."
-    tags = (git("tag", "--merged", ref, "--list", "v[0-9]*", "--sort=-v:refname") or "").split()
-    found = git("rev-list", "--count", "--no-merges", ref, "--not",
-                *(f"refs/tags/{t}" for t in tags), "--", ".",
-                *(f":(exclude){p}" for p in (*NOT_APPLICATION, *extra)))
+    # v1.1 above v1.1-rc1
+    tags = (git("-c", "versionsort.suffix=-", "tag", "--merged", ref, "--list", "v[0-9]*",
+                "--sort=-v:refname") or "").split()
+    found = git("rev-list", "--count", "--no-merges", ref, "--not", "--glob=refs/tags/v[0-9]*",
+                "--", ".", *(f":(exclude){p}" for p in (*NOT_APPLICATION, *extra)),
+                *(f":(exclude,glob)**/{p}" for p in TESTS))
     if found is None:
         return unusable + "Git does not accept its paths."
     if found == "0":

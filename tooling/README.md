@@ -27,9 +27,12 @@ test is a known failure, it still passes. A command that cannot start
 is a CHECK FAIL, not a crash.
 
 With `releases` in the same file it also prints a notice, which never changes the result, when the branch that
-publishes has changes of the application in no `v<number>` tag. It does not use the network. Commits that only touch
-documents, `docs/`, `tests/`, `specs/`, `memory/`, `.claude/`, `tooling/`, `.github/` or the paths in `not_application`
-do not count:
+publishes has changes of the application in no `v<number>` tag of any branch, or when `releases` cannot be used (its
+`version_file` does not exist, for example). It does not use the network. Commits that only touch
+documents, tests, `docs/`, `specs/`, `memory/`, `.claude/`, `tooling/`, `.github/` or the paths in `not_application`
+do not count. Tests are the folders `tests`, `test` and `__tests__`, and files named `test_*.py`, `*_test.py`, `*.test.*` or
+`*.spec.*`. Tag the commit that is published: if a branch is tagged and then squashed, the squashed commit is new and the
+notice counts it.
 
 ```json
 "releases": {"branch": "master", "version_file": "app/version.py", "github_release": true,

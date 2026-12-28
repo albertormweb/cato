@@ -99,6 +99,9 @@ agent hosts: `AGENTS.md`.
 6. It closes the spec, or ends `pending_human` with what is missing written down.
    Low findings on S and M do not block: they go to `TECH-DEBT.md` and are listed
    when the task closes.
+7. If it publishes a change of the application, it goes with a version number, its notes and a tag, and
+   your approval of the merge names them. Each project says how, or that it has no versions
+   (`docs/FIRST-PROJECT.md`).
 
 ## Evidence and limits
 

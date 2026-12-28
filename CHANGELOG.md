@@ -34,8 +34,8 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
   its `CHANGELOG.md` entry before the merge, and a tag after it (spec 0011, ADR 0002, HL-39).
 - Each project says how under `releases` in its `.claude/check.json`, which `--update` never touches (`docs/FIRST-PROJECT.md`), or
   `"releases": false` if it has no versions. Until it does, the agent asks before the first merge that publishes something.
-- `python tooling/check.py` says when the branch that publishes has changes in no version. It does not change the result, and
-  the Stop hook does not show it.
+- `python tooling/check.py` says when the branch that publishes has changes of the application in no version tag, or when
+  `releases` cannot be used. It does not change the result, and the Stop hook does not show it (`tooling/README.md`; spec 0012, HL-41).
 
 ## 0.7.7 — 2026-12-28
 
