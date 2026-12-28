@@ -83,7 +83,6 @@ def _hook_process(project: Path, prompt: str) -> str:
     return done.stdout.decode("utf-8")
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0010: messages the app sends by itself are not the human's")
 @pytest.mark.parametrize(
     "opening",
     [

@@ -4,6 +4,8 @@
 
 ## Now
 
+- `specs/0010-messages-from-other-sessions.md`, messages from other sessions recorded as the human's: size M,
+  APPROVED (HL-35).
 - `specs/0009-text-only-list-in-the-log.md`, the four low findings left by 0008: size M, APPROVED (HL-32), reviewer
   PASS on round 2, auditor APPROVE. It is in Cato 0.7.6.
 - The severity rule, judged on 2026-12-25 (HL-28). On S and M it stays: no low finding in a diff was
@@ -42,4 +44,3 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
-| `specs/0010-messages-from-other-sessions.md` | PENDING_APPROVAL | 2026-12-28 | the fix of the ledger's filter |

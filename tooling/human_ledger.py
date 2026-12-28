@@ -60,10 +60,13 @@ GENESIS = "0" * 64
 # A human message is recorded only if it states a decision. Everything else
 # stays out of the repo (messages can hold pasted secrets).
 # Messages the harness injects into the user turn (subagent hand-backs, task
-# notifications, reminders). They reach UserPromptSubmit but were not typed by
-# the human, so they are never recorded, whatever words they contain.
+# notifications, reminders, messages from other sessions). They reach
+# UserPromptSubmit but were not typed by the human, so they are never recorded,
+# whatever words they contain. They are recognised by their form, a leading tag
+# with a hyphen in its name, because a list of names goes out of date and then
+# records them as the human's.
 HARNESS_MESSAGE = re.compile(
-    r"^\s*<(agent-message|task-notification|system-reminder|local-command-[a-z]+|command-[a-z]+)\b"
+    r"^\s*(Another Claude session sent a message:\s*)?<[a-z]+(-[a-z]+)+\b"
 )
 
 DECISION_WORDS = re.compile(

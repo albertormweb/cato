@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-35)
 ---
 
 # 0010 — A message from another session is not a human decision
@@ -40,6 +40,12 @@ Checked on 2026-12-28 at Cato `2352211`.
 | The human's answers to questions go another way | `hook_answer` records `AskUserQuestion`, and does not use this filter | confirmed |
 
 ## Open decisions
+
+Decided by the human in HL-35: 1 (a), and in 2 the human applies the change. Afterwards, on
+2026-12-28, the human saw the patch and the command and asked the writer in the chat to run it
+("Ejecutalo tu"), so the writer applied it. The hook did not record that message, because it has no
+decision word: there is no ledger entry for it. The guard did not stop the command, because its text names only the
+patch file.
 
 1. **How to recognise these messages.** (a) By their form: any message that starts with a tag
    whose name has a hyphen, known or not. A new kind of automatic message is covered without
