@@ -659,3 +659,17 @@ summary: APPROVE. Betmaths gives 44 at 338b9a8 and nothing once v2.1.0 is tagged
 artifacts: [specs/0011-project-releases.md, tooling/check.py, tooling/test_releases.py, .claude/flow.md, memory/adr/0002-projects-version-what-they-publish.md]
 next_action: Log this HANDOFF, add findings 2, 3, 7 and the squash case of 1 to TECH-DEBT.md under 0011, unaccepted, and list all the low findings in the closing message. Merging to master still needs the human's explicit approval.
 ```
+
+### 2026-12-28, spec 0012, reviewer, bee9c78..322b303
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The four behaviours of HL-41 work; the 8 new cases fail on the old code and all 17 wrong variants are caught.
+  All 11 test files pass; check.py has no command configured here.
+  Low: a version_file that the system refuses (for example, a 300-character name) crashes check.py.
+artifacts: [tooling/check.py, tooling/test_releases.py, specs/0012-release-notice-low-findings.md, tooling/README.md, docs/ADOPT.md]
+next_action: Copy the low finding to TECH-DEBT.md under spec 0012, unaccepted, and launch the auditor. If you fix it instead, send the change back to the reviewer first.
+```

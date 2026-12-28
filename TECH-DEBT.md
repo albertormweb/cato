@@ -144,6 +144,11 @@ rests on, not every wording.
   last APPROVE (Once Mítico 0002 and 0003 have one each).
 - The test does not notice if someone other than the human could accept a text that cannot be recovered.
 
+### Spec 0012, low findings (unaccepted)
+
+- A `version_file` that the system refuses to look up (a name of 300 characters) crashes `tooling/check.py` after the
+  project's command has passed: `is_file()` in `release_notice` is outside any `try`. The Stop hook does not call it.
+
 ### Spec 0010, low findings (auditor, unaccepted)
 
 - The limit about messages that start with a `<system-reminder>` is described as hypothetical, but one case fits it: in
