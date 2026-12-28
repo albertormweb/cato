@@ -96,6 +96,12 @@ does not block again until the check passes or the files go back to a state that
 passed; by the rules the task is still not done. Tests that already failed before
 Cato are listed as known failures.
 
+## Release
+
+A change of the application that is published carries a number, a `CHANGELOG.md` entry and a tag
+(`.claude/flow.md`, "Release"). Each project says how under `releases` in `.claude/check.json`, or that it has no
+versions. `tooling/check.py`, run by hand, says when something was published without one; it does not block.
+
 ## Manifest
 
 `.cato-manifest.json`, created in a project by `update.sh --adopt`: the Cato version and commit

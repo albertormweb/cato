@@ -96,6 +96,18 @@ The closing message lists the low findings left in `TECH-DEBT.md`, so the
 human can ask for any of them. On L it also lists the texts corrected after the
 `auditor`'s APPROVE, which nobody checked again.
 
+## 6. Release
+
+A change of the application that merges into the branch that publishes carries a version. `releases` in
+`.claude/check.json` names that branch, the one file with the number, and whether GitHub gets a release.
+
+- Fix: 2.1.0 to 2.1.1. New feature: 2.2.0. Something breaks for its users: 3.0.0. Specs published
+  together are one version, by the largest change. Only documents, tests, specs or a Cato update: none.
+- Before the merge, on the branch: the number and its entry in `CHANGELOG.md`, for the `reviewer` to check.
+- After it: the tag `v<number>` on the published commit, and the GitHub release if set. The request
+  to merge names the version, the tag and the release; the human's yes covers only what it names.
+- `"releases": false`: no versions here. No `releases`: ask the human before that merge and write the answer.
+
 ## Unattended delivery
 
 Applies when you asked the human with the input tool and got no decision,

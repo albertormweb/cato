@@ -31,6 +31,15 @@ git add -A && git commit -m "Adopt cato-lite"
 Then list in `.claude/config.md`, under "Critical areas", what makes a change risky in
 this project (money, personal data, production writes): those tasks are always size L.
 
+If you publish the project, say in `.claude/check.json` how it is versioned (`.claude/flow.md`, "Release"):
+
+```json
+"releases": {"branch": "master", "version_file": "app/version.py", "github_release": true}
+```
+
+`"releases": false` means that it has no versions. If you leave it out, the agent asks you before the
+first merge that publishes something.
+
 On Windows, use Git Bash for `setup.sh`. The hooks run through `tooling/py.sh`, which
 finds `python3` or `python`.
 

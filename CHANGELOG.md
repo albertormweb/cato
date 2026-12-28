@@ -28,6 +28,15 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## Unreleased
+
+- Projects version what they publish (`.claude/flow.md`, "Release"): a change of the application carries a number and
+  its `CHANGELOG.md` entry before the merge, and a tag after it (spec 0011, ADR 0002, HL-39).
+- Each project says how under `releases` in its `.claude/check.json`, which `--update` never touches (`docs/FIRST-PROJECT.md`), or
+  `"releases": false` if it has no versions. Until it does, the agent asks before the first merge that publishes something.
+- `python tooling/check.py` says when the branch that publishes has changes in no version. It does not change the result, and
+  the Stop hook does not show it.
+
 ## 0.7.7 — 2026-12-28
 
 `tooling/human_ledger.py` is the only file that changes in projects since 0.7.6. An update from an earlier version

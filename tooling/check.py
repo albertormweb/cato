@@ -16,6 +16,14 @@ test it found is a known failure. Otherwise it is a failure: usually the command
 the tests (a container with an empty mount, a wrong directory). A `check.json` that cannot
 be read is a failure too; no command is not.
 
+`releases` is optional too, for projects that version what they publish (`flow.md`, "Release"):
+
+    "releases": {"branch": "master", "version_file": "app/version.py", "github_release": true,
+                 "not_application": ["scripts/deploy"]}
+
+Run by hand, the check then says how many commits on that branch change the application and are
+in no version tag. It is a notice: it never changes the result.
+
 Usage:
     python tooling/check.py           # run it, exit with its status
     python tooling/check.py --hook    # as a Claude Code Stop hook
@@ -200,6 +208,53 @@ def run_check(root: Path) -> tuple[bool | None, str]:
     return proc.returncode == 0, out
 
 
+# Never the application: documents, tests, and the files of the flow and of Git.
+NOT_APPLICATION = ("*.md", "docs", "tests", "specs", "memory", ".claude", "tooling", ".github",
+                   ".framework-version", ".cato-manifest.json", ".gitignore", ".gitattributes")
+
+
+def release_notice(root: Path) -> str | None:
+    """What the branch that publishes has and no version tag does. No network: it reads the
+    last `origin/<branch>` fetched, or the local branch if there is none."""
+    def git(*args: str) -> str | None:
+        try:
+            done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True,
+                                  errors="replace")
+        except (OSError, ValueError):
+            return None
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    unusable = "Release notice: `releases` in .claude/check.json cannot be used: "
+    try:
+        cfg = load_config(root).get("releases")
+    except (OSError, ValueError):
+        return None  # the check already failed for this
+    if cfg is None or cfg is False:
+        return None
+    branch = cfg.get("branch") if isinstance(cfg, dict) else None
+    if not isinstance(branch, str) or not branch:
+        return unusable + 'it needs a "branch", or must be false.'
+    extra = cfg.get("not_application") or []
+    if not isinstance(extra, list) or not all(isinstance(p, str) and p for p in extra):
+        return unusable + '"not_application" must be a list of paths.'
+    ref = next((r for r in (f"refs/remotes/origin/{branch}", f"refs/heads/{branch}")
+                if git("rev-parse", "--verify", "--quiet", r)), None)
+    if ref is None:
+        return unusable + f"there is no branch {branch}."
+    tags = (git("tag", "--merged", ref, "--list", "v[0-9]*", "--sort=-v:refname") or "").split()
+    found = git("rev-list", "--count", "--no-merges", ref, "--not",
+                *(f"refs/tags/{t}" for t in tags), "--", ".",
+                *(f":(exclude){p}" for p in (*NOT_APPLICATION, *extra)))
+    if found is None:
+        return unusable + "Git does not accept its paths."
+    if found == "0":
+        return None
+    one = found == "1"
+    return (f"Release notice: {found} commit{'' if one else 's'} on "
+            f"{ref.split('/', 2)[2]} change{'s' if one else ''} the application "
+            + (f"since {tags[0]} " if tags else "") + f"and {'has' if one else 'have'} no version.")
+
+
 def pass_key(root: Path, before: str | None) -> str | None:
     """What to record after a pass: nothing if the tree changed during the run, because it is
     not known which version the check saw."""
@@ -244,7 +299,10 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):  # a name the output cannot write must not hide the verdict
         sys.stdout.reconfigure(errors="backslashreplace")
     print(out)
+    notice = release_notice(root)
     if passed is None:
+        if notice:
+            print(notice)
         return 0
     state = read_state(root)
     last_pass = state.get("last_pass")
@@ -257,6 +315,8 @@ def main(argv: list[str] | None = None) -> int:
                        "blocks": 0 if passed else state.get("blocks", 0),
                        "result": "PASS" if passed else "FAIL"})
     print("CHECK PASS" if passed else "CHECK FAIL")
+    if notice:
+        print(notice)
     return 0 if passed else 1
 
 
