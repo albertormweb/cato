@@ -28,11 +28,18 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
-## Unreleased
+## 0.7.7 — 2026-12-28
+
+`tooling/human_ledger.py` is the only file that changes in projects since 0.7.6. An update from an earlier version
+also brings what the entries below say.
 
 - The human ledger no longer records as the human's a message that the app sends by itself, such as one from
   another Claude session. They are recognised by their form (they start with a tag with a hyphen in its name), not by
   a list. An entry recorded this way before stays in the ledger: do not cite it as an approval (spec 0010, HL-35, HL-36).
+- To see whether a project has any, look in its `memory/human-ledger.jsonl` for entries whose `source` is `prompt` and whose
+  text starts with a tag such as `<cross-session-message` or `<scheduled-task`.
+- Answers to questions were not affected. If you type an approval and the agent does not say that it was recorded, have it ask
+  you with the input tool.
 
 ## 0.7.6 — 2026-12-25
 

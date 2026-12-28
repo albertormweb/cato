@@ -618,3 +618,17 @@ summary: The filter skips both real false entries and all 218 cross-session mess
 artifacts: [specs/0010-messages-from-other-sessions.md, tooling/human_ledger.py, tooling/test_human_ledger.py, TECH-DEBT.md, CHANGELOG.md]
 next_action: Copy the two low findings to TECH-DEBT.md under spec 0010, unaccepted, and list them in the closing message. Tell the human about the second false entry.
 ```
+
+### 2026-12-28, no spec (release 0.7.7), reviewer, 1e00a99..c16f23d
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=0
+summary: The 0.7.7 entry matches the real diff since v0.7.6, and no place states the old version as current.
+  Fresh install and updates from 0.7.4 work on scratch clones of the three projects; boc needs the documented config.md merge.
+  All 10 tooling test files pass (345 tests collected); tooling/check.py has no command configured here.
+artifacts: [CHANGELOG.md, .framework-version, README.md, TECH-DEBT.md, PLANNING.md, docs/VALIDATION.md, tooling/human_ledger.py]
+next_action: Append this HANDOFF to memory/agent-log.md. Merging to master needs the human's explicit approval for this release; use a merge commit, not a squash, and tag v0.7.7 after it.
+```
