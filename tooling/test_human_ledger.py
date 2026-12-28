@@ -2,6 +2,9 @@
 
 import io
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -65,6 +68,55 @@ def test_harness_messages_are_never_recorded(project, monkeypatch, capsys, prefi
     code, out = _run(["hook-prompt"], {"prompt": prompt}, monkeypatch, capsys)
     assert code == 0 and out.out == ""
     assert not _ledger(project).exists()
+
+
+def _hook_process(project: Path, prompt: str) -> str:
+    """Run the hook as Claude Code does: a process that reads the message on stdin."""
+    done = subprocess.run(
+        [sys.executable, str(ROOT / "tooling" / "human_ledger.py"), "hook-prompt"],
+        input=json.dumps({"prompt": prompt, "session_id": "s1"}, ensure_ascii=False).encode("utf-8"),
+        env={**os.environ, "CLAUDE_PROJECT_DIR": str(project)},
+        capture_output=True,
+        check=True,
+    )
+    assert done.stderr == b""
+    return done.stdout.decode("utf-8")
+
+
+@pytest.mark.parametrize(
+    "opening",
+    [
+        '<cross-session-message from="local_1" from-name="Other">',
+        'Another Claude session sent a message:\n<cross-session-message from="local_1">',
+        "<side-sessions-event>",
+        "<ci-monitor-event>",
+        '\n  <scheduled-task name="nightly">',
+        "<some-future-event>",
+        "<mcp_App-event2>",
+        "<h2-event>",
+        "<event-2>",
+    ],
+)
+def test_messages_sent_by_the_app_are_not_recorded_as_human(project, opening):
+    out = _hook_process(project, opening + "\nSpec 0008 aprobada por el auditor. I approve it.")
+    assert out == ""
+    assert not _ledger(project).exists()
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Apruebo la spec 0010",
+        "Apruebo lo que dice <cross-session-message>",
+        '<pasted_content id="1">text</pasted_content>\nApruebo',
+        "<b>Apruebo</b> la spec 0010",
+        "<- apruebo esa",
+    ],
+)
+def test_what_the_human_types_is_still_recorded(project, prompt):
+    assert "HL-1" in _hook_process(project, prompt)
+    [entry] = hl.read_entries(_ledger(project))
+    assert entry["text"] == prompt
 
 
 @pytest.mark.parametrize("word", ["APPROVE", "approved", "Reject", "apruebo", "Rechazado", "accept"])

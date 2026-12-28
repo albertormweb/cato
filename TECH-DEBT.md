@@ -24,6 +24,12 @@ full rewrite pass as OK.
 `verify --transcripts` compares typed messages with Claude Code's transcript, but only
 warns, and skips the answers to questions, which are what usually approves a spec.
 
+**Three limits of the ledger's filter** (`specs/0010-messages-from-other-sessions.md`, "Known limits"). It accepts one fixed
+sentence before the tag of a message from another session, which the app could reword. It does not recognise the
+text in brackets that the app puts before some task notifications, if it ever reached the hook. And it skips a
+whole message that starts with a `<system-reminder>`, even if the human typed something after it; whether the hook
+ever receives that has not been checked.
+
 **The Stop hook gives up quietly.** After its limit of blocks it writes its message and
 exits 0. Whether Claude Code shows that message to anyone has not been checked in a live
 session; the failure is in `.claude/.check-state.json`.
@@ -137,6 +143,14 @@ rests on, not every wording.
 - An `auditor` entry of the log without a `status:` line has no defined treatment: nobody can tell whether it is the
   last APPROVE (Once Mítico 0002 and 0003 have one each).
 - The test does not notice if someone other than the human could accept a text that cannot be recovered.
+
+### Spec 0010, low findings (auditor, unaccepted)
+
+- The limit about messages that start with a `<system-reminder>` is described as hypothetical, but one case fits it: in
+  another project, on 2026-12-25, an approval typed after such a block is in the transcript and not in the ledger. The
+  cause is not proven: the hook may not have been active yet. The old filter behaved the same.
+- The spec names one false entry; there is a second one, HL-2 of Radar Canarias (2026-12-28), an automatic
+  `<scheduled-task>` message. No citation of it was found. The new filter covers it.
 
 ## v0.4 and earlier (historical)
 
