@@ -5,9 +5,9 @@
 ## Now
 
 - `specs/0012-release-notice-low-findings.md`, the low findings of 0011: size M, APPROVED (HL-41), reviewer PASS,
-  auditor APPROVE. Not released yet.
+  auditor APPROVE. It is in Cato 0.8.0.
 - `specs/0011-project-releases.md`, projects that use Cato version what they publish: size M, APPROVED (HL-39),
-  reviewer PASS, auditor APPROVE. Not released yet.
+  reviewer PASS, auditor APPROVE. It is in Cato 0.8.0.
 - `specs/0010-messages-from-other-sessions.md`, messages from other sessions recorded as the human's: size M,
   APPROVED (HL-35, HL-36), reviewer PASS on round 2, auditor APPROVE. It is in Cato 0.7.7.
 - `specs/0009-text-only-list-in-the-log.md`, the four low findings left by 0008: size M, APPROVED (HL-32), reviewer

@@ -687,3 +687,16 @@ summary: APPROVE. Acceptance checks hold and fail on the old code; all 16 mutati
 artifacts: [tooling/check.py, tooling/test_releases.py, specs/0012-release-notice-low-findings.md]
 next_action: Add the second low defect to TECH-DEBT.md under spec 0012, log this HANDOFF, close the spec, and ask the human before merging.
 ```
+
+### 2026-12-28, no spec (release 0.8.0), reviewer, 393801f..c4fa601
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The 0.8.0 entry is true against v0.7.7..release-0.8.0. Fresh install and updates from 0.7.7 and 0.7.4 work on scratch copies; 375 tests pass.
+  One low: docs/VALIDATION.md:9 still says 331 passed.
+artifacts: [CHANGELOG.md, docs/VALIDATION.md, .framework-version, README.md, TECH-DEBT.md, PLANNING.md, .claude/flow.md, tooling/check.py]
+next_action: Copy the low finding to TECH-DEBT.md, unaccepted, or correct the count to 375; list it in the closing message. Merging to master and tagging need the human's approval.
+```
