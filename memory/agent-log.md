@@ -645,3 +645,17 @@ Low: false notice for commits in an unmerged later tag; nested tests count; vers
 artifacts: [tooling/check.py, tooling/test_releases.py, .claude/flow.md, tooling/README.md, README.md, specs/0011-project-releases.md]
 next_action: Copy the four low findings to TECH-DEBT.md under 0011, unaccepted, log this HANDOFF and run the auditor. If you fix any in code instead, send it back to the reviewer first.
 ```
+
+### 2026-12-28, spec 0011, auditor, 43570e0..306a3a1
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=7
+summary: APPROVE. Betmaths gives 44 at 338b9a8 and nothing once v2.1.0 is tagged; Radar gives none with its not_application.
+  A real update on clones of the three projects keeps check.json and does not add to the count. HL-39 is applied in full.
+  text-only=0 (size M, category not applied). Three low findings and the squash case are not yet in TECH-DEBT.md.
+artifacts: [specs/0011-project-releases.md, tooling/check.py, tooling/test_releases.py, .claude/flow.md, memory/adr/0002-projects-version-what-they-publish.md]
+next_action: Log this HANDOFF, add findings 2, 3, 7 and the squash case of 1 to TECH-DEBT.md under 0011, unaccepted, and list all the low findings in the closing message. Merging to master still needs the human's explicit approval.
+```
