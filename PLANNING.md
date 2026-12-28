@@ -42,3 +42,4 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0010-messages-from-other-sessions.md` | PENDING_APPROVAL | 2026-12-28 | the fix of the ledger's filter |
