@@ -632,3 +632,16 @@ summary: The 0.7.7 entry matches the real diff since v0.7.6, and no place states
 artifacts: [CHANGELOG.md, .framework-version, README.md, TECH-DEBT.md, PLANNING.md, docs/VALIDATION.md, tooling/human_ledger.py]
 next_action: Append this HANDOFF to memory/agent-log.md. Merging to master needs the human's explicit approval for this release; use a merge commit, not a squash, and tag v0.7.7 after it.
 ```
+
+### 2026-12-28, spec 0011, reviewer, 43570e0..306a3a1
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=4
+summary: Goal met. All 18 acceptance cases fail on the old code and pass now; the full suite passes; Betmaths gives 44 and Radar none.
+Low: false notice for commits in an unmerged later tag; nested tests count; version_file never checked; README walkthrough lacks the release step.
+artifacts: [tooling/check.py, tooling/test_releases.py, .claude/flow.md, tooling/README.md, README.md, specs/0011-project-releases.md]
+next_action: Copy the four low findings to TECH-DEBT.md under 0011, unaccepted, log this HANDOFF and run the auditor. If you fix any in code instead, send it back to the reviewer first.
+```

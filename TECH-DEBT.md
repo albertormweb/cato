@@ -387,3 +387,13 @@ pool out of the rivals without asking (against K1); v07 0/5. Reviewers failed 2/
 runs for tests that let human decisions break silently. See
 `benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3.md`. Open: the oracle should
 check every human answer, not only the visible goal (same lesson as C2).
+
+## Spec 0011, low findings (unaccepted)
+
+- `release_notice` in `tooling/check.py` leaves out only the version tags already merged into the publishing branch. A commit that is on
+  that branch and in a later tag of another one (a hotfix carried to `develop` and tagged there, as Radar tags) is
+  announced as without a version until that branch is merged. `tooling/README.md` says "in no `v<number>` tag".
+- Tests outside the top-level `tests/` (`web/tests/`, `test/`, `src/test_b.py`) count as changes of the application. Patterns
+  such as `"*/tests/*"` work in `not_application`, but no document says so.
+- `version_file` is never checked: if it is missing or does not exist, nothing says so.
+- `README.md`, "What a task looks like", does not mention the release.
