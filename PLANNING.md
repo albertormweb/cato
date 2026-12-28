@@ -44,5 +44,7 @@
 Artifacts waiting on a human decision. Only the human moves an entry from
 `PENDING_APPROVAL` to `APPROVED`, citing the ledger entry.
 
+- `specs/0012-release-notice-low-findings.md`, size M: the low findings of 0011. Failing checks written; D1 to D3 are open.
+
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|

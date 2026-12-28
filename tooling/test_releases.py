@@ -180,3 +180,80 @@ def test_the_flow_states_the_rule_and_keeps_it_short():
         '`"releases": false`: no versions here. No `releases`: ask the human before that merge',
     ):
         assert sentence in text, f"the rule no longer says: {sentence}"
+
+
+pending = pytest.mark.xfail(strict=True, reason="spec 0012, not built yet")
+
+
+@pending
+def test_what_a_tag_of_another_branch_contains_has_a_version(repo):
+    _change(repo, "app/main.py")
+    _git(repo, "switch", "-qc", "develop")
+    _change(repo, "app/other.py")
+    _git(repo, "tag", "v1.1")
+    _git(repo, "switch", "-q", "main")
+    assert _notice(repo) is None
+    _change(repo, "app/main.py")
+    assert "1 commit on main changes the application since v1.0 " in _notice(repo)
+
+
+@pending
+def test_tests_do_not_count_wherever_they_are(repo):
+    for path in ("web/tests/a.py", "test/a.py", "web/src/__tests__/a.js", "app/test_a.py", "app/a_test.py",
+                 "web/a.test.ts", "web/a.spec.js"):
+        _change(repo, path)
+    assert _notice(repo) is None
+    _change(repo, "app/latest_news.py")
+    _change(repo, "app/contest/a.py")
+    assert "2 commits" in _notice(repo)
+
+
+@pending
+@pytest.mark.parametrize("version_file", [None, 3, "", "app/missing.py", "app"])
+def test_a_version_file_that_is_not_there_is_said(repo, version_file):
+    releases = {k: v for k, v in RELEASES.items() if k != "version_file"}
+    if version_file is not None:
+        releases["version_file"] = version_file
+    _configure(repo, releases)
+    assert "version_file" in _notice(repo)
+
+
+@pending
+def test_the_final_version_is_named_not_its_candidate(repo):
+    _git(repo, "tag", "v1.1-rc1")
+    _git(repo, "tag", "v1.1")
+    _change(repo, "app/main.py")
+    assert "since v1.1 " in _notice(repo)
+
+
+def test_every_version_counts_not_only_the_newest(repo):
+    """Two versions on separate branches, both merged: neither contains the other."""
+    for branch, tag in (("a", "v1.1"), ("b", "v2.0")):
+        _git(repo, "switch", "-qc", branch, "v1.0")
+        _change(repo, f"app/{branch}.py")
+        _git(repo, "tag", tag)
+    _git(repo, "switch", "-q", "main")
+    for branch in ("a", "b"):
+        _git(repo, "merge", "-q", "--no-ff", "--no-edit", branch)
+    assert _notice(repo) is None
+
+
+def test_a_merge_that_settles_a_conflict_does_not_count(repo):
+    _git(repo, "switch", "-qc", "feature")
+    (repo / "app/version.py").write_text("feature\n")
+    _git(repo, "commit", "-qam", "feature")
+    _git(repo, "switch", "-q", "main")
+    (repo / "app/version.py").write_text("main\n")
+    _git(repo, "commit", "-qam", "main")
+    subprocess.run(["git", "merge", "-q", "feature"], cwd=repo, capture_output=True)
+    (repo / "app/version.py").write_text("both\n")
+    _git(repo, "commit", "-qam", "merge")
+    assert "2 commits" in _notice(repo)
+
+
+def test_a_failing_check_still_gives_the_notice(repo):
+    _change(repo, "app/main.py")
+    _configure(repo, command=(sys.executable, "-c", "raise SystemExit(1)"))
+    out = subprocess.run([sys.executable, "tooling/check.py"], cwd=repo, capture_output=True, text=True)
+    assert out.returncode == 1 and "CHECK FAIL" in out.stdout
+    assert "Release notice: 1 commit " in out.stdout
