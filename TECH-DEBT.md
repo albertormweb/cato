@@ -24,6 +24,11 @@ full rewrite pass as OK.
 `verify --transcripts` compares typed messages with Claude Code's transcript, but only
 warns, and skips the answers to questions, which are what usually approves a spec.
 
+**Two limits of the ledger's filter** (`specs/0010-messages-from-other-sessions.md`, "Known limits"). It accepts one fixed
+sentence before the tag of a message from another session, which the app could reword. And it skips a
+whole message that starts with a `<system-reminder>`, even if the human typed something after it; whether the hook
+ever receives that has not been checked.
+
 **The Stop hook gives up quietly.** After its limit of blocks it writes its message and
 exits 0. Whether Claude Code shows that message to anyone has not been checked in a live
 session; the failure is in `.claude/.check-state.json`.

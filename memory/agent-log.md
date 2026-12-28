@@ -579,3 +579,16 @@ summary: The 0.7.6 entry matches the real diff, and its config.md steps leave a 
 artifacts: [CHANGELOG.md, TECH-DEBT.md, <scratch>/rev076]
 next_action: Nothing blocks. Copy the low findings to TECH-DEBT.md, or correct them before release (CHANGELOG:42-43 first, because people will follow it), and list them in the closing message.
 ```
+
+### 2026-12-28, spec 0010, reviewer, 2352211..875273b
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=3
+summary: The filter works: 6 checks fail before the change, and the full suite passes after it. Blocking: HL-35 says the human applies the change, the writer applied it, and no ledger entry covers that.
+  Low: names with digits, uppercase or underscores are missed; the fixed prefix is undocumented; TECH-DEBT.md is in scope but untouched.
+artifacts: [specs/0010-messages-from-other-sessions.md, tooling/human_ledger.py, tooling/test_human_ledger.py]
+next_action: Ask the human with the input tool to confirm that the writer applied the patch, and cite the new HL entry in the spec. Then fix the low findings or copy them to TECH-DEBT.md, and send it back to the reviewer. Any edit to tooling/human_ledger.py needs the same recorded permission.
+```

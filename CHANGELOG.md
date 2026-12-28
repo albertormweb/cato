@@ -32,7 +32,7 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 
 - The human ledger no longer records as the human's a message that the app sends by itself, such as one from
   another Claude session. They are recognised by their form (they start with a tag with a hyphen in its name), not by
-  a list. An entry recorded this way before stays in the ledger: do not cite it as an approval (spec 0010, HL-35).
+  a list. An entry recorded this way before stays in the ledger: do not cite it as an approval (spec 0010, HL-35, HL-36).
 
 ## 0.7.6 — 2026-12-25
 

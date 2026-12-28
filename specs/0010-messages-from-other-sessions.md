@@ -44,8 +44,9 @@ Checked on 2026-12-28 at Cato `2352211`.
 Decided by the human in HL-35: 1 (a), and in 2 the human applies the change. Afterwards, on
 2026-12-28, the human saw the patch and the command and asked the writer in the chat to run it
 ("Ejecutalo tu"), so the writer applied it. The hook did not record that message, because it has no
-decision word: there is no ledger entry for it. The guard did not stop the command, because its text names only the
-patch file.
+decision word; the human confirmed it in HL-36. The guard did not stop the command, because its text names only the
+patch file. In HL-36 the human also let the writer make the second change to that file: names with digits,
+uppercase or underscores count too, if they have a hyphen.
 
 1. **How to recognise these messages.** (a) By their form: any message that starts with a tag
    whose name has a hyphen, known or not. A new kind of automatic message is covered without
@@ -56,7 +57,11 @@ patch file.
    writer prepares the change and tries it on a copy; the human applies it with one command. Lean:
    that, without going around the guard.
 
-## Known limit
+## Known limits
+
+In the transcripts, messages from other sessions have a sentence before the tag, "Another Claude session sent a
+message:". In HL-17 the hook received the message without it. The filter accepts that exact sentence in
+case it arrives: if it does and the app changes its wording, those messages would be recorded again.
 
 A message that starts with a `<system-reminder>` block is skipped whole, as before. In the
 transcripts the app puts that block before some messages that the human typed. Whether the hook
@@ -68,7 +73,7 @@ safe side, and answers to questions are not affected.
 In `tooling/test_human_ledger.py`, running the hook as a process with the message on stdin and
 looking at the ledger file:
 
-- `test_messages_sent_by_the_app_are_not_recorded_as_human`: six openings, one of them invented.
+- `test_messages_sent_by_the_app_are_not_recorded_as_human`: seven openings, two of them invented.
   Fails before the change.
 - `test_what_the_human_types_is_still_recorded`: five messages, among them a pasted text followed
   by an approval and one that mentions the tag in the middle. Passes before and after.

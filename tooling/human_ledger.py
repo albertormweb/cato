@@ -64,9 +64,10 @@ GENESIS = "0" * 64
 # UserPromptSubmit but were not typed by the human, so they are never recorded,
 # whatever words they contain. They are recognised by their form, a leading tag
 # with a hyphen in its name, because a list of names goes out of date and then
-# records them as the human's.
+# records them as the human's. The fixed sentence is how the app introduces a
+# message from another session in its transcripts.
 HARNESS_MESSAGE = re.compile(
-    r"^\s*(Another Claude session sent a message:\s*)?<[a-z]+(-[a-z]+)+\b"
+    r"^\s*(Another Claude session sent a message:\s*)?<[A-Za-z]\w*-\w"
 )
 
 DECISION_WORDS = re.compile(
