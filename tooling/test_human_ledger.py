@@ -93,6 +93,8 @@ def _hook_process(project: Path, prompt: str) -> str:
         '\n  <scheduled-task name="nightly">',
         "<some-future-event>",
         "<mcp_App-event2>",
+        "<h2-event>",
+        "<event-2>",
     ],
 )
 def test_messages_sent_by_the_app_are_not_recorded_as_human(project, opening):

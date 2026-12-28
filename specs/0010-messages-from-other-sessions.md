@@ -1,6 +1,6 @@
 ---
 size: M
-status: APPROVED (HL-35)
+status: APPROVED (HL-35, HL-36)
 ---
 
 # 0010 — A message from another session is not a human decision
@@ -63,6 +63,10 @@ In the transcripts, messages from other sessions have a sentence before the tag,
 message:". In HL-17 the hook received the message without it. The filter accepts that exact sentence in
 case it arrives: if it does and the app changes its wording, those messages would be recorded again.
 
+The app also puts a text in brackets, "[SYSTEM NOTIFICATION - NOT USER INPUT]", before some
+`<task-notification>` messages that it sends to the model. The filter does not recognise it. There is no sign that the
+hook receives it: in the transcripts the message starts with the tag, and no ledger entry has it.
+
 A message that starts with a `<system-reminder>` block is skipped whole, as before. In the
 transcripts the app puts that block before some messages that the human typed. Whether the hook
 receives it is not known. If it does, an approval typed there is not recorded: it fails on the
@@ -73,7 +77,7 @@ safe side, and answers to questions are not affected.
 In `tooling/test_human_ledger.py`, running the hook as a process with the message on stdin and
 looking at the ledger file:
 
-- `test_messages_sent_by_the_app_are_not_recorded_as_human`: seven openings, two of them invented.
+- `test_messages_sent_by_the_app_are_not_recorded_as_human`: nine openings, four of them invented.
   Fails before the change.
 - `test_what_the_human_types_is_still_recorded`: five messages, among them a pasted text followed
   by an approval and one that mentions the tag in the middle. Passes before and after.

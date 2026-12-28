@@ -592,3 +592,16 @@ summary: The filter works: 6 checks fail before the change, and the full suite p
 artifacts: [specs/0010-messages-from-other-sessions.md, tooling/human_ledger.py, tooling/test_human_ledger.py]
 next_action: Ask the human with the input tool to confirm that the writer applied the patch, and cite the new HL entry in the spec. Then fix the low findings or copy them to TECH-DEBT.md, and send it back to the reviewer. Any edit to tooling/human_ledger.py needs the same recorded permission.
 ```
+
+### 2026-12-28, spec 0010, reviewer (round 2), 2352211..01f229a
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=3
+summary: All four round 1 findings are closed, HL-36 covers both edits to the script, and 343 tests pass; tooling/check.py has no command configured here. The six original app-message checks fail before the change.
+  Low: no test for a digit before the hyphen or right after it; the spec status cites only HL-35; the app's bracketed notification preface is missing from the known limits.
+artifacts: [specs/0010-messages-from-other-sessions.md, tooling/human_ledger.py, tooling/test_human_ledger.py, TECH-DEBT.md, <scratch>/rev0010/mut.py, <scratch>/rev0010/rx.py, <scratch>/rev0010/notif.py]
+next_action: Append this HANDOFF to memory/agent-log.md as round 2, copy L1 to L3 to TECH-DEBT.md under 0010 (unaccepted) or fix them before the auditor, and launch the auditor. Merging to master needs the human's approval.
+```
