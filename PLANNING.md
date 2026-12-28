@@ -4,6 +4,8 @@
 
 ## Now
 
+- `specs/0011-project-releases.md`, projects that use Cato version what they publish: size M, APPROVED (HL-39), built,
+  waiting for the checks. Not released yet.
 - `specs/0010-messages-from-other-sessions.md`, messages from other sessions recorded as the human's: size M,
   APPROVED (HL-35, HL-36), reviewer PASS on round 2, auditor APPROVE. It is in Cato 0.7.7.
 - `specs/0009-text-only-list-in-the-log.md`, the four low findings left by 0008: size M, APPROVED (HL-32), reviewer
@@ -38,9 +40,6 @@
 ## Blocked
 
 ## Pending approval
-
-- `specs/0011-project-releases.md`, size M: projects that use Cato version what they publish. Failing checks written
-  (`tooling/test_releases.py`); D1 to D4 are open.
 
 Artifacts waiting on a human decision. Only the human moves an entry from
 `PENDING_APPROVAL` to `APPROVED`, citing the ledger entry.

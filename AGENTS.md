@@ -43,6 +43,11 @@ checks of the same spec since its last approval. Keep their text in
    rejects if one is missing or uncorrected. Those that the approving auditor
    finds are corrected afterwards and listed when closing as not checked again.
 
+6. **Release**: a change of the application that merges into the branch that
+   publishes carries a version: the number and its `CHANGELOG.md` entry before
+   the merge, the tag after it. The rule is section 6 of `.claude/flow.md`; the
+   project's branch and version file are under `releases` in `.claude/check.json`.
+
 ## When nobody answers
 
 If the human gives no decision on the spec, its open decisions or an

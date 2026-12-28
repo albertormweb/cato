@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-39)
 ---
 
 # 0011 — Projects that use Cato version what they publish
@@ -20,7 +20,7 @@ what a project has set.
 ## Scope
 
 In: `.claude/flow.md` (a new section 6), `tooling/check.py` (the notice), `AGENTS.md`, `docs/FIRST-PROJECT.md`,
-`docs/ADOPT.md`, tests, `CHANGELOG.md`, state documents.
+`docs/ADOPT.md` and the documents that describe the flow, ADR 0002, tests, `CHANGELOG.md`, state documents.
 Out: the projects themselves (each one declares its own when it updates), deciding the number automatically, creating tags
 from a script, Cato's own releases, publishing the Cato version that brings this.
 
@@ -56,6 +56,8 @@ Checked on 2026-12-28. The projects were only read.
   not an error. No network: it uses the last `origin/<branch>` fetched.
 - **D4. An ADR.** (a) No: this spec keeps the reasons, the options and the approval, as with 0006 to 0010; (b) ADR 0002.
   Lean: (a). It would repeat this page, and projects do not receive Cato's ADRs.
+
+Decided by the human in HL-39: D1 (b), D2 (a), D3 (b) and D4 (b), an ADR.
 
 ## Proposed text
 
@@ -93,7 +95,7 @@ nor whether the size of the jump is right.
 
 ## Acceptance checks
 
-`tooling/test_releases.py`, expected failures until built. All but the last run `tooling/check.py` as a user would, in a
+`tooling/test_releases.py`, which failed before the change. All but the last run `tooling/check.py` as a user would, in a
 synthetic repository, and read what it prints:
 
 1. A change of the application on the publishing branch after the last tag gives the notice, with the count and the tag, and

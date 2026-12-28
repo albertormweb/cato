@@ -46,6 +46,11 @@ blocks only on new failures. If the tests only run in Docker, use
 `["docker", "compose", "exec", "-T", "<service>", "python", "-m", "pytest", "-q"]`
 and keep the containers up while you work.
 
+If the project publishes versions, add `releases` to the same file (`docs/FIRST-PROJECT.md`). Keep the
+number in one file, and make the others read it. Changes already published since the last tag show up in
+`python tooling/check.py` until a version covers them. Paths that are not the application, such as deployment
+scripts, go in `"not_application": ["scripts/deploy"]`.
+
 ## Before the first session
 
 - A local, untracked `.claude/settings.json` (plugins, permissions): move its content

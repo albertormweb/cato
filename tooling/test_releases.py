@@ -18,8 +18,6 @@ from test_project_update import CHECK, _release, _run, adopted  # noqa: F401 - a
 ROOT = Path(__file__).resolve().parents[1]
 RELEASES = {"branch": "main", "version_file": "app/version.py", "github_release": False}
 
-pending = pytest.mark.xfail(strict=True, reason="spec 0011, not built yet")
-
 
 def _git(repo, *args):
     return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
@@ -70,7 +68,6 @@ def repo(tmp_path):
     return root
 
 
-@pending
 def test_published_changes_without_a_version_are_announced_until_tagged(repo):
     assert _notice(repo) is None
     _change(repo, "app/main.py")
@@ -81,7 +78,6 @@ def test_published_changes_without_a_version_are_announced_until_tagged(repo):
     assert _notice(repo) is None
 
 
-@pending
 def test_only_the_publishing_branch_counts(repo, tmp_path):
     _git(repo, "switch", "-qc", "feature")
     _change(repo, "app/main.py")
@@ -96,7 +92,6 @@ def test_only_the_publishing_branch_counts(repo, tmp_path):
     assert "1 commit " in _notice(clone)
 
 
-@pending
 def test_what_is_not_the_application_does_not_count(repo):
     _configure(repo, {**RELEASES, "not_application": ["scripts/deploy"]})
     for path in ("README.md", "app/notes.md", "docs/a.html", "tests/test_a.py", "specs/0001.md",
@@ -108,7 +103,6 @@ def test_what_is_not_the_application_does_not_count(repo):
     assert "1 commit " in _notice(repo)
 
 
-@pending
 def test_a_tag_on_a_branch_merged_later_counts(repo):
     _git(repo, "switch", "-qc", "develop")
     _change(repo, "app/main.py")
@@ -120,7 +114,6 @@ def test_a_tag_on_a_branch_merged_later_counts(repo):
     assert "v1.0.1" in _notice(repo)
 
 
-@pending
 def test_a_project_without_versions_or_without_the_setting_hears_nothing(repo):
     _change(repo, "app/main.py")
     assert _notice(repo)
@@ -129,7 +122,6 @@ def test_a_project_without_versions_or_without_the_setting_hears_nothing(repo):
         assert _notice(repo) is None
 
 
-@pending
 def test_a_tag_that_is_not_a_version_is_ignored(repo):
     _change(repo, "app/main.py")
     _git(repo, "tag", "vacation")
@@ -137,20 +129,17 @@ def test_a_tag_that_is_not_a_version_is_ignored(repo):
     assert "v1.0" in _notice(repo)
 
 
-@pending
 def test_without_any_version_yet_it_says_so(repo):
     _git(repo, "tag", "-d", "v1.0")
     assert "no version" in _notice(repo)
 
 
-@pending
 def test_it_also_speaks_without_a_check_command(repo):
     _configure(repo, command=())
     _change(repo, "app/main.py")
     assert "1 commit " in _notice(repo, passes=False)
 
 
-@pending
 @pytest.mark.parametrize("releases", [True, "main", [], {}, {"branch": 3}, {"branch": "missing"},
                                       {"branch": "--all"},
                                       {**RELEASES, "not_application": "scripts"}])
@@ -159,7 +148,6 @@ def test_a_setting_that_cannot_be_used_is_said_and_does_not_fail(repo, releases)
     assert "releases" in _notice(repo)
 
 
-@pending
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 def test_an_update_of_cato_keeps_the_setting_and_the_notice_works(cato, adopted):  # noqa: F811
     _configure(adopted)
@@ -175,7 +163,6 @@ def test_an_update_of_cato_keeps_the_setting_and_the_notice_works(cato, adopted)
     assert "1 commit " in _notice(adopted)
 
 
-@pending
 def test_the_flow_states_the_rule_and_keeps_it_short():
     flow = (ROOT / ".claude/flow.md").read_text(encoding="utf-8")
     section = flow.split("\n## 6. Release\n")[1].split("\n## ")[0]
