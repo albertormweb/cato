@@ -144,6 +144,14 @@ rests on, not every wording.
   last APPROVE (Once Mítico 0002 and 0003 have one each).
 - The test does not notice if someone other than the human could accept a text that cannot be recovered.
 
+### Spec 0010, low findings (auditor, unaccepted)
+
+- The limit about messages that start with a `<system-reminder>` is described as hypothetical, but one case fits it: in
+  another project, on 2026-12-25, an approval typed after such a block is in the transcript and not in the ledger. The
+  cause is not proven: the hook may not have been active yet. The old filter behaved the same.
+- The spec names one false entry; there is a second one, HL-2 of Radar Canarias (2026-12-28), an automatic
+  `<scheduled-task>` message. No citation of it was found. The new filter covers it.
+
 ## v0.4 and earlier (historical)
 
 "Míticos" and "Míticos FC" below are the project now called Once Mítico.

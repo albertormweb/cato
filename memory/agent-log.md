@@ -605,3 +605,16 @@ summary: All four round 1 findings are closed, HL-36 covers both edits to the sc
 artifacts: [specs/0010-messages-from-other-sessions.md, tooling/human_ledger.py, tooling/test_human_ledger.py, TECH-DEBT.md, <scratch>/rev0010/mut.py, <scratch>/rev0010/rx.py, <scratch>/rev0010/notif.py]
 next_action: Append this HANDOFF to memory/agent-log.md as round 2, copy L1 to L3 to TECH-DEBT.md under 0010 (unaccepted) or fix them before the auditor, and launch the auditor. Merging to master needs the human's approval.
 ```
+
+### 2026-12-28, spec 0010, auditor, 2352211..acc8b5a
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=2
+summary: The filter skips both real false entries and all 218 cross-session messages in local transcripts; no human decision is newly lost.
+  Checks fail before and pass after; 10 test files pass; HL-35 and HL-36 are applied; no ASSUMED. text-only=2
+artifacts: [specs/0010-messages-from-other-sessions.md, tooling/human_ledger.py, tooling/test_human_ledger.py, TECH-DEBT.md, CHANGELOG.md]
+next_action: Copy the two low findings to TECH-DEBT.md under spec 0010, unaccepted, and list them in the closing message. Tell the human about the second false entry.
+```
