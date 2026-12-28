@@ -67,7 +67,7 @@ human check against `TECH-DEBT.md`.
   well, adoption records the older commit and does not say so. The base of
   `.claude/config.md` could then be wrong, which matters for phase 2. No tagged
   release has two contents, but between two releases `master` says the older version with newer rules. After
-  that, `--to <version>` refuses the older one (0.7.4, 0.7.5 and 0.7.6 today) and asks for a commit.
+  that, `--to <version>` refuses the older one (0.7.4 to 0.7.7 today) and asks for a commit.
 - Imports inside an HTML comment in `CLAUDE.md` count as present.
 - On a case-insensitive disk, a rename only in case is seen in `.claude/` and `tooling/`,
   not elsewhere (`claude.md`, `specs/template.md`).

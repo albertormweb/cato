@@ -28,7 +28,9 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
-## Unreleased
+## 0.8.0 — 2026-12-28
+
+Two files change in projects since 0.7.7: `.claude/flow.md` and `tooling/check.py`.
 
 - Projects version what they publish (`.claude/flow.md`, "Release"): a change of the application carries a number and
   its `CHANGELOG.md` entry before the merge, and a tag after it (spec 0011, ADR 0002, HL-39).
@@ -36,6 +38,8 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
   `"releases": false` if it has no versions. Until it does, the agent asks before the first merge that publishes something.
 - `python tooling/check.py` says when the branch that publishes has changes of the application in no version tag, or when
   `releases` cannot be used. It does not change the result, and the Stop hook does not show it (`tooling/README.md`; spec 0012, HL-41).
+- After updating a project, add `releases` to its `.claude/check.json` and run the check once: what was published since the last tag shows
+  up until a version covers it. Keep the number in one file (`docs/ADOPT.md`, "Project check").
 
 ## 0.7.7 — 2026-12-28
 
