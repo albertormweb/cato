@@ -31,7 +31,7 @@ Checked on 2026-12-28. The projects were only read.
 | Claim | What the code shows | |
 |---|---|---|
 | Betmaths has 152 commits since v2.0 without a version | `git rev-list --count v2.0..origin/master` at `338b9a8`: 152; 110 without merges, 44 of those touch the application | confirmed |
-| Its number differs by place | `web/public_router.py:23` says v2.0; `api/main.py:354` and `pyproject.toml:7` say 0.1.0 | confirmed |
+| Its number differs by place | `src/beteando/web/public_router.py:23` says v2.0; `src/beteando/api/main.py:354` and `pyproject.toml:7` say 0.1.0 | confirmed |
 | It is only Betmaths | Radar Canarias: `app/main.py:78` says 3.5.4 and `pyproject.toml:3` says 2.3.4. Once Mítico: live, 0.1.0 and no tags | false: all three have some of it |
 | No rule of Cato mentions it | `.claude/flow.md` ends at "Close"; no `.claude/` file asks for a version of the project | confirmed |
 | `update.sh` respects what a project put in `config.md` | `tooling/project_update.py`, `compare`: if the project and Cato both changed it, it stops and is settled by hand (Radar, twice this month) | nuanced: nothing is lost, but every later change by Cato stops the update again |

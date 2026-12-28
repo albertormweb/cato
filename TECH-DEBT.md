@@ -144,21 +144,6 @@ rests on, not every wording.
   last APPROVE (Once Mítico 0002 and 0003 have one each).
 - The test does not notice if someone other than the human could accept a text that cannot be recovered.
 
-### Spec 0011, low findings (unaccepted)
-
-- `release_notice` in `tooling/check.py` leaves out only the version tags already merged into the publishing branch. A commit that is on
-  that branch and in a later tag of another one (a hotfix carried to `develop` and tagged there, as Radar tags) is
-  announced as without a version until that branch is merged. `tooling/README.md` says "in no `v<number>` tag". The same if a
-  branch is squashed after tagging its own commit.
-- Tests outside the top-level `tests/` (`web/tests/`, `test/`, `src/test_b.py`) count as changes of the application. Patterns
-  such as `"*/tests/*"` work in `not_application`, but no document says so.
-- `version_file` is never checked: if it is missing or does not exist, nothing says so.
-- `README.md`, "What a task looks like", does not mention the release.
-- With `v0.11.0-rc1` and `v0.11.0` both merged, the notice names the first. The count is right.
-- Four changes to `release_notice` or its printing survive `tooling/test_releases.py`: without `--no-merges`, without `--merged`,
-  leaving out only the newest tag, and printing it only when the check passes.
-- Two paths in the premises of the spec lack their folder, `src/beteando/`.
-
 ### Spec 0010, low findings (auditor, unaccepted)
 
 - The limit about messages that start with a `<system-reminder>` is described as hypothetical, but one case fits it: in

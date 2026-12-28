@@ -4,6 +4,8 @@
 
 ## Now
 
+- `specs/0012-release-notice-low-findings.md`, the low findings of 0011: size M, APPROVED (HL-41), built, waiting for
+  the checks. Not released yet.
 - `specs/0011-project-releases.md`, projects that use Cato version what they publish: size M, APPROVED (HL-39),
   reviewer PASS, auditor APPROVE. Not released yet.
 - `specs/0010-messages-from-other-sessions.md`, messages from other sessions recorded as the human's: size M,
@@ -43,8 +45,6 @@
 
 Artifacts waiting on a human decision. Only the human moves an entry from
 `PENDING_APPROVAL` to `APPROVED`, citing the ledger entry.
-
-- `specs/0012-release-notice-low-findings.md`, size M: the low findings of 0011. Failing checks written; D1 to D3 are open.
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|

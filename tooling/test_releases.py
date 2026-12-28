@@ -140,12 +140,15 @@ def test_it_also_speaks_without_a_check_command(repo):
     assert "1 commit " in _notice(repo, passes=False)
 
 
-@pytest.mark.parametrize("releases", [True, "main", [], {}, {"branch": 3}, {"branch": "missing"},
-                                      {"branch": "--all"},
-                                      {**RELEASES, "not_application": "scripts"}])
-def test_a_setting_that_cannot_be_used_is_said_and_does_not_fail(repo, releases):
+@pytest.mark.parametrize("releases, about", [
+    (True, "branch"), ("main", "branch"), ([], "branch"), ({}, "branch"), ({**RELEASES, "branch": 3}, "branch"),
+    ({**RELEASES, "branch": "missing"}, "no branch missing"), ({**RELEASES, "branch": "--all"}, "no branch --all"),
+    ({**RELEASES, "not_application": "scripts"}, "not_application"),
+    ({**RELEASES, "not_application": ["../outside"]}, "paths")])
+def test_a_setting_that_cannot_be_used_is_said_and_does_not_fail(repo, releases, about):
     _configure(repo, releases)
-    assert "releases" in _notice(repo)
+    notice = _notice(repo)
+    assert "`releases` in .claude/check.json cannot be used" in notice and about in notice
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
@@ -182,10 +185,6 @@ def test_the_flow_states_the_rule_and_keeps_it_short():
         assert sentence in text, f"the rule no longer says: {sentence}"
 
 
-pending = pytest.mark.xfail(strict=True, reason="spec 0012, not built yet")
-
-
-@pending
 def test_what_a_tag_of_another_branch_contains_has_a_version(repo):
     _change(repo, "app/main.py")
     _git(repo, "switch", "-qc", "develop")
@@ -197,7 +196,6 @@ def test_what_a_tag_of_another_branch_contains_has_a_version(repo):
     assert "1 commit on main changes the application since v1.0 " in _notice(repo)
 
 
-@pending
 def test_tests_do_not_count_wherever_they_are(repo):
     for path in ("web/tests/a.py", "test/a.py", "web/src/__tests__/a.js", "app/test_a.py", "app/a_test.py",
                  "web/a.test.ts", "web/a.spec.js"):
@@ -208,7 +206,6 @@ def test_tests_do_not_count_wherever_they_are(repo):
     assert "2 commits" in _notice(repo)
 
 
-@pending
 @pytest.mark.parametrize("version_file", [None, 3, "", "app/missing.py", "app"])
 def test_a_version_file_that_is_not_there_is_said(repo, version_file):
     releases = {k: v for k, v in RELEASES.items() if k != "version_file"}
@@ -218,7 +215,6 @@ def test_a_version_file_that_is_not_there_is_said(repo, version_file):
     assert "version_file" in _notice(repo)
 
 
-@pending
 def test_the_final_version_is_named_not_its_candidate(repo):
     _git(repo, "tag", "v1.1-rc1")
     _git(repo, "tag", "v1.1")

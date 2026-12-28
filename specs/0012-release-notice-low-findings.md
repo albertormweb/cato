@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-41)
 ---
 
 # 0012 — The low findings of the release notice
@@ -41,9 +41,11 @@ Out: the rule in `.claude/flow.md`, the projects, a release of Cato.
 - **D3. `version_file`.** (a) Missing, or not a file: the notice says that `releases` cannot be used; (b) only document that it
   is not checked. Lean: (a).
 
+Decided by the human in HL-41: D1 (a), D2 (a) and D3 (a).
+
 ## Acceptance checks
 
-`tooling/test_releases.py`, new cases as expected failures until built:
+`tooling/test_releases.py`, new cases, which failed before the change:
 
 1. A commit on the publishing branch that is in a version tag of another branch gives no notice, and a later one does.
 2. Tests in other folders, or with the usual names, do not count; `app/latest_news.py` and `app/contest/a.py` do.
