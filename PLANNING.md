@@ -39,6 +39,9 @@
 
 ## Pending approval
 
+- `specs/0011-project-releases.md`, size M: projects that use Cato version what they publish. Failing checks written
+  (`tooling/test_releases.py`); D1 to D4 are open.
+
 Artifacts waiting on a human decision. Only the human moves an entry from
 `PENDING_APPROVAL` to `APPROVED`, citing the ledger entry.
 
