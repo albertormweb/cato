@@ -58,6 +58,11 @@ with low findings only, and 5 of them were about a text. Since `specs/0008-text-
 kind does not block: in a trial on written cases, 4 or 5 of those 5 were let through in each run
 (`benchmarks/results/2026-12-25-text-only-findings.md`).
 
+Up to 2026-12-30, 48 checks in these two projects blocked with low findings only: 21 about the product or its data, 17 about a test alone
+and 10 about a text or a deployment step. Since `specs/0013-test-only-findings.md` a finding about a test alone does not block either: in a trial on
+written cases, 6 of 8 were let through in each run and none of the 12 that must block (`benchmarks/results/2026-12-31-test-only-findings.md`).
+Its effect on real tasks is not measured yet.
+
 ### Betmaths (`benchmarks/results/2026-12-17-betmaths-field.md`)
 
 Six real specs in Betmaths with the author as the human, through deploy to
