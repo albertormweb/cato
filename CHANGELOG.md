@@ -35,7 +35,8 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
   privacy, money, security or loss of data still block, and so do the low findings about the product (`.claude/config.md`, "Test-only
   findings"; spec 0013, HL-45).
 - If a project's "Critical areas" still says `<none yet>`, the agent proposes a list from its code and asks once, on the first M or L task (`.claude/flow.md`,
-  section 2; spec 0014, HL-45, HL-46).
+  section 2; spec 0014, HL-45, HL-46). From then on the project has its own `.claude/config.md`, so `--update` stops there each time that Cato changes
+  that file, and it is merged by hand as below.
 - The `reviewer` and the `auditor` confirm a security finding by reading, or with an ordinary test on the project's own local copy with invented data, and
   never by attacking a system. A high or medium one that they cannot confirm is marked "unconfirmed, needs a manual test" and blocks
   (`.claude/config.md`, "Security findings"). There is no list of failures to look for: in a trial, the reviewers found 8 of 8 without it.

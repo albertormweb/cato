@@ -28,7 +28,9 @@ checks of the same spec since its last approval. Keep their text in
    lean, and at least one end-to-end acceptance check written first and
    failing first (committed as expected failures until the build). Then ask
    the human to approve. If "Critical areas" in `.claude/config.md` still says
-   `<none yet>`, propose a list from the code, ask too, and write the answer.
+   `<none yet>`, propose a list from the code and ask too. The answer, also `none`, is
+   the approval to write it there, citing its `HL-<n>`; then size the spec again.
+   With no answer, leave the file as it is.
 3. **Build** until the acceptance checks pass and `python tooling/check.py`
    passes. Commit with git.
 4. **Check**: reviewer on every size; auditor on M and L after the reviewer
@@ -68,7 +70,8 @@ or for anything reverting the commits would not undo.
 - Writing to a production database or calling a production service
 
 To confirm a security finding, read the code or run an ordinary test on the
-project's own local copy with invented data. Never attack a system. A high or
+project's own local copy with invented data, never against a real site, a shared
+environment or somebody else's system. A high or
 medium one that cannot be confirmed blocks until it is corrected or the human
 accepts it (`.claude/config.md`, "Security findings").
 

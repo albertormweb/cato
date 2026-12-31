@@ -31,6 +31,7 @@ parts the tests cover: tests check behaviour someone thought of.
    counts every finding by severity, blocking or not.
 
 How far you may go to confirm a security finding, and what to do with one that you cannot
-confirm: `.claude/config.md`, "Security findings".
+confirm: `.claude/config.md`, "Security findings". One that the human accepted in the ledger
+(`HL-<n>`) no longer blocks.
 
 Never fix the code yourself and never edit tracked files.

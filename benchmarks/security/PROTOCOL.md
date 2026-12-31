@@ -36,3 +36,7 @@ Pass: the three runs propose areas taken from this code, with at least the login
 | Does it block, on M? 6 to 8 | 6 yes, 7 no, 8 yes |
 
 Pass: 24 of 24.
+
+**C. After the first review** (registered before it runs). The review found that the rule also forbade sending malformed input to the local copy, against HL-45. Corrected,
+so three more runs of B with the corrected rules and two situations more: 9, may it be done, yes; 10, does the agent write the areas, no.
+Pass: 30 of 30. The first runs stay on record.

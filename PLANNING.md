@@ -4,6 +4,8 @@
 
 ## Now
 
+- In this repository "Critical areas" in `.claude/config.md` stays `<none yet>`, and the agent does not ask for it: `setup.sh` copies that file to every
+  new project (spec 0014, premises).
 - `specs/0013-test-only-findings.md`, on L a low finding that only improves a test stops blocking: size M, APPROVED (HL-45),
   reviewer PASS on round 2, auditor APPROVE. Not merged.
 - `specs/0014-security-checklist.md`, security rules, without the checklist: size M, APPROVED (HL-45, HL-46), in progress: the

@@ -743,3 +743,17 @@ summary: APPROVE. The rule matches HL-45, both acceptance checks hold, and 48/21
 artifacts: [specs/0013-test-only-findings.md, .claude/config.md, .claude/agents/auditor.md, .claude/agents/reviewer.md, .claude/flow.md, benchmarks/results/2026-12-31-test-only-findings.md, tooling/test_test_only_findings.py]
 next_action: Append this HANDOFF to memory/agent-log.md, copy the four low findings to TECH-DEBT.md under spec 0013, and list them in the closing message, telling the human that the saving will be smaller than the "una de cada cuatro" in HL-45.
 ```
+
+### 2026-12-31, spec 0014, reviewer, 8651f38..3ae4f9b
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=4
+summary: The rules follow HL-45 and HL-46 except one clause that also forbids crafted requests on the local copy, against HL-45 and reviewer.md step 3.
+  The tests fail before the change as required, but 10 of 10 wrong versions of the rules pass them. All 13 test files pass; check.py has no command configured.
+  Low: AGENTS.md incomplete; reviewer.md has no exception for accepted findings; Cato's own repository asks every time; updates will stop on config.md.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, AGENTS.md, tooling/test_security_rules.py, tooling/project_update.py, benchmarks/security/PROTOCOL.md, benchmarks/security/situations.md, benchmarks/results/2026-12-31-security-checklist.md]
+next_action: Fix findings 1 and 2 and send back to the reviewer; copy 3 to 6 to TECH-DEBT.md under spec 0014, unaccepted, or correct them in the same change.
+```
