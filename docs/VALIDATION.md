@@ -128,5 +128,5 @@ bugs (fixed) and led to the severity rule.
   One of them was a real production defect, pre-existing and outside the diff (a
   database error in one league lost the whole ingestion); it went to
   `TECH-DEBT.md` and spec 0014 fixed it. No low finding in a diff was found to escape
-  as a real bug. The exception for texts on L has not been used in a real task yet.
+  as a real bug. The exception for texts on L has been used in real tasks (Radar Canarias 0009, for example), but its effect has not been measured.
 - Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).

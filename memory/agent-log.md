@@ -785,3 +785,16 @@ text-only=0 test-only=1
 artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, AGENTS.md, tooling/test_security_rules.py, benchmarks/results/2026-12-31-security-checklist.md]
 next_action: Run the ledger's verify command, then close the task and list the low finding (already in TECH-DEBT.md) in the closing message. Merging needs the human's approval.
 ```
+
+### 2026-12-31, no spec (release 0.9.0), reviewer, f55b431..e6e0a8b
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The 0.9.0 entry matches v0.8.0..HEAD, no old version is stated as current, and 399 tests pass. Setup and updates from 0.8.0, 0.7.6 and 0.7.4 work,
+  also with own "Critical areas" (0.8.0 and 0.7.4). One low: docs/VALIDATION.md:131 says the text exception on L was never used in a real task; it was (Radar Canarias 0009).
+artifacts: [CHANGELOG.md, .framework-version, README.md, TECH-DEBT.md, docs/VALIDATION.md, ../proyecto-boc/memory/agent-log.md]
+next_action: Append this HANDOFF to memory/agent-log.md. Copy the low finding to TECH-DEBT.md, unaccepted, or correct the sentence, and list it in the closing message. Merging to master, the tag v0.9.0 and any GitHub release still need the human's explicit approval.
+```
