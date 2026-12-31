@@ -700,3 +700,88 @@ summary: The 0.8.0 entry is true against v0.7.7..release-0.8.0. Fresh install an
 artifacts: [CHANGELOG.md, docs/VALIDATION.md, .framework-version, README.md, TECH-DEBT.md, PLANNING.md, .claude/flow.md, tooling/check.py]
 next_action: Copy the low finding to TECH-DEBT.md, unaccepted, or correct the count to 375; list it in the closing message. Merging to master and tagging need the human's approval.
 ```
+
+### 2026-12-31, spec 0013, reviewer, 6047e56..4d5396c
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=3
+summary: The rule matches D1-D3 and all test files pass. A missing test-only=<n> counts as 0 for the auditor, so a finding can be lost.
+The tests stay green with the auditor's check of test-only findings removed. HL-45 not verified in the ledger.
+artifacts: [.claude/agents/auditor.md, .claude/config.md, .claude/flow.md, tooling/test_test_only_findings.py, <scratch>/mut.py]
+next_action: Fix findings 1 and 2 and send back to the reviewer; copy 3, 4 and 5 to TECH-DEBT.md under spec 0013, or correct them in the same change.
+```
+
+(Personal absolute paths shortened; the rest is word for word.)
+
+### 2026-12-31, spec 0013, reviewer (round 2), 6047e56..65a1e24
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: All five round 1 findings are closed; 22 of 28 mutations caught, the 6 survivors are on secondary sentences. HL-45 read, ledger verifies (45 entries).
+  12 of 13 test files pass; tooling/test_human_ledger.py not run (guard hook refuses it, file unchanged). check.py has no command configured.
+  Low: a few sentences unpinned in the tests; auditor.md unclear for product or text findings in HANDOFFs without test-only=<n>.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, .claude/agents/reviewer.md, AGENTS.md, CHANGELOG.md, tooling/test_test_only_findings.py, tooling/test_text_only_findings.py]
+next_action: Log this HANDOFF, copy the two low findings to TECH-DEBT.md under spec 0013, unaccepted, and launch the auditor. If you correct them instead, send the change back to the reviewer first.
+```
+
+### 2026-12-31, spec 0013, auditor, 6047e56..10c1c41
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=4
+summary: APPROVE. The rule matches HL-45, both acceptance checks hold, and 48/21/17/12 reproduce from the logs.
+  Low: the expected saving ignores D2's exclusions (1 or 2 of 12 recent checks, not 3); "money" undefined; docs omit the limits; trial without margin.
+  text-only=0 test-only=0 (size M, not applicable)
+artifacts: [specs/0013-test-only-findings.md, .claude/config.md, .claude/agents/auditor.md, .claude/agents/reviewer.md, .claude/flow.md, benchmarks/results/2026-12-31-test-only-findings.md, tooling/test_test_only_findings.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the four low findings to TECH-DEBT.md under spec 0013, and list them in the closing message, telling the human that the saving will be smaller than the "una de cada cuatro" in HL-45.
+```
+
+### 2026-12-31, spec 0014, reviewer, 8651f38..3ae4f9b
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=4
+summary: The rules follow HL-45 and HL-46 except one clause that also forbids crafted requests on the local copy, against HL-45 and reviewer.md step 3.
+  The tests fail before the change as required, but 10 of 10 wrong versions of the rules pass them. All 13 test files pass; check.py has no command configured.
+  Low: AGENTS.md incomplete; reviewer.md has no exception for accepted findings; Cato's own repository asks every time; updates will stop on config.md.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, AGENTS.md, tooling/test_security_rules.py, tooling/project_update.py, benchmarks/security/PROTOCOL.md, benchmarks/security/situations.md, benchmarks/results/2026-12-31-security-checklist.md]
+next_action: Fix findings 1 and 2 and send back to the reviewer; copy 3 to 6 to TECH-DEBT.md under spec 0014, unaccepted, or correct them in the same change.
+```
+
+### 2026-12-31, spec 0014, reviewer (round 2), 8651f38..9d69cb4
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: All six round 1 findings are closed; the final tests fail against the rules at f025c46 (8 of 9, the ninth is a guard) and catch 19 of 23 wrong versions.
+  12 of 13 test files pass; tooling/test_human_ledger.py not run (guard hook). check.py has no command configured.
+  Low: the "as user A" example and the start of the reviewer's pointer are not pinned by the tests.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, AGENTS.md, CHANGELOG.md, PLANNING.md, tooling/test_security_rules.py, benchmarks/security/PROTOCOL.md, benchmarks/results/2026-12-31-security-checklist.md]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the low finding to TECH-DEBT.md under spec 0014, unaccepted, and launch the auditor. If you correct it instead, send the change back to the reviewer first.
+```
+
+### 2026-12-31, spec 0014, auditor, 8651f38..ec94e99
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=1
+summary: The three rules reach a project created with setup.sh and match HL-45 and HL-46; recorded trials re-scored 24/24 and 30/30.
+Not exercised: writing the human's answer in config.md. Ledger hashes not recomputed.
+text-only=0 test-only=1
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/reviewer.md, .claude/agents/auditor.md, AGENTS.md, tooling/test_security_rules.py, benchmarks/results/2026-12-31-security-checklist.md]
+next_action: Run the ledger's verify command, then close the task and list the low finding (already in TECH-DEBT.md) in the closing message. Merging needs the human's approval.
+```

@@ -15,7 +15,7 @@ same in one page.
 
 If your host has no subagents, run the reviewer and the auditor as separate,
 new sessions, and give them only the spec, the diff range and the data to
-check. On L the auditor also gets the text-only findings of the earlier
+check. On L the auditor also gets the text-only and test-only findings of the earlier
 checks of the same spec since its last approval. Keep their text in
 `memory/agent-log.md`, below each HANDOFF.
 
@@ -27,7 +27,10 @@ checks of the same spec since its last approval. Keep their text in
    against the code (`path:line`), the open decisions with options and a
    lean, and at least one end-to-end acceptance check written first and
    failing first (committed as expected failures until the build). Then ask
-   the human to approve.
+   the human to approve. If "Critical areas" in `.claude/config.md` still says
+   `<none yet>`, propose a list from the code and ask too. The answer, also `none`, is
+   the approval to write it there, citing its `HL-<n>`; then size the spec again.
+   With no answer, leave the file as it is.
 3. **Build** until the acceptance checks pass and `python tooling/check.py`
    passes. Commit with git.
 4. **Check**: reviewer on every size; auditor on M and L after the reviewer
@@ -38,7 +41,7 @@ checks of the same spec since its last approval. Keep their text in
    `pending_human`. Findings are rated high, medium or low
    (`.claude/config.md`): on S and M only high and medium block; low ones go
    to `TECH-DEBT.md`, unaccepted, and are listed when closing. On L low ones
-   block too, except the text-only ones. Each check reports how many of those it
+   block too, except the text-only and test-only ones. Each check reports how many of those it
    found, the writer corrects them before the auditor runs, and the auditor
    rejects if one is missing or uncorrected. Those that the approving auditor
    finds are corrected afterwards and listed when closing as not checked again.
@@ -65,6 +68,12 @@ or for anything reverting the commits would not undo.
 - Adding a dependency without saying why
 - Touching credentials, `.env` or secrets
 - Writing to a production database or calling a production service
+
+To confirm a security finding, read the code or run an ordinary test on the
+project's own local copy with invented data, never against a real site, a shared
+environment or somebody else's system. A high or
+medium one that cannot be confirmed blocks until it is corrected or the human
+accepts it (`.claude/config.md`, "Security findings").
 
 ## Before writing code: the minimalism ladder
 

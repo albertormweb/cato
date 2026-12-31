@@ -34,6 +34,10 @@ Then set `status: PENDING_APPROVAL`, list the spec under Pending approval in
 out false, the open decisions with your leans, and the acceptance checks. A
 hook records the answer in the human ledger; write `status: APPROVED (HL-<n>)`.
 
+If "Critical areas" in `config.md` still says `<none yet>`, propose a list from the code and ask
+with the same questions. Write the answer there, also when it is `none`, citing its `HL-<n>`: that
+answer is the approval to change the file. Then size the spec again. With no answer, leave it as it is.
+
 If the human gives no decision, follow "Unattended delivery" below.
 
 Size S skips this step but still adds at least one test for the change.
@@ -56,12 +60,12 @@ the turn end with the check still failing, the task is not done.
 - **`auditor`**, sizes M and L, as a fresh subagent after `reviewer` PASS.
   Its task names only the spec, the diff range, the data or database to
   check, `memory/decisions.md` and the human ledger, and on L the
-  text-only findings of the spec's HANDOFFs, copied word for word from the log
-  (`config.md`, "Text-only findings", steps 2 and 3). Never your summary or a HANDOFF.
+  text-only and test-only findings of the spec's HANDOFFs, copied word for word from the log
+  (`config.md`, "Text-only findings", steps 2 and 3, and "Test-only findings"). Never your summary or a HANDOFF.
 - Findings carry a severity (`config.md`, "Severity"). On S and M only high
   and medium block; low findings go to `TECH-DEBT.md` under the spec,
-  unaccepted. On L low ones block too, except the text-only ones (`config.md`,
-  "Text-only findings"): correct those before the `auditor` runs, without another
+  unaccepted. On L low ones block too, except the text-only and test-only ones
+  (`config.md`, "Text-only findings" and "Test-only findings"): correct those before the `auditor` runs, without another
   `reviewer` round.
 - `reviewer` FAIL: fix and send it back, within the limits in `config.md`.
 - `auditor` REJECT: see `rules-hard.md`, "After an auditor REJECT".
@@ -73,8 +77,9 @@ heading in this exact form (Cato's `tooling/stats.py` reads it):
 ### <YYYY-MM-DD>, spec <NNNN>, <reviewer|auditor>[ (round <n>)], <base>..<head>
 ```
 
-On L, copy below the HANDOFF, word for word and as list items, the text-only findings
-of that report, or all its low ones if the HANDOFF has no `text-only=<n>`: the
+On L, copy below the HANDOFF, word for word and as list items, the text-only and
+test-only findings of that report, or all its low ones if the HANDOFF lacks either number, `text-only=<n>` or
+`test-only=<n>`: the
 `auditor`'s list comes from here, also in another session. When a task is raised to L,
 do it at once for its earlier HANDOFFs.
 
@@ -86,14 +91,14 @@ A task is done only when all of these hold:
 - `reviewer` PASS;
 - on M and L, `auditor` APPROVE, or the human's ledger-recorded acceptance of
   its REJECT;
-- on L, every text-only finding is corrected;
+- on L, every text-only and test-only finding is corrected;
 - on M and L, the spec is `APPROVED (HL-<n>)`.
 
 Otherwise the task ends as `pending_human`, with the missing items listed in
 `PLANNING.md`. Never report `pending_human` as done.
 
 The closing message lists the low findings left in `TECH-DEBT.md`, so the
-human can ask for any of them. On L it also lists the texts corrected after the
+human can ask for any of them. On L it also lists the texts and tests corrected after the
 `auditor`'s APPROVE, which nobody checked again.
 
 ## 6. Release

@@ -28,6 +28,24 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## Unreleased
+
+- On size L, a low finding that only improves a test, with the product right, no longer causes a FAIL or a REJECT: it is corrected without
+  another `reviewer` round, and the `auditor` checks that the corrected test fails with the wrong version that the finding names. Tests about
+  privacy, money, security or loss of data still block, and so do the low findings about the product (`.claude/config.md`, "Test-only
+  findings"; spec 0013, HL-45).
+- If a project's "Critical areas" still says `<none yet>`, the agent proposes a list from its code and asks once, on the first M or L task (`.claude/flow.md`,
+  section 2; spec 0014, HL-45, HL-46). From then on the project has its own `.claude/config.md`, so `--update` stops there each time that Cato changes
+  that file, and it is merged by hand as below.
+- The `reviewer` and the `auditor` confirm a security finding by reading, or with an ordinary test on the project's own local copy with invented data, and
+  never by attacking a system. A high or medium one that they cannot confirm is marked "unconfirmed, needs a manual test" and blocks
+  (`.claude/config.md`, "Security findings"). There is no list of failures to look for: in a trial, the reviewers found 8 of 8 without it.
+- If a project has changed its `.claude/config.md` (its "Critical areas", for example), `--update` stops there. Add the sections "Security findings" and "Test-only
+  findings" and the changed lines of "Severity" and "Text-only findings" by hand, commit, and repeat with `--keep .claude/config.md`. Don't
+  keep the old file as it is: `flow.md` and both agents point to those sections.
+- If an L task is under way when a project is updated, its earlier HANDOFFs have no `test-only=<n>`. Before the `auditor` runs, copy all their low
+  findings, word for word, below each HANDOFF in the log, and correct each one in the file it is about.
+
 ## 0.8.0 — 2026-12-28
 
 Two files change in projects since 0.7.7: `.claude/flow.md` and `tooling/check.py`.

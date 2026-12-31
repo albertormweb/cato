@@ -150,6 +150,24 @@ rests on, not every wording.
   project's command has passed: `is_file()` in `release_notice` is outside any `try`. The Stop hook does not call it.
 - With `v1.1rc1` (no hyphen) and `v1.1` on the same history, the notice names the candidate. The count is right.
 
+### Spec 0014, low findings (unaccepted)
+
+- `tooling/test_security_rules.py` does not notice if the example "as user A, ask for something of user B" changes in `.claude/config.md`, nor if the start
+  of the pointer to "Security findings" disappears from `reviewer.md`.
+
+### Spec 0013, low findings (unaccepted)
+
+- `tooling/test_test_only_findings.py` does not notice if some secondary sentences change: "also when the `auditor` had approved" and "not that one
+  run passes" in `.claude/config.md`, the sentence about text-only corrections there, and "mark those, say why" in `reviewer.md`.
+- `.claude/agents/auditor.md`: for a HANDOFF without `test-only=<n>` it does not say that the wrong version is tried only for findings about a test.
+  Read literally, an auditor could reject a corrected finding of another kind. It affects only L tasks under way during an update.
+- The saving that the spec expects (about a quarter of the recent blocks) ignores its own exclusions: 4 of the 17 checks about a test still block and 2
+  are doubtful, so it is 1 or 2 of the 12 recent ones, not 3.
+- "Money" is not defined in `.claude/config.md`: a test about a game's balance still blocks. It errs on the safe side.
+- `README.md`, `DESIGN.md`, `docs/CONCEPTS.md`, `docs/FIRST-PROJECT.md` and `docs/VALIDATION.md` say that findings about a test alone do not block, without
+  the exceptions (privacy, money, security, loss of data).
+- The trial passed with no margin (6 of 8), on written cases that are easier than real reports.
+
 ### Spec 0010, low findings (auditor, unaccepted)
 
 - The limit about messages that start with a `<system-reminder>` is described as hypothetical, but one case fits it: in

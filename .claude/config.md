@@ -25,7 +25,7 @@ Project-specific. List here what makes a change at least L in this project
 
 Every `reviewer` finding and `auditor` defect carries one of these. On S and M,
 only high and medium block the task; on L, low ones block too, except the text-only
-ones (below).
+and test-only ones (below).
 
 | Severity | When |
 |---|---|
@@ -79,12 +79,44 @@ findings like any other. On L:
    corrects them afterwards and the closing message lists them as not checked again.
    If it rejects, step 2 covers them.
 
-A correction that changes anything but the wording needs the `reviewer` again, and
+A correction of a text-only finding that changes anything but the wording needs the `reviewer` again, and
 the `auditor` after it.
 
 Origin: in two projects, up to 2026-12-25, 5 of the 15 checks that blocked an L
 task with low findings only were about a text (`specs/0008-text-only-findings.md`
 in Cato).
+
+### Test-only findings
+
+A low finding is test-only when the product is right and only tests change to correct it.
+It names the wrong version of the code that passes today, or how the test fails with
+right code. It is not test-only if the test covers privacy, money, security or loss of data,
+or if the product, its data or a step that someone runs must change too, or might have to.
+If the checker is not sure, it is not test-only.
+
+On L they do not block, but none may be left uncorrected: the four steps of "Text-only
+findings" apply to them too, with their own number, `test-only=<n>`; a HANDOFF without it is
+treated in step 3 like one without `text-only=<n>`. To check a correction, the `auditor` puts
+the named wrong version in a scratch copy and must see the corrected test fail; if the
+finding is a test that fails with right code, it checks that the cause is gone, not that one
+run passes. If anything but tests has to change, it goes back to the `reviewer`, and to the
+`auditor` after it, also when the `auditor` had approved.
+On S and M they are low findings like any other.
+
+Origin: in two projects, up to 2026-12-30, 17 of the 48 checks that blocked an L task with
+low findings only were about a test (`specs/0013-test-only-findings.md` in Cato).
+
+### Security findings
+
+Nobody attacks a system to check a finding. The `reviewer` and the `auditor` confirm it by
+reading the code, or with an ordinary test on the project's own copy on this computer, with invented
+data: for example, as user A, ask for something of user B, or send a quote or a tag and see
+whether it is rejected. Never against a real site, a shared environment or somebody else's
+system, not even once.
+
+A high or medium one that cannot be confirmed that way is reported as "unconfirmed, needs a
+manual test", with the reason. It blocks like any other until the code is corrected or the
+human accepts it in the ledger. Only the human does the manual test.
 
 ## Limits
 
