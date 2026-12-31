@@ -150,6 +150,13 @@ rests on, not every wording.
   project's command has passed: `is_file()` in `release_notice` is outside any `try`. The Stop hook does not call it.
 - With `v1.1rc1` (no hyphen) and `v1.1` on the same history, the notice names the candidate. The count is right.
 
+### Spec 0013, low findings (unaccepted)
+
+- `tooling/test_test_only_findings.py` does not notice if some secondary sentences change: "also when the `auditor` had approved" and "not that one
+  run passes" in `.claude/config.md`, the sentence about text-only corrections there, and "mark those, say why" in `reviewer.md`.
+- `.claude/agents/auditor.md`: for a HANDOFF without `test-only=<n>` it does not say that the wrong version is tried only for findings about a test.
+  Read literally, an auditor could reject a corrected finding of another kind. It affects only L tasks under way during an update.
+
 ### Spec 0010, low findings (auditor, unaccepted)
 
 - The limit about messages that start with a `<system-reminder>` is described as hypothetical, but one case fits it: in

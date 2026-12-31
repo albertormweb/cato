@@ -715,3 +715,17 @@ next_action: Fix findings 1 and 2 and send back to the reviewer; copy 3, 4 and 5
 ```
 
 (Personal absolute paths shortened; the rest is word for word.)
+
+### 2026-12-31, spec 0013, reviewer (round 2), 6047e56..65a1e24
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: All five round 1 findings are closed; 22 of 28 mutations caught, the 6 survivors are on secondary sentences. HL-45 read, ledger verifies (45 entries).
+  12 of 13 test files pass; tooling/test_human_ledger.py not run (guard hook refuses it, file unchanged). check.py has no command configured.
+  Low: a few sentences unpinned in the tests; auditor.md unclear for product or text findings in HANDOFFs without test-only=<n>.
+artifacts: [.claude/config.md, .claude/flow.md, .claude/agents/auditor.md, .claude/agents/reviewer.md, AGENTS.md, CHANGELOG.md, tooling/test_test_only_findings.py, tooling/test_text_only_findings.py]
+next_action: Log this HANDOFF, copy the two low findings to TECH-DEBT.md under spec 0013, unaccepted, and launch the auditor. If you correct them instead, send the change back to the reviewer first.
+```
