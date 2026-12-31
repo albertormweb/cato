@@ -81,7 +81,8 @@ After the code, without you asking:
   or low (`.claude/config.md`). A FAIL (high or medium on S and M) goes back to
   the writer; after two FAIL rounds it stops and asks you. On S and M, low findings go to
   `TECH-DEBT.md` and are listed when the task closes, so you can ask for any. On L they
-  block too, except those about wording alone, which are corrected without another round.
+  block too, except those about wording alone or about a test alone, which are corrected
+  without another round.
 - `auditor` (M/L only) checks the goal itself, on seeded or real data.
 - The Stop hook runs the project check at the end of a turn and blocks while it
   fails. After three blocks in a row it stops blocking until the check passes, so a

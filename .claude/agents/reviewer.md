@@ -24,9 +24,9 @@ parts the tests cover: tests check behaviour someone thought of.
    it or would reproduce it, and its severity (high, medium or low, as
    defined in `.claude/config.md`, "Severity"). No vague feedback.
 6. `status: FAIL` if any finding blocks: high or medium on S and M; on L, any
-   finding except the text-only ones (`.claude/config.md`, "Text-only findings").
-   On L, mark those "text-only", say why, and write `text-only=<n>` in the
-   HANDOFF `summary`, also when it is 0. Otherwise `status: PASS`, with the low
+   finding except the text-only and test-only ones (`.claude/config.md`, "Text-only
+   findings" and "Test-only findings"). On L, mark those, say why, and write
+   `text-only=<n>` and `test-only=<n>` in the HANDOFF `summary`, also when they are 0. Otherwise `status: PASS`, with the low
    findings listed under "Low findings" in your report. The HANDOFF's `findings:` line
    counts every finding by severity, blocking or not.
 

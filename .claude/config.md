@@ -25,7 +25,7 @@ Project-specific. List here what makes a change at least L in this project
 
 Every `reviewer` finding and `auditor` defect carries one of these. On S and M,
 only high and medium block the task; on L, low ones block too, except the text-only
-ones (below).
+and test-only ones (below).
 
 | Severity | When |
 |---|---|
@@ -85,6 +85,25 @@ the `auditor` after it.
 Origin: in two projects, up to 2026-12-25, 5 of the 15 checks that blocked an L
 task with low findings only were about a text (`specs/0008-text-only-findings.md`
 in Cato).
+
+### Test-only findings
+
+A low finding is test-only when the product is right and only tests change to correct it.
+It names the wrong version of the code that passes today, or how the test fails with
+right code. It is not test-only if the test covers privacy, money, security or loss of data,
+or if the product, its data or a step that someone runs must change too, or might have to.
+If the checker is not sure, it is not test-only.
+
+On L they do not block, but none may be left uncorrected: the four steps of "Text-only
+findings" apply to them too, with their own number, `test-only=<n>`, and one difference in step 3.
+There the `auditor` puts the named wrong version in a scratch copy and must see the
+corrected test fail; if the finding is a test that fails with right code, it runs the test. A
+HANDOFF from before this rule has no such number: it counts as 0, because they blocked.
+If correcting the test shows that the product is wrong, it goes back to the `reviewer`.
+On S and M they are low findings like any other.
+
+Origin: in two projects, up to 2026-12-30, 17 of the 48 checks that blocked an L task with
+low findings only were about a test (`specs/0013-test-only-findings.md` in Cato).
 
 ## Limits
 

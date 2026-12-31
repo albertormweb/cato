@@ -80,7 +80,8 @@ human accepts a REJECT.
 Every finding is high, medium or low (`.claude/config.md`). On S and M only high
 and medium block; low ones go to `TECH-DEBT.md`, unaccepted, and are listed when
 the task closes. On L low ones block too, except those
-about the wording of an explanation ("text-only"), which are corrected without another round.
+about the wording of an explanation ("text-only") or about a test alone ("test-only"), which are
+corrected without another round.
 
 ## HANDOFF
 

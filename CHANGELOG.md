@@ -28,6 +28,15 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## Unreleased
+
+- On size L, a low finding that only improves a test, with the product right, no longer causes a FAIL or a REJECT: it is corrected without
+  another `reviewer` round, and the `auditor` checks that the corrected test fails with the wrong version that the finding names. Tests about
+  privacy, money, security or loss of data still block, and so do the low findings about the product (`.claude/config.md`, "Test-only
+  findings"; spec 0013, HL-45).
+- If a project has changed its `.claude/config.md` (its "Critical areas", for example), `--update` stops there. Add the section "Test-only
+  findings" and the changed line of "Severity" by hand, commit, and repeat with `--keep .claude/config.md`.
+
 ## 0.8.0 — 2026-12-28
 
 Two files change in projects since 0.7.7: `.claude/flow.md` and `tooling/check.py`.

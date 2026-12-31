@@ -35,19 +35,19 @@ def test_config_defines_text_only_and_what_still_blocks():
 
 
 @pytest.mark.parametrize("path, sentence", [
-    (".claude/config.md", "on L, low ones block too, except the text-only ones"),
+    (".claude/config.md", "on L, low ones block too, except the text-only and test-only ones"),
     (".claude/config.md", "its help (a changelog is not)"),
     (".claude/config.md", "Those that the `auditor` finds itself do not block"),
-    (".claude/agents/reviewer.md", "on L, any finding except the text-only ones"),
-    (".claude/agents/reviewer.md", "write `text-only=<n>` in the HANDOFF `summary`, also when it is 0"),
-    (".claude/agents/auditor.md", "on L, any except the text-only ones"),
-    (".claude/agents/auditor.md", "text-only ones on L, do not block"),
+    (".claude/agents/reviewer.md", "on L, any finding except the text-only and test-only ones"),
+    (".claude/agents/reviewer.md", "write `text-only=<n>` and `test-only=<n>` in the HANDOFF `summary`, also when they are 0"),
+    (".claude/agents/auditor.md", "on L, any except the text-only and test-only ones"),
+    (".claude/agents/auditor.md", "text-only and test-only ones on L, do not block"),
     (".claude/agents/auditor.md", "For each of those HANDOFFs in `memory/agent-log.md`, compare its `text-only=<n>`"),
     (".claude/agents/auditor.md", "One missing or not corrected blocks: REJECT"),
-    (".claude/flow.md", "On L low ones block too, except the text-only ones"),
+    (".claude/flow.md", "On L low ones block too, except the text-only and test-only ones"),
     (".claude/flow.md", "correct those before the `auditor` runs"),
-    (".claude/flow.md", "text-only findings of the spec's HANDOFFs, copied word for word from the log"),
-    (".claude/flow.md", "on L, every text-only finding is corrected"),
+    (".claude/flow.md", "text-only and test-only findings of the spec's HANDOFFs, copied word for word from the log"),
+    (".claude/flow.md", "on L, every text-only and test-only finding is corrected"),
     ("AGENTS.md", "the auditor rejects if one is missing or uncorrected"),
 ])
 def test_each_file_says_the_rule_the_right_way_round(path, sentence):
@@ -61,8 +61,8 @@ def test_checkers_and_flow_point_to_the_definition(path):
 
 
 @pytest.mark.parametrize("path, sentence", [
-    (".claude/flow.md", "On L, copy below the HANDOFF, word for word and as list items, the text-only findings of "
-                         "that report, or all its low ones if the HANDOFF has no `text-only=<n>`"),
+    (".claude/flow.md", "On L, copy below the HANDOFF, word for word and as list items, the text-only and test-only "
+                         "findings of that report, or all its low ones if the HANDOFF has no `text-only=<n>`"),
     (".claude/flow.md", "When a task is raised to L, do it at once for its earlier HANDOFFs"),
     (".claude/config.md", "from the log, those of every HANDOFF of the same spec, `reviewer` or `auditor`, "
                           "after its last `auditor` APPROVE (all of them if there is none)"),
@@ -91,18 +91,18 @@ def test_the_list_can_be_copied_from_the_log(path, sentence):
     (".claude/agents/auditor.md", "check in the files that each is corrected"),
     (".claude/agents/auditor.md", "Read only headings, statuses and those numbers in the log"),
     (".claude/flow.md", "the `auditor`'s list comes from here, also in another session"),
-    ("docs/FIRST-PROJECT.md", "On L they block too, except those about wording alone"),
+    ("docs/FIRST-PROJECT.md", "On L they block too, except those about wording alone or about a test alone"),
     (".claude/config.md", "The writer corrects them all before the `auditor` runs"),
     (".claude/config.md", "If it rejects, step 2 covers them"),
     (".claude/config.md", "the closing message lists them as not checked again"),
     (".claude/config.md", "On S and M they are low findings like any other"),
     (".claude/agents/auditor.md", "the list is not evidence"),
-    (".claude/agents/auditor.md", "Write `text-only=<n>` with the number of your own in the HANDOFF `summary`, "
-                                  "also when it is 0"),
+    (".claude/agents/auditor.md", "Write `text-only=<n>` and `test-only=<n>` with the numbers of your own in the "
+                                  "HANDOFF `summary`, also when they are 0"),
     (".claude/flow.md", "without another `reviewer` round"),
-    ("AGENTS.md", "On L the auditor also gets the text-only findings of the earlier checks of the same spec "
+    ("AGENTS.md", "On L the auditor also gets the text-only and test-only findings of the earlier checks of the same spec "
                   "since its last approval. Keep their text in `memory/agent-log.md`"),
-    ("AGENTS.md", "On L low ones block too, except the text-only ones"),
+    ("AGENTS.md", "On L low ones block too, except the text-only and test-only ones"),
 ])
 def test_wordings_whose_inversion_survived_the_reviews(path, sentence):
     assert sentence in _text(path)

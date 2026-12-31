@@ -23,7 +23,7 @@ without the hooks.
 | Unattended delivery (`ASSUMED-n`, `pending_human`) | `.claude/flow.md` | Base runs said DONE without approval in every benchmark; lite runs never did |
 | `reviewer`, every size, fresh subagent | `.claude/agents/reviewer.md` | Caught a site-freezing route in all three C2 base deliveries, and weak tests in Betmaths |
 | `auditor`, M/L, fresh subagent, verifies the goal | `.claude/agents/auditor.md` | Caught defects the tests and the reviewer passed (Bench A, B6). Kept on probation: `.claude/config.md` |
-| Severity (high/medium/low) | `.claude/config.md` | Low findings alone cost three review rounds on a small task; on S and M they go to `TECH-DEBT.md` instead of blocking; on L they block, except those about the wording of an explanation |
+| Severity (high/medium/low) | `.claude/config.md` | Low findings alone cost three review rounds on a small task; on S and M they go to `TECH-DEBT.md` instead of blocking; on L they block, except those about the wording of an explanation or about a test alone |
 | Project check in a Stop hook | `tooling/check.py`, `.claude/check.json` | "Tests pass" is checked by code, not claimed. It blocks the end of the turn while they fail; after three blocks in a row it lets go until the check passes again |
 | Versions of what a project publishes | `.claude/flow.md` section 6, `releases` in `.claude/check.json`, notice in `tooling/check.py` | Betmaths published 44 changes with no number, notes or tag, and no step looked at it (`memory/adr/0002-projects-version-what-they-publish.md`) |
 | Hard rules | `.claude/rules-hard.md` | The few constraints that must not be retuned (no self-approval, human gates) |
