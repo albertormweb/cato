@@ -1,74 +1,55 @@
 ---
 size: M
-status: APPROVED (HL-45)
+status: APPROVED (HL-45, HL-46)
 ---
 
-# 0014 — A security checklist that comes with Cato
+# 0014 — Security: ask once what is delicate, and never attack to check
 
 ## Problem
 
-`reviewer` and `auditor` have no list of security failures to look for: `reviewer.md` names only secrets and personal data reaching logs, the
-database or responses. And the list of a project's delicate code is easy to forget: "Critical areas" still says `<none yet>` in two
-of the three projects that use Cato. A new web project should get both from Cato, without installing anything else.
+"Critical areas" decides which tasks get the full check, and it is easy to forget: it still says `<none yet>` in two of the three projects that
+use Cato. And nothing tells the `reviewer` and the `auditor` how far they may go to confirm a security failure, or what to do with one that
+they cannot confirm.
+
+The first version of this spec, approved in HL-45, also had a checklist of 14 kinds of failure. It was dropped by the human in HL-46: in the first half of
+its trial, three reviewers with today's rules found the 8 planted failures without it
+(`benchmarks/results/2026-12-31-security-checklist.md`).
 
 ## Goal
 
-A project with Cato has the checklist from the first day. The two checkers read it only when a diff touches something delicate, and
-the human is asked once what is delicate in that project.
+In a project with Cato, the human is asked once what is delicate. A security failure is confirmed without attacking anything, and a serious one
+that cannot be confirmed is not lost.
 
 ## Scope
 
-In: `.claude/security.md` (new, installed by `setup.sh` and `update.sh`), one instruction in `reviewer.md` and one in `auditor.md`,
-one sentence in `flow.md` (section 2), `AGENTS.md` and its copies, `tooling/project_status.py` (the list of files that Cato ships),
-documents, `CHANGELOG.md`, `benchmarks/security/`.
-Out: new agents, `rules-hard.md`, new dependencies or scanners, a review of any project, a release of Cato.
-It is built after spec 0013.
-
-## The checklist
-
-First rule: look for failures by reading the code and with read-only tools. Never attack a system: no exploit and no malformed
-request to anything that is not the project's own copy on this computer (D2).
-
-| Class | Severity by default | Class | Severity by default |
-|---|---|---|---|
-| Reading or changing another user's data (IDOR) | high | Cross-site scripting (XSS) | high |
-| Login or permission check that can be skipped | high | Files reached or uploaded by a path the user controls | high |
-| SQL injection | high | Unsafe deserialization | high |
-| Command injection | high | JWT or SAML unsigned or weakly checked | high |
-| Template injection (SSTI) | high | Requests forged from another site (CSRF) | medium |
-| Requests to addresses the user controls (SSRF) | high | Permissions broader than needed (IAM) | medium |
-| Credentials in the code | high | External entities in XML (XXE) | medium |
-
-Each class carries a cue: what to look for in the code. The default is a starting point: the checker lowers or raises it and says why.
+In: `.claude/config.md` (a short section "Security findings"), one instruction in `reviewer.md` and one in `auditor.md`, one sentence in `flow.md`
+(section 2), `AGENTS.md` and its copies, documents, `CHANGELOG.md`, `benchmarks/security/`.
+Out: the checklist, new agents, `rules-hard.md`, new dependencies or scanners, a review of any project, a release of Cato.
 
 ## Premises
 
 | Claim | What the code shows | |
 |---|---|---|
-| A document in `docs/` reaches the projects | `setup.sh` copies `.claude/`, three tools and two templates, not `docs/` | false: the list goes in `.claude/` |
-| A new file in `.claude/` is installed and updated without changing the scripts | `setup.sh` copies the folder; `tooling/project_update.py`, `Plan`, compares every shipped path; `FRAMEWORK` in `tooling/project_status.py` lists them by name | nuanced: the list needs the new name |
+| The checkers need a list to find the usual failures | `benchmarks/results/2026-12-31-security-checklist.md`: 8 of 8 in three runs without it | false for well-known failures in a small diff; not known for subtler ones |
 | `.claude/config.md` in Cato is only Cato's | `setup.sh` copies it to each project | false: Cato's own must stay `<none yet>` |
-| A file in `.claude/` costs context in every session | Only what `CLAUDE.md` imports is loaded; the checklist would not be | false |
-| The checkers never run code against a real system | `rules-hard.md` forbids production calls without approval; nothing forbids testing an attack on another system | nuanced: see D2 |
-| The checkers find these failures better with a list | Nobody has measured it | open: `benchmarks/security/PROTOCOL.md` |
+| The checkers may not run code against a real system | `rules-hard.md` forbids production calls without approval; nothing forbids testing an attack on another system | nuanced |
+| The human is asked for the critical areas | Only `docs/FIRST-PROJECT.md` mentions them | false |
+| Writing the answer in `.claude/config.md` needs approval | `rules-hard.md`: "Modifying anything inside `.claude/`" | confirmed: the human's answer is that approval |
 
 ## Open decisions
 
-- **D1. When the list is read.** (a) When the diff touches a critical area, or code that takes input from outside, checks who may do something, or
-  handles credentials. (b) Only critical areas. (c) Always. Lean: (a): with (b) a project that has not filled in its areas is never
-  checked; (c) costs in every review.
-- **D2. How a failure may be confirmed.** (a) By reading, and with a normal test on the project's own local copy with invented data, for example asking as user A for
-  something of user B; never on a real site, a shared environment or someone else's system. (b) By reading only, as in the original
-  request. Lean: (a), because (b) also forbids the test that proves the correction works.
-- **D3. A failure that cannot be confirmed that way.** (a) It is marked "unconfirmed, needs a manual test", keeps its severity and blocks by it until the
-  code is corrected or the human accepts it in the ledger. (b) It is listed and does not block. Lean: (a).
+- **D1. When the list is read.** Without effect: there is no list.
+- **D2. How a failure may be confirmed.** (a) By reading, and with an ordinary test on the project's own local copy with invented data, for example asking as
+  user A for something of user B; never on a real site, a shared environment or someone else's system. (b) By reading only.
+- **D3. A high or medium failure that cannot be confirmed that way.** (a) It is marked "unconfirmed, needs a manual test" and blocks until the code is corrected or
+  the human accepts it in the ledger. (b) It is listed and does not block.
 - **D4. Who fills in the critical areas.** (a) On the first M or L task with `<none yet>`, the agent proposes a list from the code and asks once; "none" is a valid
-  answer and is written. (b) Only a notice in the documents, as today. Lean: (a).
+  answer and is written. (b) Only a notice in the documents.
 
-Decided by the human in HL-45: D2 (a) and D3 (a). D1 and D4 were part of the approved proposal: D1 (a) and D4 (a).
+Decided by the human: D2 (a) and D3 (a) in HL-45; D4 (a), part of the proposal approved in HL-45 and named again in HL-46; no checklist, in HL-46.
 
 ## Acceptance checks
 
-1. `tooling/test_security_checklist.py`: a project created with the real `setup.sh` gets the checklist, with its first rule and every class, its own
-   critical areas still empty, and checkers that point to it; `CLAUDE.md` does not import it. Expected failure until built.
-2. `benchmarks/security/PROTOCOL.md`: reviewers with and without the list, on code with planted failures.
+1. `tooling/test_security_rules.py`: a project created with the real `setup.sh` has the three rules, and its own critical areas are still empty. Expected
+   failure until built.
+2. `benchmarks/security/PROTOCOL.md`, second part: agents that apply the rules, in a project and on written situations.
