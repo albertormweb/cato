@@ -48,3 +48,5 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0013-test-only-findings.md` | PENDING_APPROVAL | 2026-12-31 | building it |
+| `specs/0014-security-checklist.md` | PENDING_APPROVAL | 2026-12-31 | building it, after 0013 |
