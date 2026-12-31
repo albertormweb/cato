@@ -1,12 +1,13 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2026-12-28, Cato 0.8.0. All real use below is with 0.7.4 or earlier.
+Date of this page: 2026-12-31, Cato 0.9.0. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
+reaches 2026-12-30.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 375 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 399 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -127,5 +128,5 @@ bugs (fixed) and led to the severity rule.
   One of them was a real production defect, pre-existing and outside the diff (a
   database error in one league lost the whole ingestion); it went to
   `TECH-DEBT.md` and spec 0014 fixed it. No low finding in a diff was found to escape
-  as a real bug. The exception for texts on L has not been used in a real task yet.
+  as a real bug. The exception for texts on L has been used in real tasks (Radar Canarias 0009, for example), but its effect has not been measured.
 - Hosts other than Claude Code (`AGENTS.md` carries the rules, not the hooks).

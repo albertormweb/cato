@@ -10,8 +10,8 @@ human written by the author; field use in three projects, all the author's
 (`docs/VALIDATION.md`, section 3). Needs a project and a human that are not the author's.
 
 **The severity rule was judged on few data.** Eight days of Betmaths and one day of each of the
-other two projects, all the author's (`PLANNING.md`). The exception for texts on L has only been tried on written cases
-(`benchmarks/text-only/PROTOCOL.md`), not in a real task.
+other two projects, all the author's (`PLANNING.md`). The exception for texts on L has been tried on written cases
+(`benchmarks/text-only/PROTOCOL.md`) and used in real tasks, but its effect has not been measured; the one for tests, only on written cases.
 
 **Most of the flow is instruction-level.** The project check and the ledger are
 code; sizing, asking before building and not self-approving are instructions
@@ -67,7 +67,7 @@ human check against `TECH-DEBT.md`.
   well, adoption records the older commit and does not say so. The base of
   `.claude/config.md` could then be wrong, which matters for phase 2. No tagged
   release has two contents, but between two releases `master` says the older version with newer rules. After
-  that, `--to <version>` refuses the older one (0.7.4 to 0.7.7 today) and asks for a commit.
+  that, `--to <version>` refuses the older one (0.7.4 to 0.8.0 today) and asks for a commit.
 - Imports inside an HTML comment in `CLAUDE.md` count as present.
 - On a case-insensitive disk, a rename only in case is seen in `.claude/` and `tooling/`,
   not elsewhere (`claude.md`, `specs/template.md`).

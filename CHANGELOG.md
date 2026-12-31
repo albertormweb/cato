@@ -28,7 +28,10 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
-## Unreleased
+## 0.9.0 — 2026-12-31
+
+Four files change in projects since 0.8.0, all of them rules: `.claude/config.md`, `.claude/flow.md` and both agents. After updating, start a new
+Claude Code session in the project, so that it reads them.
 
 - On size L, a low finding that only improves a test, with the product right, no longer causes a FAIL or a REJECT: it is corrected without
   another `reviewer` round, and the `auditor` checks that the corrected test fails with the wrong version that the finding names. Tests about
