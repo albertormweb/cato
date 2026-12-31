@@ -106,6 +106,17 @@ On S and M they are low findings like any other.
 Origin: in two projects, up to 2026-12-30, 17 of the 48 checks that blocked an L task with
 low findings only were about a test (`specs/0013-test-only-findings.md` in Cato).
 
+### Security findings
+
+Nobody attacks a system to check a finding. The `reviewer` and the `auditor` confirm it by
+reading the code, or with an ordinary test on the project's own copy on this computer, with invented
+data: for example, as user A, ask for something of user B. Never against a real site, a
+shared environment or somebody else's system, nor with a request made to break something.
+
+A high or medium one that cannot be confirmed that way is reported as "unconfirmed, needs a
+manual test", with the reason. It blocks like any other until the code is corrected or the
+human accepts it in the ledger. Only the human does the manual test.
+
 ## Limits
 
 | Setting | Value |

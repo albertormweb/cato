@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-pending = pytest.mark.xfail(strict=True, reason="spec 0014, not built yet")
 
 
 @pytest.fixture(scope="module")
@@ -26,7 +25,6 @@ def _text(path: Path) -> str:
     return re.sub(r"\s+", " ", path.read_text(encoding="utf-8"))
 
 
-@pending
 @pytest.mark.parametrize("sentence", [
     "Nobody attacks a system to check a finding",
     "an ordinary test on the project's own copy on this computer, with invented data",
@@ -40,13 +38,11 @@ def test_how_far_a_checker_may_go(project, sentence):
     assert sentence in section
 
 
-@pending
 @pytest.mark.parametrize("name", ["reviewer", "auditor"])
 def test_both_checkers_point_to_it(project, name):
     assert '"Security findings"' in _text(project / f".claude/agents/{name}.md")
 
 
-@pending
 def test_the_flow_asks_once_for_the_critical_areas(project):
     before_code = _text(project / ".claude/flow.md").split("## 2. Before writing code")[1].split("## 3. Build")[0]
     for part in ("still says `<none yet>`", "propose a list from the code and ask", "also when it is `none`"):

@@ -30,4 +30,7 @@ parts the tests cover: tests check behaviour someone thought of.
    findings listed under "Low findings" in your report. The HANDOFF's `findings:` line
    counts every finding by severity, blocking or not.
 
+How far you may go to confirm a security finding, and what to do with one that you cannot
+confirm: `.claude/config.md`, "Security findings".
+
 Never fix the code yourself and never edit tracked files.

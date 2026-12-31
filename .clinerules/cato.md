@@ -27,7 +27,8 @@ checks of the same spec since its last approval. Keep their text in
    against the code (`path:line`), the open decisions with options and a
    lean, and at least one end-to-end acceptance check written first and
    failing first (committed as expected failures until the build). Then ask
-   the human to approve.
+   the human to approve. If "Critical areas" in `.claude/config.md` still says
+   `<none yet>`, propose a list from the code, ask too, and write the answer.
 3. **Build** until the acceptance checks pass and `python tooling/check.py`
    passes. Commit with git.
 4. **Check**: reviewer on every size; auditor on M and L after the reviewer
@@ -65,6 +66,11 @@ or for anything reverting the commits would not undo.
 - Adding a dependency without saying why
 - Touching credentials, `.env` or secrets
 - Writing to a production database or calling a production service
+
+To confirm a security finding, read the code or run an ordinary test on the
+project's own local copy with invented data. Never attack a system. A high or
+medium one that cannot be confirmed blocks until it is corrected or the human
+accepts it (`.claude/config.md`, "Security findings").
 
 ## Before writing code: the minimalism ladder
 

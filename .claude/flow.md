@@ -34,6 +34,10 @@ Then set `status: PENDING_APPROVAL`, list the spec under Pending approval in
 out false, the open decisions with your leans, and the acceptance checks. A
 hook records the answer in the human ledger; write `status: APPROVED (HL-<n>)`.
 
+If "Critical areas" in `config.md` still says `<none yet>`, propose a list from the code and ask
+with the same questions. Write the answer there, also when it is `none`, citing its `HL-<n>`: that
+answer is the approval to change the file. Then size the spec again. With no answer, leave it as it is.
+
 If the human gives no decision, follow "Unattended delivery" below.
 
 Size S skips this step but still adds at least one test for the change.

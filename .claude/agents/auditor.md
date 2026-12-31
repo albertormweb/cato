@@ -41,7 +41,8 @@ exists to solve is gone, not whether its checkboxes are ticked.
    finding is a test that fails with right code, check that its cause is gone. Write `text-only=<n>` and
    `test-only=<n>` with the numbers of your own in the HANDOFF `summary`, also when they are 0.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
-   check. Never fix anything and never edit tracked files. Scratch goes under
+   check. How far you may go to confirm a security one: `.claude/config.md`, "Security
+   findings". Never fix anything and never edit tracked files. Scratch goes under
    `_audit/`.
 
 Return the HANDOFF with `status: PASS` for APPROVE or `status: FAIL` for

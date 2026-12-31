@@ -30,6 +30,7 @@ git add -A && git commit -m "Adopt cato-lite"
 
 Then list in `.claude/config.md`, under "Critical areas", what makes a change risky in
 this project (money, personal data, production writes): those tasks are always size L.
+If you leave it for later, the agent proposes a list and asks you on the first M or L task.
 
 If you publish the project, say in `.claude/check.json` how it is versioned (`.claude/flow.md`, "Release"):
 
