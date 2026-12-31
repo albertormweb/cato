@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-45)
 ---
 
 # 0014 — A security checklist that comes with Cato
@@ -64,6 +64,8 @@ Each class carries a cue: what to look for in the code. The default is a startin
   code is corrected or the human accepts it in the ledger. (b) It is listed and does not block. Lean: (a).
 - **D4. Who fills in the critical areas.** (a) On the first M or L task with `<none yet>`, the agent proposes a list from the code and asks once; "none" is a valid
   answer and is written. (b) Only a notice in the documents, as today. Lean: (a).
+
+Decided by the human in HL-45: D2 (a) and D3 (a). D1 and D4 were part of the approved proposal: D1 (a) and D4 (a).
 
 ## Acceptance checks
 

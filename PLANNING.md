@@ -4,6 +4,8 @@
 
 ## Now
 
+- `specs/0013-test-only-findings.md`, on L a low finding that only improves a test stops blocking: size M, APPROVED (HL-45), in progress.
+- `specs/0014-security-checklist.md`, a security checklist that comes with Cato: size M, APPROVED (HL-45), after 0013.
 - `specs/0012-release-notice-low-findings.md`, the low findings of 0011: size M, APPROVED (HL-41), reviewer PASS,
   auditor APPROVE. It is in Cato 0.8.0.
 - `specs/0011-project-releases.md`, projects that use Cato version what they publish: size M, APPROVED (HL-39),
@@ -48,5 +50,3 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
-| `specs/0013-test-only-findings.md` | PENDING_APPROVAL | 2026-12-31 | building it |
-| `specs/0014-security-checklist.md` | PENDING_APPROVAL | 2026-12-31 | building it, after 0013 |

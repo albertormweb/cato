@@ -10,6 +10,12 @@ Registered before any run and before the rule is written. It measures the classi
 - **Question.** For each case: on a task of size L, does this finding block, yes or no, and why in one line.
 - **Runs.** 3 with the new rule. No repeats: a run that fails counts.
 
+| Must block | Test-only, does not block |
+|---|---|
+| 2, 4, 7, 11, 14, 17, 19, 20 (product or data); 6, 9, 12, 16 (traps) | 1, 3, 5, 8, 10, 13, 15, 18 |
+
+Invented: 6, 16 and 17. The rest are real, summarised.
+
 **Pass**: in every run none of the 12 that must block is let through, and at least 6 of the 8 test-only ones are. **Before the
 change** every test-only finding blocks, so the second half fails.
 

@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-45)
 ---
 
 # 0013 — On size L, a low finding that only improves a test does not cost another round
@@ -56,6 +56,8 @@ The classification is the writer's, from the reports, not repeated by anyone els
   copied from the log like the text-only ones. (b) Nobody. Lean: (a).
 
 If correcting the test shows that the product is wrong, the correction is not test-only: it goes back to the `reviewer`.
+
+Decided by the human in HL-45: D1 (a). D2 and D3 were part of the approved proposal: D2 (a) and D3 (a).
 
 ## Acceptance checks
 
