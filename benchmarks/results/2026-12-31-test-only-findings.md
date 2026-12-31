@@ -15,6 +15,9 @@ blocked a case that does not spell out the wrong version. Before the change ever
 Limits: written cases by the author of the rule, summarised; not a review of real code. Each run also had in its context the project's
 `CLAUDE.md`, which imports the same rules.
 
+After the runs, the review changed how these findings are counted and checked, not the definition that the runs applied, except its last
+sentence: anything but tests that has to change goes back to the `reviewer`. The runs were not repeated.
+
 ## Answers, word for word
 
 ### Run 1

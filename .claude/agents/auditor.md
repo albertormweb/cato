@@ -36,8 +36,9 @@ exists to solve is gone, not whether its checkboxes are ticked.
    `low=<n>`: every low finding of that HANDOFF must be listed and corrected.
    With neither, it blocks. Read only headings, statuses and those numbers in
    the log. One missing or not corrected blocks: REJECT.
-   Do the same with `test-only=<n>` (absent: 0), and check each of those by trying the wrong
-   version it names in a scratch copy: the corrected test must fail. Write `text-only=<n>` and
+   Do the same with `test-only=<n>`, also using `low=<n>` without it, and check each of those by
+   trying the wrong version it names in a scratch copy: the corrected test must fail. If the
+   finding is a test that fails with right code, check that its cause is gone. Write `text-only=<n>` and
    `test-only=<n>` with the numbers of your own in the HANDOFF `summary`, also when they are 0.
 6. Name every defect with witnesses (ids, rows, commands) someone else can
    check. Never fix anything and never edit tracked files. Scratch goes under

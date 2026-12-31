@@ -35,7 +35,10 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
   privacy, money, security or loss of data still block, and so do the low findings about the product (`.claude/config.md`, "Test-only
   findings"; spec 0013, HL-45).
 - If a project has changed its `.claude/config.md` (its "Critical areas", for example), `--update` stops there. Add the section "Test-only
-  findings" and the changed line of "Severity" by hand, commit, and repeat with `--keep .claude/config.md`.
+  findings" and the changed lines of "Severity" and "Text-only findings" by hand, commit, and repeat with `--keep .claude/config.md`. Don't
+  keep the old file as it is: `flow.md` and both agents point to that section.
+- If an L task is under way when a project is updated, its earlier HANDOFFs have no `test-only=<n>`. Before the `auditor` runs, copy all their low
+  findings, word for word, below each HANDOFF in the log, and correct each one in the file it is about.
 
 ## 0.8.0 — 2026-12-28
 

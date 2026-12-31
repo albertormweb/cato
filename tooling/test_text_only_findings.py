@@ -62,7 +62,8 @@ def test_checkers_and_flow_point_to_the_definition(path):
 
 @pytest.mark.parametrize("path, sentence", [
     (".claude/flow.md", "On L, copy below the HANDOFF, word for word and as list items, the text-only and test-only "
-                         "findings of that report, or all its low ones if the HANDOFF has no `text-only=<n>`"),
+                         "findings of that report, or all its low ones if the HANDOFF lacks either number, "
+                         "`text-only=<n>` or `test-only=<n>`"),
     (".claude/flow.md", "When a task is raised to L, do it at once for its earlier HANDOFFs"),
     (".claude/config.md", "from the log, those of every HANDOFF of the same spec, `reviewer` or `auditor`, "
                           "after its last `auditor` APPROVE (all of them if there is none)"),

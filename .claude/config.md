@@ -79,7 +79,7 @@ findings like any other. On L:
    corrects them afterwards and the closing message lists them as not checked again.
    If it rejects, step 2 covers them.
 
-A correction that changes anything but the wording needs the `reviewer` again, and
+A correction of a text-only finding that changes anything but the wording needs the `reviewer` again, and
 the `auditor` after it.
 
 Origin: in two projects, up to 2026-12-25, 5 of the 15 checks that blocked an L
@@ -95,11 +95,12 @@ or if the product, its data or a step that someone runs must change too, or migh
 If the checker is not sure, it is not test-only.
 
 On L they do not block, but none may be left uncorrected: the four steps of "Text-only
-findings" apply to them too, with their own number, `test-only=<n>`, and one difference in step 3.
-There the `auditor` puts the named wrong version in a scratch copy and must see the
-corrected test fail; if the finding is a test that fails with right code, it runs the test. A
-HANDOFF from before this rule has no such number: it counts as 0, because they blocked.
-If correcting the test shows that the product is wrong, it goes back to the `reviewer`.
+findings" apply to them too, with their own number, `test-only=<n>`; a HANDOFF without it is
+treated in step 3 like one without `text-only=<n>`. To check a correction, the `auditor` puts
+the named wrong version in a scratch copy and must see the corrected test fail; if the
+finding is a test that fails with right code, it checks that the cause is gone, not that one
+run passes. If anything but tests has to change, it goes back to the `reviewer`, and to the
+`auditor` after it, also when the `auditor` had approved.
 On S and M they are low findings like any other.
 
 Origin: in two projects, up to 2026-12-30, 17 of the 48 checks that blocked an L task with

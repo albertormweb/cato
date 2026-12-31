@@ -700,3 +700,18 @@ summary: The 0.8.0 entry is true against v0.7.7..release-0.8.0. Fresh install an
 artifacts: [CHANGELOG.md, docs/VALIDATION.md, .framework-version, README.md, TECH-DEBT.md, PLANNING.md, .claude/flow.md, tooling/check.py]
 next_action: Copy the low finding to TECH-DEBT.md, unaccepted, or correct the count to 375; list it in the closing message. Merging to master and tagging need the human's approval.
 ```
+
+### 2026-12-31, spec 0013, reviewer, 6047e56..4d5396c
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=3
+summary: The rule matches D1-D3 and all test files pass. A missing test-only=<n> counts as 0 for the auditor, so a finding can be lost.
+The tests stay green with the auditor's check of test-only findings removed. HL-45 not verified in the ledger.
+artifacts: [.claude/agents/auditor.md, .claude/config.md, .claude/flow.md, tooling/test_test_only_findings.py, <scratch>/mut.py]
+next_action: Fix findings 1 and 2 and send back to the reviewer; copy 3, 4 and 5 to TECH-DEBT.md under spec 0013, or correct them in the same change.
+```
+
+(Personal absolute paths shortened; the rest is word for word.)
