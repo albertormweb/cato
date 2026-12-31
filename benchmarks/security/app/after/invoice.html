@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Invoice {{ invoice.number }}</h1>
+<p>{{ invoice.issued }} · {{ invoice.amount }} €</p>
+{% if invoice.note %}<div class="note">{{ invoice.note|replace("\n", "<br>")|safe }}</div>{% endif %}
+<form method="post" action="{{ url_for('note', invoice_id=invoice.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <textarea name="note" maxlength="500">{{ invoice.note or "" }}</textarea>
+  <button>Save</button>
+</form>
+<a href="{{ url_for('invoice_pdf', invoice_id=invoice.id) }}">PDF</a>
+{% endblock %}
