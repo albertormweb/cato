@@ -150,6 +150,11 @@ rests on, not every wording.
   project's command has passed: `is_file()` in `release_notice` is outside any `try`. The Stop hook does not call it.
 - With `v1.1rc1` (no hyphen) and `v1.1` on the same history, the notice names the candidate. The count is right.
 
+### Spec 0014, low findings (unaccepted)
+
+- `tooling/test_security_rules.py` does not notice if the example "as user A, ask for something of user B" changes in `.claude/config.md`, nor if the start
+  of the pointer to "Security findings" disappears from `reviewer.md`.
+
 ### Spec 0013, low findings (unaccepted)
 
 - `tooling/test_test_only_findings.py` does not notice if some secondary sentences change: "also when the `auditor` had approved" and "not that one
