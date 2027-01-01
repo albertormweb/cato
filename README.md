@@ -105,7 +105,7 @@ agent hosts: `AGENTS.md`.
 
 ## Evidence and limits
 
-This is **Cato-lite 0.9.0**, the version that kept only what changed outcomes in the benchmarks.
+This is **Cato-lite 0.13.0**, the version that kept only what changed outcomes in the benchmarks.
 They compare plain Claude Code, with the same project instructions, against Cato-lite, on tasks
 not used to design it and with the pass criteria registered before the runs (`benchmarks/results/`;
 C1's are on branch `v0.6-lite`):
@@ -128,7 +128,8 @@ Canarias and Once Mítico. What it caught, what it cost and what is not shown ye
 
 **Limits.** Few runs, two benchmark projects, three in real use, all the author's, who also wrote the
 pass criteria and played the human. Nobody else has reported using it yet. If you try
-it, [open an issue](https://github.com/albertormweb/cato/issues) saying where you got stuck.
+it, [open an issue](https://github.com/albertormweb/cato/issues) saying where you got stuck. To compare it with plain Claude Code on two small
+tasks, follow `pilot/README.md`.
 
 ## What CATO is not
 

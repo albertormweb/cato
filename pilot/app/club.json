@@ -1,0 +1,11 @@
+{
+  "closed": ["Sunday"],
+  "members": ["Ana", "Luis", "Rosa"],
+  "tools": ["drill", "hammer", "ladder", "level", "saw", "sander", "wrench"],
+  "loans": {
+    "drill": {"member": "Rosa", "due": "2027-03-10"},
+    "hammer": {"member": "Rosa", "due": "2027-03-10"},
+    "ladder": {"member": "Rosa", "due": "2027-03-12"},
+    "level": {"member": "Rosa", "due": "2027-03-12"}
+  }
+}

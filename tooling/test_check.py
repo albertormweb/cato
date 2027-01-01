@@ -402,3 +402,196 @@ def test_going_back_to_a_tree_that_passed_resets_the_block_limit(tmp_path, by_ha
             assert _cli(root).returncode == 1
         (root / "a.txt").write_text("a", encoding="utf-8")
         assert _cli(root, "--hook").returncode == 0
+
+
+# --- spec 0016: the folder where the work is, and saying when it gives up -----------
+
+GREEN_IF_GOOD = [sys.executable, "-c",
+                 "import sys; open('ran.txt', 'a').write('x'); sys.exit(open('a.txt').read() != 'a')"]
+
+
+def _git(root, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True,
+                   capture_output=True)
+
+
+@pytest.fixture
+def two_folders(tmp_path):
+    """A project and a worktree of it. The command passes while a.txt says 'a'."""
+    (tmp_path / "main").mkdir()
+    root = _project(tmp_path / "main", GREEN_IF_GOOD)
+    (root / ".gitignore").write_text("ran.txt\n.claude/.check-state.json\n.worktrees/\n")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "ignore")
+    _git(root, "worktree", "add", "-q", ".worktrees/w", "-b", "w")
+    return root, root / ".worktrees" / "w"
+
+
+def _stop(root, cwd, active=False, start=None, **env):
+    """The Stop hook as the app runs it: the process in the project, the session in `cwd`. In the
+    terminal the process can start in `cwd` too."""
+    data = {"hook_event_name": "Stop", "cwd": str(cwd)}
+    if active is not None:
+        data["stop_hook_active"] = active
+    return subprocess.run(
+        [sys.executable, str(Path(check.__file__)), "--hook"], cwd=start or root, text=True, capture_output=True,
+        env={**os.environ, "CLAUDE_PROJECT_DIR": str(root), **env}, input=json.dumps(data))
+
+
+def _ran(root):
+    path = root / "ran.txt"
+    return len(path.read_text()) if path.exists() else 0
+
+
+def test_a_broken_worktree_blocks_even_if_the_project_is_green(two_folders):
+    root, work = two_folders
+    (work / "a.txt").write_text("broken")
+    (work / "src").mkdir()
+    assert _stop(root, work / "src").returncode == 2
+    assert _ran(root) == 0
+
+
+def test_a_broken_project_does_not_block_the_work_in_a_green_worktree(two_folders):
+    root, work = two_folders
+    (root / "a.txt").write_text("broken")
+    assert _stop(root, work).returncode == 0
+    assert _ran(work) == 1
+
+
+@pytest.mark.parametrize("inside", [False, True])
+def test_the_command_of_another_repository_never_runs(two_folders, tmp_path, inside):
+    root, _ = two_folders
+    (tmp_path / "other").mkdir()
+    other = _project(tmp_path / "other", GREEN_IF_GOOD)
+    (root / "a.txt").write_text("broken")
+    assert _stop(root, other, start=other if inside else root).returncode == 2
+    assert _ran(other) == 0 and _ran(root) == 1
+
+
+def test_giving_up_is_said_to_the_human_with_the_folder(two_folders):
+    root, work = two_folders
+    (work / "a.txt").write_text("broken")
+    codes = [_stop(root, work, active=n > 0).returncode for n in range(check.MAX_BLOCKS)]
+    assert codes == [2] * check.MAX_BLOCKS
+    out = _stop(root, work, active=True)
+    assert out.returncode == 0
+    message = json.loads(out.stdout)["systemMessage"]
+    assert str(work) in message and "not done" in message
+
+
+def test_after_giving_up_only_a_new_turn_with_a_change_blocks_again(two_folders):
+    root, _ = two_folders
+    (root / "a.txt").write_text("broken")
+    for n in range(check.MAX_BLOCKS + 1):
+        out = _stop(root, root, active=n > 0)
+    assert out.returncode == 0
+    ran = _ran(root)
+    out = _stop(root, root)  # a new turn that changed nothing
+    assert out.returncode == 0 and _ran(root) == ran
+    assert "systemMessage" in json.loads(out.stdout)
+    (root / "b.txt").write_text("new code")
+    assert _stop(root, root).returncode == 2
+
+
+@pytest.mark.parametrize("inside", [False, True])
+def test_an_old_copy_inside_the_project_is_not_the_project(two_folders, inside):
+    root, _ = two_folders
+    old = root / "_review" / "old"
+    (old / ".claude").mkdir(parents=True)
+    (old / ".claude" / "check.json").write_bytes((root / ".claude" / "check.json").read_bytes())
+    (old / "a.txt").write_text("broken")
+    assert _stop(root, old, start=old if inside else root).returncode == 0
+    assert _ran(old) == 0 and _ran(root) == 1
+
+
+def test_the_limit_holds_within_a_turn_that_keeps_changing_the_code(two_folders):
+    root, _ = two_folders
+    (root / "a.txt").write_text("broken")
+    codes = []
+    for n in range(check.MAX_BLOCKS + 2):
+        (root / "b.txt").write_text(str(n))
+        codes.append(_stop(root, root, active=n > 0).returncode)
+    assert codes == [2] * check.MAX_BLOCKS + [0, 0]
+
+
+def test_a_folder_that_is_gone_or_odd_falls_back_to_the_project(two_folders, tmp_path):
+    root, _ = two_folders
+    (root / "a.txt").write_text("broken")
+    for cwd in (tmp_path / "gone", tmp_path, ""):
+        (root / ".claude" / ".check-state.json").unlink(missing_ok=True)
+        assert _stop(root, cwd).returncode == 2
+
+
+@pytest.mark.skipif(os.name == "nt", reason="simulates on POSIX what Windows does")
+def test_an_accent_in_the_path_does_not_hide_a_broken_worktree(tmp_path):
+    """Windows decodes with a code page. Here, a Python whose text encoding is Latin-1."""
+    (tmp_path / "Peña").mkdir()
+    root = _project(tmp_path / "Peña", GREEN_IF_GOOD)
+    work = tmp_path / "José"
+    _git(root, "worktree", "add", "-q", str(work), "-b", "w")
+    (work / "a.txt").write_text("broken")
+    code = ("import runpy, subprocess, sys; run = subprocess.run; "
+            "subprocess.run = lambda *a, **k: run(*a, **({**k, 'encoding': 'latin-1'} if k.get('text') else k)); "
+            f"sys.argv = ['check.py', '--hook']; runpy.run_path({str(Path(check.__file__))!r}, run_name='__main__')")
+    out = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True,
+                         env={**os.environ, "CLAUDE_PROJECT_DIR": str(root)},
+                         input=json.dumps({"cwd": str(work), "stop_hook_active": False}).encode())
+    assert out.returncode == 2, out.stderr
+
+
+def test_a_project_in_a_subfolder_follows_the_worktree(tmp_path):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / ".claude").mkdir()
+    (tmp_path / "sub" / ".claude" / "check.json").write_text(json.dumps({"command": GREEN_IF_GOOD}))
+    (tmp_path / "sub" / "a.txt").write_text("a")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "x")
+    _git(tmp_path, "worktree", "add", "-q", ".worktrees/w", "-b", "w")
+    work = tmp_path / ".worktrees" / "w"
+    (work / "sub" / "a.txt").write_text("broken")
+    assert _stop(tmp_path / "sub", work).returncode == 2
+    assert _ran(tmp_path / "sub") == 0
+
+
+def test_a_worktree_without_the_configuration_falls_back_to_the_project(two_folders):
+    root, work = two_folders
+    (work / ".claude" / "check.json").unlink()
+    (root / "a.txt").write_text("broken")
+    assert _stop(root, work).returncode == 2
+
+
+@pytest.mark.parametrize("active", [False, None])
+def test_an_unchanged_failing_tree_does_not_restart_the_count(two_folders, active):
+    root, _ = two_folders
+    (root / "a.txt").write_text("broken")
+    codes = [_stop(root, root, active=active).returncode for _ in range(check.MAX_BLOCKS + 2)]
+    assert codes == [2] * check.MAX_BLOCKS + [0, 0]
+
+
+def test_without_the_turn_in_the_input_a_change_does_not_restart_the_count(two_folders):
+    root, _ = two_folders
+    (root / "a.txt").write_text("broken")
+    for _ in range(check.MAX_BLOCKS + 1):
+        _stop(root, root, active=None)
+    (root / "b.txt").write_text("new code")
+    assert _stop(root, root, active=None).returncode == 0
+
+
+def test_a_check_that_writes_a_report_does_not_look_like_a_change(tmp_path):
+    root = _project(tmp_path, [sys.executable, "-c", "import time; open('report.xml', 'w').write("
+                               "str(time.time_ns())); raise SystemExit(1)"])
+    codes = [_stop(root, root, active=n % 4 > 0).returncode for n in range(8)]
+    assert codes == [2] * check.MAX_BLOCKS + [0] * 5
+
+
+def test_a_pass_by_hand_after_giving_up_starts_again(two_folders):
+    root, _ = two_folders
+    (root / "a.txt").write_text("broken")
+    for n in range(check.MAX_BLOCKS + 1):
+        _stop(root, root, active=n > 0)
+    (root / "a.txt").write_text("a")
+    assert _cli(root).returncode == 0
+    assert check.read_state(root)["last_fail"] is None
+    (root / "a.txt").write_text("broken")
+    assert _stop(root, root, active=True).returncode == 2

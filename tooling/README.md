@@ -6,11 +6,22 @@ into every project; the rest maintain or measure from this repository.
 ## `check.py` (installed in projects)
 
 Runs the project check from `.claude/check.json` and, with `--hook`, acts as the
-Claude Code Stop hook: blocks the end of a turn while the check fails, up to a cap.
+Claude Code Stop hook: blocks the end of a turn while the check fails, up to a cap. The hook
+checks the folder where the session works, also a worktree; the worktree needs its own
+environment (`.venv`, containers) for the command to run there. At the cap it tells the human,
+and blocks again only in a new turn that changed something.
+
+`--close` runs the check and then reads the spec, `memory/agent-log.md`, the human ledger and Git: the last reports are complete
+and PASS (or the spec has `accepted: HL-<n>`), the approval cites an entry that exists, on L the text-only and test-only findings are
+counted and copied, and the application has not changed since the last report. Tests that changed since are listed. Exit
+codes: `0` it can be closed, `1` something is missing, `2` wrong use. It does not judge the reports, and does not look at what a merge
+brought. Run it on the branch of the task, before the merge; after a squash merge it works only while nothing else changed.
+
 
 ```bash
 python tooling/check.py          # print CHECK PASS / CHECK FAIL
 python tooling/check.py --hook   # what the Stop hook runs
+python tooling/check.py --close 0007   # whether the task of spec 0007 can be closed, and what is missing
 ```
 
 `.claude/check.json`:
@@ -98,7 +109,10 @@ project or follows links inside it.
 `--update` compares each file in three versions: the base the manifest names, the project's
 and the target's. What only Cato changed is updated; what only the project changed is kept;
 what both changed stops the whole update until the human settles it and repeats with
-`--keep <file>`. `CLAUDE.md` is never edited, only announced. `--apply` starts only if every
+`--keep <file>`. The exception is `.claude/config.md`, where projects write their own values: both
+changes are merged, and it stops only if they touch the same lines or the merge would repeat text.
+A rule of Cato that you leave out with `--keep` is taken as your own change from then on: later
+updates do not mention it again. `CLAUDE.md` is never edited, only announced. `--apply` starts only if every
 file it would replace or remove is committed in the project, puts everything back if a write
 fails, and commits nothing. After a power cut, run it again; or go back with Git and delete
 any `*.cato-tmp` it left. Work in a worktree if an agent is using the project.
@@ -119,7 +133,50 @@ measured; it is not installed in projects.
 ```bash
 python tooling/stats.py ../my-project          # table
 python tooling/stats.py ../my-project --json
+python tooling/stats.py ../my-project --events  # one JSON line per report, task and later defect
 ```
+
+`--events` is for other tools: `null` means unknown, `cato` is the version at the commit that was checked, and no text of the reports is included.
+
+## `projects.py` (Cato only)
+
+```bash
+python3 tooling/projects.py add ../my-project ../other
+python3 tooling/projects.py status                                  # who is behind the last release
+python3 tooling/projects.py update                                  # preview for all
+python3 tooling/projects.py update my-project --to 0.9.0 --apply    # or --all instead of names
+```
+
+- The list is `~/.cato/projects.txt`: one path per line, it can be edited by hand. `status` and the preview write nothing in the projects.
+- A version means the commit of its tag, `v0.9.0`: later commits of this Cato can still carry the same number.
+- `--apply` writes in the folder and on the branch that are there (the table shows it) and commits nothing. A project with any uncommitted change, a new file included, is skipped;
+  one where both sides changed a file is stopped, and is settled alone with `update.sh --keep`.
+- Cato never edits a project's `CLAUDE.md`: if it changed its own, the preview and the update say what to add by hand.
+- After Ctrl-C the project it is in is left finished or as it was, never half done; it prints how to undo what was done and starts no other: repeat it for the rest. If the computer went off in the middle of one, that
+  one shows as "skipped": finish it with `./update.sh <project> --update --to <version> --apply`.
+- A release that changes nothing of what projects receive leaves them "up to date" with their older number.
+- The exit code is 1 if a project was skipped, stopped, not adopted or not found, or if it was interrupted. Being behind is not an error.
+
+## `costs.py` (Cato only)
+
+What the projects cost, from the transcripts that Claude Code keeps on this computer.
+
+```bash
+python3 tooling/costs.py ../my-project ../other-project
+python3 tooling/costs.py ../my-project --by task   # or month, agent, run, size, cato; --json
+```
+
+- Each run first saves the new answers in `~/.cato/usage.db`: date, folder, spec number, agent, model and tokens, never text. Run it at least once a
+  month: Claude Code deletes the transcripts after 30 days by default. Nothing runs by itself, and nothing leaves the computer. To delete the history, delete the file.
+- The cost is the list price of the API (table with its date in `costs.py`): not what a subscription pays. Not included: fast mode and models that are not in the
+  table, which are counted apart, and the surcharge for processing only in the United States.
+- `project`, `month`, `agent` and `run` (each check by a subagent, with its minutes) are measured. By `task` and `size`, each answer of the main session goes to the last spec
+  that it named, and by `cato`, to the version in the project's history on that date: estimates.
+- The task of a check is the first spec that its request names. A spec of another project, known by its file name, leaves the answers as "not attributed"; one named only by its
+  number is taken as this project's if it has that number.
+- An answer counts for the project whose folder, worktrees inside it included, Claude Code was in. Those of the same sessions in other folders are left out, and
+  their number is said. The folder is what is saved, so what you ask for once does not change later reports.
+- The minutes between a question and its answer are not the time that the human spent on it.
 
 The v0.4 measurement tooling (`evals.py`, `trust_score.py`, `/post-audit`) was
 removed in 0.7.1; tag `v0.4-evals` keeps it.

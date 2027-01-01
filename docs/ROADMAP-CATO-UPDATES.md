@@ -15,7 +15,7 @@ available in the session.
 | 3 | Betmaths pilot | Works in an isolated copy before the development repository is touched | Done 2026-12-25 |
 | 4 | Radar Canarias adoption | Its state is checked first; one real feature is built with Cato | Done 2026-12-25 |
 | 5 | Once Mítico adoption (formerly Míticos FC) | Installed with `setup.sh`; one real feature is built with Cato | Done 2026-12-25 |
-| 6 | Local registry, selective or batch updates | Each project has its own independent result | Proposed |
+| 6 | Local registry, selective or batch updates | Each project has its own independent result | Built, in Cato 0.13.0 (`specs/0020-several-projects.md`) |
 | 7 | Compatibility and stable version | Documented compatibility, one new app from scratch, stable release assessed | Proposed |
 
 ## Phase 3 (Betmaths, done)
@@ -46,7 +46,7 @@ its ledger (HL-18 to HL-20). Task 0017 brought back a disabled test; checking it
 found a real defect in the application, fixed in 0018. In 0019 the `reviewer` found
 three pages the change had missed (one medium), with every test passing. The `auditor` found
 nothing new in any of them. Version 0.7.4 reached `master` with the first two. Not seen: whether the
-Stop hook blocked the end of a turn, since it leaves no record.
+Stop hook blocked the end of a turn, since it leaves no record of its own (Claude Code's transcripts do, `docs/VALIDATION.md`).
 
 ## Phase 4 (Radar Canarias, done)
 

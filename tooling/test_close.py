@@ -1,0 +1,400 @@
+"""`check.py --close <NNNN>`, run as the writer would, on an invented project (spec 0017).
+
+It shows that the command reads the record right, not that the reports in it are right.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check  # noqa: E402
+import human_ledger  # noqa: E402
+
+def _handoff(role, status="PASS", low=0, note="", items=()):
+    return (f"## HANDOFF\nagent: {role}\nstatus: {status}\nfindings: high=0 medium=0 low={low}\n"
+            f"summary: fine {note}\nartifacts: [a]\nnext_action: none\n\n"
+            + "".join(f"- {item}\n" for item in items) + "\n")
+
+
+class Task:
+    """An invented project with one finished task, spec 0001, size M."""
+
+    def __init__(self, root, top=None):
+        self.root = root
+        subprocess.run(["git", "init", "-q"], cwd=top or root, check=True)
+        for folder in (".claude", "specs", "memory", "app", "tests", "tooling"):
+            (root / folder).mkdir()
+        (root / ".gitignore").write_text(".claude/.check-state.json\n")
+        self.command("pass")
+        self.ledger = root / human_ledger.LEDGER_REL
+        human_ledger.append_entry(source="prompt", text="approved", path=self.ledger)
+        self.spec("M", "APPROVED (HL-1)")
+        self.commit("app/code.py", "one")
+        self.head = self.git("rev-parse", "HEAD").strip()
+        self.log(("reviewer", _handoff("reviewer")), ("auditor", _handoff("auditor")))
+
+    def git(self, *args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.root,
+                              capture_output=True, text=True, check=True).stdout
+
+    def commit(self, path, text):
+        (self.root / path).write_text(text, encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-qm", path)
+
+    def command(self, code):
+        command = [] if code is None else [sys.executable, "-c", code]
+        self.commit(".claude/check.json", json.dumps({"command": command}))
+
+    def spec(self, size, status, extra=""):
+        self.commit("specs/0001-x.md", f"---\nsize: {size}\nstatus: {status}\n{extra}---\n\n# 0001\n")
+
+    def log(self, *reports, number="0001", head=None):
+        head = (head or self.head)[:7]
+        self.commit("memory/agent-log.md", "# Agent log\n\n" + "".join(
+            f"### 2026-12-31, spec {number}, {who}, {head}..{head}\n\n{body}" for who, body in reports))
+
+    def good_log(self, note="", **where):
+        self.log(("reviewer", _handoff("reviewer", note=note)), ("auditor", _handoff("auditor", note=note)), **where)
+
+    def run(self, *args):
+        return subprocess.run([sys.executable, str(Path(check.__file__)), *args], cwd=self.root,
+                              capture_output=True, text=True)
+
+    def close(self):
+        return self.run("--close", "0001")
+
+
+@pytest.fixture
+def task(tmp_path):
+    return Task(tmp_path)
+
+
+def test_a_complete_task_can_be_closed(task):
+    out = task.close()
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert "CAN BE CLOSED" in out.stdout
+
+
+def _uncommitted(t):
+    (t.root / "app/code.py").write_text("two")
+
+
+def _reviewer_fail_last(t):
+    t.log(("reviewer", _handoff("reviewer")), ("auditor", _handoff("auditor")),
+          ("reviewer", _handoff("reviewer", "FAIL")))
+
+
+def _no_status(t):
+    t.log(("reviewer", _handoff("reviewer").replace("status: PASS\n", "")),
+          ("auditor", _handoff("auditor")))
+
+
+def _no_auditor(t):
+    t.log(("reviewer", _handoff("reviewer")))
+
+
+def _rejected(t):
+    t.log(("reviewer", _handoff("reviewer")), ("auditor", _handoff("auditor", "FAIL", 1)))
+
+
+def _edited_ledger(t):
+    text = t.ledger.read_text(encoding="utf-8")
+    t.commit(human_ledger.LEDGER_REL, text.replace("approved", "approved!"))
+
+
+def _not_copied(t):
+    t.spec("L", "APPROVED (HL-1)")
+    t.log(("reviewer", _handoff("reviewer", low=1, note="text-only=1 test-only=0")),
+          ("auditor", _handoff("auditor", note="text-only=0 test-only=0")))
+
+
+def _accepted_without_entry(t):
+    _rejected(t)
+    t.spec("M", "APPROVED (HL-1)", "accepted: HL-9\n")
+
+
+def _accepted_reviewer_fail(t):
+    _reviewer_fail_last(t)
+    t.spec("M", "APPROVED (HL-1)", "accepted: HL-1\n")
+
+
+def _accepted_blocked(t):
+    t.log(("reviewer", _handoff("reviewer")), ("auditor", _handoff("auditor", "BLOCKED")))
+    t.spec("M", "APPROVED (HL-1)", "accepted: HL-1\n")
+
+
+def _changed_between(t):
+    old = t.head[:7]
+    t.commit("app/code.py", "two")
+    new = t.git("rev-parse", "HEAD").strip()[:7]
+    t.commit("memory/agent-log.md", "".join(
+        f"### 2026-12-31, spec 0001, {who}, {old}..{head}\n\n{_handoff(who)}"
+        for who, head in (("reviewer", old), ("auditor", old), ("reviewer", new))))
+
+
+def _edit_log(t, old, new):
+    text = (t.root / "memory/agent-log.md").read_text(encoding="utf-8")
+    assert old in text
+    t.commit("memory/agent-log.md", new.join(text.rsplit(old, 1)))
+
+
+def _range_to_head(t):
+    _edit_log(t, f"..{t.head[:7]}", "..HEAD")
+
+
+def _only_text_number(t):
+    t.spec("L", "APPROVED (HL-1)")
+    t.log(("reviewer", _handoff("reviewer", note="text-only=0 test-only=0")),
+          ("auditor", _handoff("auditor", note="text-only=0")))
+
+
+def _no_findings(t):
+    _edit_log(t, "findings: high=0 medium=0 low=0\n", "")
+
+
+def _contradiction(t):
+    _edit_log(t, "findings: high=0", "findings: high=2")
+
+
+def _unread_heading(t):
+    text = (t.root / "memory/agent-log.md").read_text(encoding="utf-8")
+    t.commit("memory/agent-log.md", text + "### 2026-12-31, spec 0001, auditor (trial), a1..b2\n\n"
+             + _handoff("auditor", "FAIL"))
+
+
+def _unread_heading_without_comma(t):
+    text = (t.root / "memory/agent-log.md").read_text(encoding="utf-8")
+    t.commit("memory/agent-log.md", text + "### 2026-12-31 spec 0001 auditor\n\n" + _handoff("auditor", "FAIL"))
+
+
+def _moved_to_docs(t):
+    (t.root / "docs").mkdir()
+    t.git("mv", "app/code.py", "docs/code.py")
+    t.git("commit", "-qm", "move")
+
+
+def _not_in_head(t):
+    t.git("checkout", "-qb", "work")
+    t.commit("app/code.py", "approved")
+    head = t.git("rev-parse", "HEAD").strip()
+    t.git("checkout", "-q", "-")
+    t.good_log(head=head)
+
+
+def _check_before_approval(code):
+    """The check was already so when the task was approved: nothing else is wrong."""
+    def damage(t):
+        t.command(code)
+        t.good_log(head=t.git("rev-parse", "HEAD").strip())
+    return damage
+
+
+def _first_report_without_numbers(t):
+    t.spec("L", "APPROVED (HL-1)")
+    good = "text-only=0 test-only=0"
+    t.log(("reviewer", _handoff("reviewer")), ("reviewer", _handoff("reviewer", note=good)),
+          ("auditor", _handoff("auditor", note=good)))
+
+
+def _items_above_the_handoff(t):
+    t.spec("L", "APPROVED (HL-1)")
+    t.log(("reviewer", "- a text\n\n" + _handoff("reviewer", low=1, note="text-only=1 test-only=0")),
+          ("auditor", _handoff("auditor", note="text-only=0 test-only=0")))
+
+
+def _add_to_log(t, heading):
+    text = (t.root / "memory/agent-log.md").read_text(encoding="utf-8")
+    t.commit("memory/agent-log.md", f"{text}{heading}\n\n" + _handoff("auditor", "FAIL"))
+
+
+def _lowered_after_reject(t):
+    _rejected(t)
+    t.spec("S", "")
+
+
+@pytest.mark.parametrize("damage, named", [
+    pytest.param(_check_before_approval(None), "has no command", id="no command"),
+    pytest.param(_check_before_approval("raise SystemExit(1)"), "the project check fails", id="failing check"),
+    pytest.param(_uncommitted, "commit", id="uncommitted"),
+    pytest.param(lambda t: t.commit("app/code.py", "two"), "app/code.py", id="application changed"),
+    pytest.param(_reviewer_fail_last, "reviewer", id="reviewer FAIL last"),
+    pytest.param(_no_status, "reviewer", id="report without status"),
+    pytest.param(_no_auditor, "auditor", id="no auditor"),
+    pytest.param(_rejected, "auditor", id="rejected"),
+    pytest.param(lambda t: t.spec("M", "PENDING_APPROVAL"), "APPROVED", id="pending"),
+    pytest.param(lambda t: t.spec("M", "APPROVED (HL-9)"), "HL-9", id="entry that does not exist"),
+    pytest.param(_edited_ledger, "ledger", id="edited ledger"),
+    pytest.param(_first_report_without_numbers, "text-only", id="L, an earlier report without numbers"),
+    pytest.param(_not_copied, "text-only", id="L, finding not copied"),
+    pytest.param(_accepted_without_entry, "HL-9", id="acceptance that does not exist"),
+    pytest.param(_accepted_reviewer_fail, "reviewer", id="a reviewer FAIL cannot be accepted"),
+    pytest.param(_accepted_blocked, "auditor", id="a BLOCKED auditor cannot be accepted"),
+    pytest.param(_changed_between, "app/code.py", id="M, changed after the auditor, before the reviewer"),
+    pytest.param(lambda t: t.good_log(head="0" * 40), "commit", id="unknown commit"),
+    pytest.param(_range_to_head, "commit", id="a range that ends in HEAD"),
+    pytest.param(_only_text_number, "test-only", id="L without test-only"),
+    pytest.param(lambda t: t.log(("reviewer", _handoff("nobody")), ("auditor", _handoff("auditor"))), "reviewer",
+                 id="report of another agent"),
+    pytest.param(_no_findings, "auditor", id="report without findings"),
+    pytest.param(_contradiction, "auditor", id="PASS with a high finding"),
+    pytest.param(lambda t: _edit_log(t, "spec 0001", "spec 0002"), "no auditor", id="report of another spec"),
+    pytest.param(lambda t: t.spec("", "APPROVED (HL-1)"), "size", id="no size"),
+    pytest.param(_unread_heading, "cannot be read", id="unreadable heading"),
+    pytest.param(lambda t: _add_to_log(t, "## 2026-12-31, spec 0001, auditor, a1..b2"), "cannot be read",
+                 id="heading of another level"),
+    pytest.param(lambda t: _add_to_log(t, "### spec 0001, auditor, a1..b2"), "cannot be read",
+                 id="heading without a date"),
+    pytest.param(_items_above_the_handoff, "copied below", id="L, items that are not below the HANDOFF"),
+    pytest.param(lambda t: _edit_log(t, "medium=0", "medium=1"), "contradicts", id="PASS with a medium finding"),
+    pytest.param(lambda t: t.commit(".claude/flow.md", "x"), ".claude/flow.md", id="the rules changed"),
+    pytest.param(_lowered_after_reject, "auditor", id="lowered to S after a REJECT"),
+    pytest.param(_unread_heading_without_comma, "cannot be read", id="unreadable heading, no comma"),
+    pytest.param(_moved_to_docs, "app/code.py", id="application moved to the documents"),
+    pytest.param(_not_in_head, "does not contain", id="the approved code is in another branch"),
+    pytest.param(lambda t: t.commit("tooling/check.py", "x"), "tooling/check.py", id="the check changed")])
+def test_each_missing_condition_is_named(task, damage, named):
+    damage(task)
+    out = task.close()
+    assert out.returncode == 1, out.stdout + out.stderr
+    missing = [line for line in out.stdout.splitlines() if line.startswith("MISSING")]
+    assert len(missing) == 1, "the case must break one condition only: " + out.stdout
+    assert named in missing[0]
+
+
+def test_an_accepted_reject_closes_and_tests_changed_later_are_listed(task):
+    _rejected(task)
+    task.spec("M", "APPROVED (HL-1)", "accepted: HL-1\n")
+    task.commit("tests/test_a.py", "x = 1\n")
+    out = task.close()
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert "not checked again" in out.stdout and "tests/test_a.py" in out.stdout
+
+
+def test_in_a_worktree_the_decisions_of_the_main_checkout_count(task):
+    """In the app, the hooks of a session in a worktree write the main checkout's ledger."""
+    task.git("rm", "-q", "--cached", human_ledger.LEDGER_REL)
+    task.commit(".gitignore", ".claude/.check-state.json\n.worktrees/\nmemory/human-ledger.jsonl\n")
+    task.head = task.git("rev-parse", "HEAD").strip()
+    task.log(("reviewer", _handoff("reviewer")), ("auditor", _handoff("auditor")))
+    task.git("worktree", "add", "-q", ".worktrees/w", "-b", "w")
+    work = task.root / ".worktrees" / "w"
+    assert not (work / human_ledger.LEDGER_REL).exists()
+    out = subprocess.run([sys.executable, str(Path(check.__file__)), "--close", "0001"], cwd=work,
+                         capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert str(task.ledger) in out.stdout
+
+
+def test_a_small_task_needs_neither_auditor_nor_approval(task):
+    task.spec("S", "DRAFT")
+    _no_auditor(task)
+    out = task.close()
+    assert out.returncode == 0 and "CAN BE CLOSED" in out.stdout, out.stdout
+
+
+def test_without_a_command_the_verdict_says_so(task):
+    task.command(None)
+    out = task.run()
+    assert out.returncode == 0 and "CHECK NOT CONFIGURED" in out.stdout
+
+
+def test_a_large_task_with_its_findings_copied_can_be_closed(task):
+    task.spec("L", "APPROVED (HL-1)")
+    task.log(("reviewer", _handoff("reviewer", low=2, note="text-only=1 test-only=1", items=("a text", "a test"))),
+             ("auditor", _handoff("auditor", note="text-only=0 test-only=0")))
+    out = task.close()
+    assert out.returncode == 0, out.stdout
+
+
+def test_after_a_squash_merge_the_same_code_is_still_approved(task):
+    """The approved commit is not in the main branch, but its content is."""
+    main = task.git("rev-parse", "--abbrev-ref", "HEAD").strip()
+    task.git("checkout", "-qb", "work")
+    task.commit("app/code.py", "approved")
+    task.good_log(head=task.git("rev-parse", "HEAD").strip())
+    task.git("checkout", "-q", main)
+    task.git("merge", "-q", "--squash", "work")
+    task.git("commit", "-qm", "squash")
+    out = task.close()
+    assert out.returncode == 0, out.stdout
+
+
+def test_what_a_merge_brings_is_announced_and_does_not_block(task):
+    main = task.git("rev-parse", "--abbrev-ref", "HEAD").strip()
+    task.git("checkout", "-qb", "work")
+    task.commit("docs.md", "ours")
+    task.git("checkout", "-q", main)
+    task.commit("app/other.py", "theirs")
+    task.git("checkout", "-q", "work")
+    task.git("merge", "-q", "--no-edit", main)
+    out = task.close()
+    assert out.returncode == 0 and "merges after the last report" in out.stdout and "app/other.py" in out.stdout, out.stdout
+
+
+def test_a_change_that_was_undone_does_not_count(task):
+    task.commit("app/code.py", "two")
+    task.commit("app/code.py", "one")
+    assert task.close().returncode == 0
+
+
+def test_a_byte_that_is_not_text_in_the_log_does_not_crash(task):
+    log = task.root / "memory/agent-log.md"
+    log.write_bytes(log.read_bytes() + b"\xf1\n")
+    task.git("commit", "-qam", "byte")
+    assert task.close().returncode == 0
+
+
+def test_a_project_in_a_subfolder_ignores_its_neighbours(tmp_path):
+    (tmp_path / "sub").mkdir()
+    task = Task(tmp_path / "sub", top=tmp_path)
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other" / "x.py").write_text("x")
+    task.git("add", str(tmp_path / "other"))
+    task.git("commit", "-qm", "neighbour")
+    (tmp_path / "other" / "y.py").write_text("y")
+    human_ledger.append_entry(source="prompt", text="accepted", path=task.ledger)
+    out = task.close()
+    assert out.returncode == 0, out.stdout
+
+
+def test_the_ledger_of_the_worktree_counts_too(task):
+    task.git("worktree", "add", "-q", ".worktrees/w", "-b", "w")
+    work = task.root / ".worktrees" / "w"
+    human_ledger.append_entry(source="prompt", text="accepted", path=work / human_ledger.LEDGER_REL)
+    text = (work / "specs/0001-x.md").read_text(encoding="utf-8")
+    (work / "specs/0001-x.md").write_text(text.replace("HL-1", "HL-2"), encoding="utf-8")
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "w"], cwd=work, check=True)
+    out = subprocess.run([sys.executable, str(Path(check.__file__)), "--close", "0001"], cwd=work,
+                         capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout
+
+
+def test_an_unreadable_heading_of_another_spec_does_not_block(task):
+    text = (task.root / "memory/agent-log.md").read_text(encoding="utf-8")
+    task.commit("memory/agent-log.md", text + "### 2026-12-31, spec 0002, auditor (trial), a1..0001\n")
+    out = task.close()
+    assert out.returncode == 0, out.stdout
+
+
+def test_a_spec_saved_with_a_byte_order_mark_is_read(task):
+    path = task.root / "specs/0001-x.md"
+    path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+    task.git("commit", "-qam", "bom")
+    out = task.close()
+    assert out.returncode == 0, out.stdout
+
+
+def test_a_subfolder_in_a_worktree_finds_the_ledger_of_the_main_checkout(tmp_path):
+    (tmp_path / "sub").mkdir()
+    task = Task(tmp_path / "sub", top=tmp_path)
+    task.git("rm", "-q", "--cached", human_ledger.LEDGER_REL)
+    task.git("commit", "-qm", "the ledger is not in Git")
+    task.git("worktree", "add", "-q", str(tmp_path / "w"), "-b", "w")
+    out = subprocess.run([sys.executable, str(Path(check.__file__)), "--close", "0001"], cwd=tmp_path / "w" / "sub",
+                         capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout

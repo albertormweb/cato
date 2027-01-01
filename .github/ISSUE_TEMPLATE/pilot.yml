@@ -1,0 +1,71 @@
+name: I tried CATO (pilot)
+description: What happened when you did the two tasks of pilot/README.md, finished or not
+title: "Pilot: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Do not paste private code, data or keys. Answer what you can; an unfinished try is useful too.
+        If you prefer not to publish it, send the same text to the person who invited you.
+  - type: dropdown
+    id: group
+    attributes:
+      label: Month of your birthday
+      options:
+        - January, May, September
+        - February, June, October
+        - March, July, November
+        - April, August, December
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System, version of Claude Code and model
+      placeholder: macOS 27, Claude Code 2.1, Opus 5.6
+  - type: textarea
+    id: times
+    attributes:
+      label: The four times that you wrote down
+      description: Of the clock, not minutes. If you did not get to one, say so; if you do not remember it, leave it empty.
+      value: |
+        Time 1, I start:
+        Time 2, CHECK PASS:
+        Time 3, I open Claude Code in with-cato:
+        Time 4, I approve the first spec:
+  - type: textarea
+    id: judge
+    attributes:
+      label: What judge.py printed for each folder
+      render: text
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck, or what did you not understand?
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Did somebody help you, or had you read the tasks or the protocol before?
+      options:
+        - Neither
+        - Somebody helped me
+        - I had read them before
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: keep
+    attributes:
+      label: Would you keep it in a project of yours?
+      options:
+        - "Yes"
+        - "No"
+        - I do not know
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?

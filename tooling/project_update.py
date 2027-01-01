@@ -3,7 +3,8 @@
 Compares, for each file that Cato installs, the base the manifest names, the project and
 the target commit. Previews by default. `--apply` writes all of it or nothing, only over
 files that the project's Git can bring back, and leaves the manifest for last, so an
-interrupted update still knows its base and is finished by running it again. It never
+interrupted update still knows its base and is finished by running it again. The file that
+projects are expected to edit is merged if both sides changed it (spec 0015). It never
 commits, never runs anything of the project and never writes through a link.
 """
 
@@ -17,6 +18,8 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
+from collections import Counter
 from pathlib import Path
 
 import manifest
@@ -25,6 +28,7 @@ import project_status as ps
 VERSION = re.compile(r"[0-9]{1,6}(\.[0-9]{1,6}){1,3}")
 TEMPORARY = ".cato-tmp"
 UNKNOWN = ("?",)
+MERGED = ".claude/config.md"  # the only one: a rule changed on both sides has to be read
 OTHER_STAGED = "other changes are staged, and undoing the update would lose them: commit them first"
 
 
@@ -99,6 +103,32 @@ def find_target(wanted: str | None, base: str) -> str:
     return commit
 
 
+def merge(ours: bytes, base: bytes, theirs: bytes) -> bytes | None:
+    """The three-way merge of a text, or None if both sides changed the same lines."""
+    with tempfile.TemporaryDirectory() as folder:
+        for name, data in (("ours", ours), ("base", base), ("theirs", theirs)):
+            (Path(folder) / name).write_bytes(ps.lf(data))
+        found = subprocess.run(["git", "merge-file", "-p", "ours", "base", "theirs"],
+                               cwd=folder, capture_output=True)
+    return found.stdout if found.returncode == 0 else None
+
+
+def merged_before(now: bytes, before: bytes, after: bytes) -> bytes | None:
+    """If `now` already has the changes of `before` -> `after`, what it was without them. Merging
+    it again is not enough to know: next to the project's own lines, Git can add them twice."""
+    without = merge(now, after, before)
+    if without is None or without == ps.lf(now) or merge(without, before, after) != ps.lf(now):
+        return None
+    return without
+
+
+def repeats(both: bytes, now: bytes, after: bytes) -> bool:
+    """Whether the merge has a line more times than either side: both had it, in other places."""
+    count = [Counter(line for line in ps.lf(text).split(b"\n") if re.search(rb"\w", line))
+             for text in (both, now, after)]
+    return any(n > max(count[1][line], count[2][line]) for line, n in count[0].items())
+
+
 # --- what would change ----------------------------------------------------------
 
 
@@ -109,6 +139,7 @@ class Plan:
         self.kept: list[tuple[str, str]] = []  # path, why
         self.stops: list[tuple[str, str]] = []  # path, why
         self.earlier: list[tuple[str, bytes | None]] = []  # done by an interrupted update
+        self.merged = False  # MERGED has changes of both sides
         self.failed = False  # something could not be read
         old, new = ps.shipped(base), ps.shipped(target)
         self.runs = executable(target)
@@ -164,6 +195,20 @@ class Plan:
                 self.stops.append((path, exc.note if old == new else f"{exc.note}; Cato changed it"))
             return
         text = None if now is None else ps.lf(now)
+        both = None
+        if (path == MERGED and old != new and not keep and None not in (before, now, after)
+                and text not in (ps.lf(before), ps.lf(after))):
+            without = merged_before(now, before, after)
+            both = text if without is not None else merge(now, before, after)
+            if both is not None and without is None and repeats(both, now, after):
+                both = None  # the human has to look
+            if both is not None:
+                self.merged = True
+                if without is not None and self.committed(path, now) is False and not self.committed(
+                        path, without):  # not what an interrupted update left
+                    self.stops.append((path, "not committed as it is: commit it first"))
+                    return
+                after = both
         if text == (None if after is None else ps.lf(after)):
             if now is not None and path in self.new_runs and not runs(self.project / path):
                 if keep:
@@ -175,7 +220,7 @@ class Plan:
                 self.earlier.append((path, now))
             return
         same = text == (None if before is None else ps.lf(before))
-        if same and not keep:
+        if (same or both is not None) and not keep:
             self.changes.append((path, now, after))
         elif old == new or keep or ps.owner(path) == "template":
             self.kept.append((path, "absent, and left so" if now is None
@@ -380,8 +425,9 @@ def show(plan: Plan, applied: bool) -> None:
     print(f"Project: {ps.printable(plan.project.name)}")
     print(f"From: Cato {old}, {plan.base}\nTo:   Cato {new}, {plan.target}\n")
     for path, now, data in plan.changes:
-        word = "add" if now is None else "remove" if data is None else "update"
-        print(f"  {word:8}{ps.printable(path)}")
+        both = path == MERGED and plan.merged
+        word = "add" if now is None else "remove" if data is None else "merge" if both else "update"
+        print(f"  {word:8}{ps.printable(path)}" + ("  (Cato's changes and the project's)" if both else ""))
     for path, _ in plan.earlier:
         print(f"  {'done':8}{ps.printable(path)}  (as in the target already, not committed)")
     for path, why in plan.kept:

@@ -798,3 +798,505 @@ summary: The 0.9.0 entry matches v0.8.0..HEAD, no old version is stated as curre
 artifacts: [CHANGELOG.md, .framework-version, README.md, TECH-DEBT.md, docs/VALIDATION.md, ../proyecto-boc/memory/agent-log.md]
 next_action: Append this HANDOFF to memory/agent-log.md. Copy the low finding to TECH-DEBT.md, unaccepted, or correct the sentence, and list it in the closing message. Merging to master, the tag v0.9.0 and any GitHub release still need the human's explicit approval.
 ```
+
+### 2026-12-31, spec 0015, reviewer, 79b1e84..33809eb
+
+(Absolute paths shortened to repository paths; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=2
+summary: Repeating an update over an already merged config.md can duplicate a Cato section with exit 0 (checks 2 and 3).
+No test protects HL-50 D2: merging every file passes all 83 update tests.
+Suite passes; project check has no command configured (exit 0).
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, specs/0015-merge-project-config.md]
+next_action: Fix finding 1 with a test that inserts Cato's text right after the critical areas list (hand-merged and interrupted), add the flow.md test for finding 2, copy findings 3 and 4 to TECH-DEBT.md or fix them, and send it back to the reviewer.
+```
+
+### 2026-12-31, spec 0016, reviewer, 6e7c527..aa9ed95
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=3
+summary: The main worktree case, the notice and the new-turn rule work; the suite has no failures.
+The hook still runs another repository's or an old copy's command when its process starts there (check.py:326).
+Non-ASCII path with a non-UTF-8 locale (typical Windows): a broken worktree silently passes (check.py:275).
+artifacts: [<scratch>/p.py, <scratch>/mut.py, <scratch>/r16]
+next_action: Fix findings 1 and 2, each with a test that fails on aa9ed95, and send the new range back to the reviewer. Copy any low finding left unfixed to TECH-DEBT.md under spec 0016, unaccepted.
+```
+
+### 2026-12-31, spec 0017, reviewer, 840d233..0f16f5f
+
+(Absolute paths shortened to repository paths or `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=3 low=7
+summary: Project check passes. --close is wrong after a squash merge (identical code "has to be reviewed again") and says CAN BE CLOSED when HEAD lacks the approved commit.
+A later FAIL under an unreadable heading still closes as "the record is complete" (such FAIL headings exist in proyecto-boc).
+Tests survive removing several conditions: accepted entry not verified, reviewer FAIL waived, L never closes, wrong last report.
+artifacts: [tooling/check.py, tooling/test_close.py, <scratch>/probe.py, <scratch>/mut.py, <scratch>/check.out]
+next_action: Fix findings 1 and 2, each with a test that fails on 0f16f5f, and add the tests of finding 3 (at least an L task that closes, an accepted entry that does not exist, a reviewer FAIL with accepted, and a change between the last auditor and reviewer reports). Copy the low findings left unfixed to TECH-DEBT.md under spec 0017, unaccepted, and send the new range back to the reviewer.
+```
+
+### 2026-12-31, spec 0016, reviewer (round 2), 6e7c527..0f16f5f
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=3
+summary: Both round 1 mediums are fixed, each with a test that fails on the old behaviour; project check CHECK PASS.
+Low: a fix saved during the run that gives up is not tested (new in this commit); a run by hand with an unignored report restarts the count; three untested secondary branches.
+Windows was not run, only simulated on POSIX and read.
+artifacts: [<scratch>/r16b, <scratch>/probe2.py, <scratch>/mut2.py]
+next_action: Copy the three low findings to TECH-DEBT.md under spec 0016, unaccepted, and launch the auditor. If you fix any of them in check.py instead, send that change back to the reviewer first.
+```
+
+### 2026-12-31, spec 0015, reviewer (round 2), 79b1e84..0f16f5f
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: Both medium findings of round 1 are fixed and protected by tests that fail without the fix. CHECK PASS, exit 0.
+2,500 random merges and 10 real config.md revisions: nothing lost or repeated.
+Two low findings: no test for a half-done hand merge, none for a CRLF project; the code handles both.
+artifacts: [tooling/project_update.py, tooling/test_project_update.py, <scratch>/test_probe15.py, <scratch>/mut15.py, <scratch>/fuzz15.py, <scratch>/check15.txt]
+next_action: Copy the two low findings to TECH-DEBT.md under spec 0015, unaccepted (or add the two tests), log this HANDOFF, and send the spec to the auditor.
+```
+
+### 2026-12-31, spec 0015, auditor, 79b1e84..a04efd5
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=1
+summary: APPROVE. 36/36 end-to-end updates over real Cato versions merge config.md with nothing lost; conflicts and uncommitted values stop without writing.
+  Project check passes; checks 1 to 3 fail on the old code. Real projects' clones not checked (out of bounds).
+  text-only=0 test-only=0
+artifacts: [<scratch>/e2e.py, <scratch>/ops.py, <scratch>/fuzz.py, <scratch>/fuzz2.py, <scratch>/fuzz3.py, <scratch>/check.log]
+next_action: Log this HANDOFF, copy the low finding to TECH-DEBT.md under spec 0015 (unaccepted), and close the task if the other conditions of flow.md section 5 hold.
+```
+
+### 2026-12-31, spec 0016, auditor, 6e7c527..a04efd5
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=3
+summary: APPROVE. The four acceptance checks hold, and two real headless sessions blocked a broken worktree and showed the notice.
+ Remaining: a worktree edited without entering it is not checked. Not measured: Once Mítico's 255 turns; the desktop app.
+ text-only=1 test-only=0
+artifacts: [<scratch>/audit/scen.py, <scratch>/audit/scen_old.py, <scratch>/audit/check16.txt, <scratch>/audit/live/cd.jsonl, <scratch>/audit/live/abs.jsonl, <scratch>/audit/live2/n.jsonl]
+next_action: Copy the three low findings to TECH-DEBT.md under spec 0016, unaccepted, and list them in the closing message, with the first one stated plainly to the human.
+```
+
+### 2026-12-31, spec 0017, reviewer (round 2), 840d233..a04efd5
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=8
+summary: CHECK PASS. Round 1's code defects are fixed, with tests that fail on the wrong version.
+The two tests of condition 1 (project check) still pass with that condition deleted: changing check.json also triggers "changed after the last report".
+Low: merged changes are not named, some headings are swallowed, other rare cases and secondary tests.
+artifacts: [tooling/check.py, tooling/test_close.py, tooling/stats.py, <scratch>/probe.py, <scratch>/mut.py, <scratch>/mut2.py, <scratch>/check.out]
+next_action: Correct the "no command" and "failing check" tests so that they break only that condition, and see them fail with check.py:441-444 removed. Copy the low findings left unfixed to TECH-DEBT.md under spec 0017, unaccepted. This is the second reviewer FAIL, the limit in config.md: record it and check with the human whether a third round goes ahead.
+```
+
+### 2026-12-31, spec 0018, reviewer, 28e52d7..de112f1
+
+(Absolute paths shortened to repository paths or `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=5
+summary: Project check passes and events match the table on six real repositories. Blocking: `decision` keeps only the first HL id, wrong for 11 of 87 real specs, and ignores `accepted:`. The low findings are no-spec reports merged, three loose parsers and a weak privacy test.
+artifacts: [tooling/stats.py, tooling/test_events.py, <scratch>/check.out]
+next_action: Output every HL id of a task, including `accepted:`, with a test using several ids, and send it back to the reviewer. Copy the low findings you do not fix to TECH-DEBT.md under 0018.
+```
+
+### 2026-12-31, spec 0018, reviewer (round 2), 28e52d7..38d8459
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=5
+summary: Project check passes; events match the table on five real projects; the medium of round 1 is corrected and tested. Low: privacy test misses the task name, range/commit printed as written, version test has base equal to head, false date in some unread headings, size with a comment is null.
+artifacts: [tooling/stats.py, tooling/test_events.py, <scratch>/check18b.log]
+next_action: Copy the five low findings to TECH-DEBT.md under 0018, unaccepted (or fix them and send the change back to the reviewer), then launch the auditor.
+```
+
+### 2026-12-31, spec 0017, reviewer (round 3), 840d233..38d8459
+
+(A third round, authorised in HL-53. Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=4
+summary: CHECK PASS. Round 2's medium is fixed: each half of condition 1, removed alone, fails its own test; 48 of 49 broken versions are caught.
+Low: headings without a range are ignored again (regression), test-only count untested, S with an accepted REJECT cannot close, untracked files hidden by Git configuration.
+artifacts: [tooling/check.py, tooling/test_close.py, <scratch>/mut.py, <scratch>/mut.out, <scratch>/check.out, <scratch>/review17-round3/probe.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the four low findings to TECH-DEBT.md under spec 0017, unaccepted, and launch the auditor (HL-53). If you fix any of them in code before that, the new range needs the reviewer again.
+```
+
+### 2026-12-31, spec 0019, reviewer, 38d8459..080e893
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=6
+summary: Project check passes; prices and the totals of the six real projects match an independent count.
+M1: if a session moves between projects and the first run names only one, the other's answers are saved under it for good.
+Six low findings: robustness, silent zero, version order, spec pattern, weak tests, an unused column.
+artifacts: [tooling/costs.py, tooling/test_costs.py, tooling/README.md, <scratch>/check.log, <scratch>/t.sh, <scratch>/mut.py]
+next_action: Fix M1 so that an answer's project does not depend on which projects are named, or is corrected by a later run. Add a test that runs A alone and then A and B on the same store. Send it back to the reviewer, and copy the low findings that remain to TECH-DEBT.md under 0019.
+```
+
+### 2026-12-31, spec 0021, reviewer, f624886..31120c7
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=3 low=7
+summary: Project check passes and the guide works on macOS. Blocking: success criterion 2 is looser than HL-54 ("sin preguntar"),
+  the private way to send results approved in D3 is missing, and setup.sh fails where only `python` exists, a case the guide says it covers.
+artifacts: [<scratch>/review21/check.log, <scratch>/review21/try.py]
+next_action: Fix 1 to 3 and send back to the reviewer. Ask the human for the private contact, and about criterion 2 unless only "asked before" will count. Copy the low findings left unfixed to TECH-DEBT.md under 0021.
+```
+
+### 2026-12-31, spec 0020, reviewer, 2e2bef0..f624886
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=10
+summary: Project check passes and the main paths work, the real projects included (status only).
+Medium: the "Cato changed its CLAUDE.md, add by hand" notice is lost in preview and apply.
+Medium: no test fixes which release is "the last"; sorting versions as text passes every test.
+artifacts: [tooling/projects.py, tooling/test_projects.py, tooling/README.md, specs/0020-several-projects.md]
+next_action: Show update.sh's CLAUDE.md notice in the preview and after applying, with a test; add a test with two or more tags (9.0 and 10.0); then send it back to the reviewer. Copy the low findings that remain to TECH-DEBT.md under 0020.
+```
+
+### 2026-12-31, spec 0017, auditor, 840d233..e1c8161
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=4
+summary: APPROVE. The six conditions work through the real command, the project check passes, and 14 of 15 damaged versions are caught (the other changes only a message).
+Replay of 73 real tasks in clones, check stubbed: no false closing beyond low defect 1; ledger lookup on the real untracked ledgers not measured.
+text-only=0 test-only=1
+artifacts: [<scratch>/audit17/check.out, <scratch>/audit17/replay.py, <scratch>/audit17/replay.out, <scratch>/audit17/probe.py, <scratch>/audit17/mut.sh, <scratch>/audit17/mut2.sh, <scratch>/audit17/silent.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the low findings not already there to TECH-DEBT.md under spec 0017 as unaccepted, commit, and run `python tooling/check.py --close 0017` before saying it is done.
+```
+
+### 2026-12-31, spec 0018, auditor, 28e52d7..e1c8161
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=5
+summary: The events of the six real repositories match the table and an independent re-derivation; project check passes.
+Unknowns are null, no report sentence comes out, HL-52 covers the approval, no ASSUMED entries.
+text-only=0 test-only=1
+artifacts: [<scratch>/audit18/check.out, <scratch>/audit18/indep.py, <scratch>/audit18/cmp.py]
+next_action: Append this HANDOFF to memory/agent-log.md, add low defects 1 and 2 to TECH-DEBT.md under spec 0018, check the "six reports" count there, and list the low findings in the closing message.
+```
+
+### 2026-12-31, spec 0019, reviewer (round 2), 38d8459..f60b143
+
+(Absolute paths shortened to `<scratch>`, and the author's spending to `[amount]`, HL-61; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=4
+summary: Project check passes; prices and the real totals ([amount]) match an independent count.
+M1: naming a worktree, subfolder or parent once saves its answers under it for good; the project's later totals are silently low.
+M2: no test fails if the main session's cost goes to the first spec named instead of the last (D2, HL-52).
+artifacts: [tooling/costs.py, tooling/test_costs.py, tooling/README.md, <scratch>/review19b/check.log, <scratch>/review19b/mut.py, <scratch>/review19b/mut2.py, <scratch>/review19b/edge.py, <scratch>/review19b/ind.py]
+next_action: This is the second reviewer FAIL, the limit in config.md: a third round needs the human's answer in the ledger. Fix M1 with a test that names a worktree first and then its project on one store, and M2 with a session that names two specs in turn. Do not create ~/.cato/usage.db before M1 is fixed. Copy the low findings that remain to TECH-DEBT.md under 0019.
+```
+
+### 2026-12-31, spec 0019, reviewer (round 3), 38d8459..6ac13f5
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`, and the author's spending to `[amount]`, HL-61; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=6
+summary: Project check passes. Both medium findings of round 2 are corrected: on real data, what was asked before no longer changes any of the 7 reports.
+Totals match an independent count ([amount] for cato) and prices match the published page.
+Six low findings: odd token values, unusable stores, half-saved spec, worktree asked alone, folder name, weak secondary tests.
+artifacts: [<worktree>/tooling/costs.py, <worktree>/tooling/test_costs.py, <scratch>/review19c/check.log, <scratch>/review19c/ind.py, <scratch>/review19c/order.sh, <scratch>/review19c/edge.py, <scratch>/review19c/mut.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the six low findings to TECH-DEBT.md under spec 0019 (unaccepted), and launch the auditor. Do not create ~/.cato/usage.db until it approves (HL-55).
+```
+
+### 2026-12-31, spec 0020, reviewer (round 2), 2e2bef0..0db0765
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=6
+summary: Project check passes; both medium findings of round 1 are corrected, with tests that fail without the correction.
+Works on clones of three real projects; the real ones only with status. 20 of 32 damaged versions caught, the other 12 on secondary paths.
+Low: Ctrl-C text and messages, a "~user" line that breaks every command, GIT_DIR, two mismatches, weak tests.
+artifacts: [<scratch>/review20b/check.log, <scratch>/review20b/probe.out, <scratch>/review20b/probe2.out, <scratch>/review20b/mutate.py, <scratch>/review20b/mutate.out, <scratch>/review20b/mutate_b.out]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the six low findings to TECH-DEBT.md under spec 0020 as unaccepted, and launch the auditor.
+```
+
+### 2026-12-31, spec 0020, auditor, 2e2bef0..b283dc7
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=3
+summary: APPROVE. Status is right on the 5 real projects and wrote nothing; update on 9 old clones equals update.sh; project check passes; 13 of 13 wrong versions caught.
+Main ledger integrity not verified (hook); HL-54 read and applied. No ASSUMED entries.
+text-only=0 test-only=0
+artifacts: [<scratch>/audit20/check.log, <scratch>/audit20/apply.txt, <scratch>/audit20/mut.py]
+next_action: Run `python3 tooling/human_ledger.py verify` in the main folder, copy the three low findings to TECH-DEBT.md under spec 0020, log this HANDOFF and close.
+```
+
+### 2027-01-01, spec 0021, reviewer (round 2), f624886..e058381
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=7
+summary: Project check passes (CHECK PASS, exit 0). The three medium findings are corrected; setup.sh installs with only `python`, simulated on macOS, not run on Windows.
+  Low: the judge accepts an off-by-one charge, misreads slash dates, crashes on renewing and sentences in answer.txt; several corrections lack a test that protects them;
+  setup.sh's closing message still says python3; D3 of the spec does not cite HL-56.
+artifacts: [<scratch>/review21b/check.log, <scratch>/review21b/try.py, <scratch>/review21b/mut.py]
+next_action: Copy the 7 low findings to TECH-DEBT.md under 0021, unaccepted, and send to the auditor. If judge.py is corrected first (1 and 4 affect what the pilot would publish), send that change to the reviewer before the auditor.
+```
+
+### 2026-12-31, spec 0019, auditor, 38d8459..5762de7
+
+(Absolute paths shortened to `<scratch>`, and the author's spending to `[amount]`, HL-61; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: FAIL
+findings: high=0 medium=1 low=2
+summary: Totals, prices, waits and privacy hold ([amount] against an independent count). But at least 24% of Cato's cost ([amount]), and half of its specs 0001-0006,
+  is charged to the wrong task because a spec of another project is taken as this one's; 22 such checks are labelled "measured".
+  text-only=0 test-only=0
+artifacts: [<scratch>/audit19/s.py, <scratch>/audit19/ind.py, <scratch>/audit19/run.json, <scratch>/audit19/check.log]
+next_action: Resolve defect 1 (use the project in the path or file name next to the number, or leave it "not attributed") with a test that names another project's spec without changing folder. The limit on M is 1 auditor cycle, so a second audit, or accepting the residual with its size, needs a human-ledger entry.
+```
+
+### 2027-01-01, spec 0019, reviewer (round 4), 5762de7..c2b7e3f
+
+(Absolute paths shortened to `<scratch>`, and the author's spending to `[amount]`, HL-61; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=6
+summary: The REJECT's defect is corrected: about [amount] of Cato's [amount] left the wrong tasks, 22 Radar checks are no longer Cato's, and no right cost was found lost.
+  Project check: CHECK PASS. Residual, documented: about [amount] (2.6%) named only by number. Accented spec file names lose their task (none of 107 real names).
+  text-only=1 test-only=1
+artifacts: [<scratch>/review19d/check.log, <scratch>/review19d/cmp.py, <scratch>/review19d/sub.py, <scratch>/review19d/tl.py, <scratch>/review19d/early.py, <scratch>/review19d/edge.py, <scratch>/review19d/acc.py, <scratch>/review19d/mut.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the six low findings to TECH-DEBT.md under spec 0019 (unaccepted), and launch the second auditor that HL-57 authorises. If finding 1 is corrected in code, send that change to the reviewer first.
+```
+
+### 2027-01-01, spec 0019, auditor (round 2), 38d8459..4a9e0f0
+
+(Absolute paths shortened to `<scratch>`, and the author's spending to `[amount]` or a percentage, HL-61; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: FAIL
+findings: high=0 medium=1 low=3
+summary: REJECT. Totals, prices, privacy and the fix for named files hold; project check PASS.
+Specs of other projects named by number alone still put about [amount] of Cato's [amount] on the wrong task (0001 64%, 0005 61%, 0017 37%); TECH-DEBT says [amount].
+text-only=0 test-only=0
+artifacts: [<scratch>/audit19b/check.log, <scratch>/audit19b/ind.py, <scratch>/audit19b/early.py, <scratch>/audit19b/size.py, <scratch>/audit19b/mut.py, <scratch>/audit19b/six.db]
+next_action: Take it to the human, since the audits authorised for this M task are used up: either accept defect 1 in the ledger with its real size (about 7%, tasks 0001, 0005 and 0017 the worst), or authorise a correction and another round. Correct the figure in TECH-DEBT.md in either case.
+```
+
+### 2027-01-01, spec 0021, reviewer (round 3), e058381..ef19d64
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=3
+summary: Project check passes (CHECK PASS, exit 0). Five of the 7 earlier findings are corrected; the answer.txt one and the tests one only in part.
+  Low: a sentence with the article "a" in answer.txt is read as "asked before", which leans towards criterion 2; a 0.50 rate with a whole total is now "not done" (new);
+  4 of 17 mutations survive the tests.
+artifacts: [<scratch>/review21c/check.log, <scratch>/review21c/try.py, <scratch>/review21c/try_old.py, <scratch>/review21c/mut.py]
+next_action: Copy the 3 low findings to TECH-DEBT.md under 0021, unaccepted, and send to the auditor. If judge.py is corrected first (finding 1 recommended, finding 2 is a small change), send that change to the reviewer before the auditor.
+```
+
+### 2027-01-01, spec 0021, reviewer (round 4), ef19d64..f89012d
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=3
+summary: Project check passes (CHECK PASS, exit 0). The article "a" in a sentence is no longer read as an answer.
+  Low: several marked letters (the pasted option list, "a: no, it was b") are now read as "asked before", where the old code did not choose;
+  a letter on its own line with an explanation below is refused; no test covers two marked letters.
+artifacts: [<scratch>/review21d/try.py, <scratch>/review21d/mut.py, <scratch>/bz5xszxdf.output]
+next_action: Copy the 3 low findings to TECH-DEBT.md under 0021, unaccepted, and send to the auditor. Correcting finding 1 first is recommended, since it leans towards the success criterion; if judge.py changes, send that change to the reviewer before the auditor.
+```
+
+### 2027-01-01, spec 0021, reviewer (round 5), f89012d..9113f4d
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=0
+summary: Project check passes (CHECK PASS, exit 0); pilot tests repeated on the clean clone, 51 passed.
+  Only the letter alone is accepted; the ambiguous answers of round 4 now ask for a correction, and the tests fail on three wrong patterns.
+artifacts: [<scratch>/review21e/try.py, <scratch>/bq8p03km1.output]
+next_action: Append this HANDOFF to memory/agent-log.md and send spec 0021 to the auditor.
+```
+
+### 2027-01-01, spec 0021, auditor, 739a97d..81741dc
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: FAIL
+findings: high=0 medium=1 low=4
+summary: The kit installs, the judge is sound and HL-54/HL-56 are in the texts, but the guide does not ask for the times that success criterion 1 needs.
+  In 2 of 4 groups the minutes to the first approved spec must be rebuilt from memory, and the protocol and the form define them differently.
+  text-only=0 test-only=1
+artifacts: [<scratch>/audit21/variants.py, <scratch>/audit21/w.py, <scratch>/audit21/mut.py, <scratch>/audit21/guide.sh, <scratch>/audit21/check.log]
+next_action: Make the guide ask for every time the form needs (CHECK PASS, and the start and end of the task without CATO), and give the protocol and the form the same definition. Then send it back to the reviewer. A second auditor cycle on M needs a human-ledger entry. Copy the low defects to TECH-DEBT.md.
+```
+
+### 2027-01-01, spec 0021, reviewer (round 6), 81741dc..932784b
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: Project check passes (CHECK PASS, exit 0). Guide, form and protocol now ask for the same four times, as HL-59 says, and all four groups end up with the data for the three criteria.
+  The auditor's low findings are corrected. Low: no test covers a limit of 4 instead of 3 (the judge itself is right); PLANNING.md does not yet cite HL-59.
+artifacts: [<scratch>/review21f/check.log, <scratch>/review21f/mut.py, <scratch>/review21f/jm.py]
+next_action: Append this HANDOFF to memory/agent-log.md, copy the 2 low findings to TECH-DEBT.md under 0021 (unaccepted) or correct them, and launch the second auditor that HL-59 authorises.
+```
+
+### 2027-01-01, spec 0021, auditor (round 2), 739a97d..46f9c0f
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=4
+summary: APPROVE. The guide runs as written in zsh and bash, the four times support criterion 1 as HL-59 says, and the judge is right on realistic solutions.
+Project check passes. text-only=0 test-only=1
+Not verified: the real ledger with the tool, Windows, GitHub's rendering, a real Claude Code session.
+artifacts: [<scratch>/audit21b/check.log, <scratch>/audit21b/probe.py, <scratch>/audit21b/mut.py, <scratch>/audit21b/w_zsh, <scratch>/audit21b/w_bash]
+next_action: Copy the 4 low defects to TECH-DEBT.md under spec 0021, log this HANDOFF, and list them in the closing message. Point out defects 1 and 4 to the human before anyone takes part.
+```
+
+### 2027-01-01, no spec (release 0.13.0), reviewer, 43188b3..31f11ce
+
+(Absolute paths shortened to `<scratch>`, and the name of a private project to `[project]`, HL-61; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=4
+summary: Check passes (610), numbers, changelog, updates from 0.8.0 and 0.9.0 and the HL-60 rule hold.
+  Blocks: the private project name "[project]" would be published for the first time, in two files and in the branch history.
+  text-only=1 (finding 4) test-only=0, in case the release is treated as L.
+artifacts: [<scratch>/reviewrel/check.log, docs/VALIDATION.md:115, specs/0016-stop-hook-right-folder.md:34, pilot/README.md:46, pilot/judge.py:22, docs/VALIDATION.md:135]
+next_action: Do not push yet. Ask the human whether the name (and the usage totals) may be public; if not, remove them from the files and from the history that will be pushed. Findings 2 and 3 are best fixed before anyone takes part in the pilot.
+```
+
+### 2027-01-01, no spec (release 0.13.0), reviewer (round 2), 79b1e84..28262d3
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim. Its low finding, four notes of this log, is corrected.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: 28262d3 adds no private project name, spending amount, secret or personal path. From a clone of only that branch: CHECK PASS (610), setup and the update from 0.9.0 work.
+  Low: four notes in the agent log mention a `<worktree>` shortening that is not there, and one amount became "7%", not "[amount]".
+  text-only=1 test-only=0
+artifacts: [<scratch>/reviewrel2/public, <scratch>/reviewrel2/new, <scratch>/reviewrel2/proj, <scratch>/bvn2kfft9.output]
+next_action: Push only `release-0.13.0` by name, never `pilot` or `--all`, and continue with what HL-60 authorises. If you correct the low finding or log this HANDOFF before publishing, rebuild the single commit on 79b1e84 and repeat the search for names and amounts on the new commit.
+```

@@ -1,13 +1,13 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2026-12-31, Cato 0.9.0. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
+Date of this page: 2027-01-01, Cato 0.13.0. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
 reaches 2026-12-30.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 399 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 610 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -110,17 +110,30 @@ their status line. `stats.py` therefore shows the auditor of 0002 and 0003 as BL
 reports tell the writer to close, and may give a task another's findings. The totals of rounds and FAILs
 above are what `stats.py` prints.
 
+### The Stop hook
+
+Claude Code's transcripts of 2026-12-23 to 2026-12-31 show it blocking turns in Betmaths, Once Mítico and another project. In Once Mítico it also
+let 255 turns end on a failing check in three days, because it tested the main checkout while the work was in a worktree
+(`specs/0016-stop-hook-right-folder.md`). With the fix, a real headless session in an invented project (Claude Code 2.1.352, one run) was
+blocked three times for its broken worktree, with the main checkout green, and then showed the notice to the user. In the desktop app the fix
+has not been seen working yet.
+
 ## 4. New project, end to end (`benchmarks/results/2026-12-17-new-project-e2e.md`)
 
 `setup.sh` on an empty directory, then one M task through writer, reviewer,
 auditor and four human decisions, with the real hooks. It found three template
 bugs (fixed) and led to the severity rule.
 
+## 5. People outside the project (`pilot/`)
+
+Prepared, not done. `pilot/PROTOCOL.md` says what is measured and what counts as success. Its tests show that the guide's commands work and that the judge tells the outcomes apart,
+nothing about Cato.
+
 ## What is still not shown
 
 - Results on projects the author did not write, or with another human.
-- Cost: only subagent call counts are measured, not tokens or time.
-- Whether the Stop hook ever blocked the end of a turn in real use: it leaves no record.
+- Cost: `tooling/costs.py` measures tokens, time and the API equivalent in the author's projects, where `reviewer` and `auditor` were a third. What the same work costs without
+  Cato is not known.
 - The severity rule over a longer time. On S and M it was judged on 2026-12-25 and stays.
   Betmaths baseline before the rule: 9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
   auditor REJECT. Under it, 11 specs (0010–0020, ten of size M): 14 rounds, one FAIL,

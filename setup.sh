@@ -46,10 +46,14 @@ done
 [ -n "$STACK" ] || read -rp "Stack (e.g. Python 3.12, FastAPI, PostgreSQL): " STACK
 [ "$CHECK_SET" = 1 ] || read -rp "Command that runs the tests (e.g. python -m pytest -q; Enter for none yet): " CHECK
 
+# Windows often has only `python`, or a `python3` that is not Python.
+py() { sh "$SRC/tooling/py.sh" "$@"; }
+py -c "" || exit 2
+
 # --- framework files --------------------------------------------------------
 mkdir -p "$TARGET/tooling" "$TARGET/specs" "$TARGET/memory/adr"
 # Local state is never copied.
-python3 - "$SRC/.claude" "$TARGET/.claude" <<'PY'
+py - "$SRC/.claude" "$TARGET/.claude" <<'PY'
 import shutil, sys
 shutil.copytree(sys.argv[1], sys.argv[2], dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns("settings.local.json", ".check-state.json"))
@@ -61,7 +65,7 @@ cp "$SRC/memory/adr/0000-template.md" "$TARGET/memory/adr/0000-template.md"
 # --- CLAUDE.md: the entrypoint, plus whatever the project already had ---------
 OLD_CLAUDE=""
 [ ! -f "$TARGET/CLAUDE.md" ] || OLD_CLAUDE=$(cat "$TARGET/CLAUDE.md")
-python3 - "$SRC/CLAUDE.md" "$TARGET/CLAUDE.md" "$NAME" "$STACK" "$OLD_CLAUDE" <<'PY'
+py - "$SRC/CLAUDE.md" "$TARGET/CLAUDE.md" "$NAME" "$STACK" "$OLD_CLAUDE" <<'PY'
 import sys
 src, dst, name, stack, old = sys.argv[1:6]
 text = open(src, encoding="utf-8").read().replace("<PROJECT_NAME>", name).replace("<STACK>", stack)
@@ -72,7 +76,7 @@ open(dst, "w", encoding="utf-8", newline="\n").write(text)
 PY
 
 # --- project check: the command the Stop hook runs ---------------------------
-python3 - "$TARGET/.claude/check.json" "$CHECK" <<'PY'
+py - "$TARGET/.claude/check.json" "$CHECK" <<'PY'
 import json, shlex, sys
 path, check = sys.argv[1:3]
 cfg = {"command": shlex.split(check), "known_failures": None}
@@ -110,7 +114,10 @@ fi
 # --- verify -----------------------------------------------------------------
 cd "$TARGET"
 [ -d .git ] || git init -q
-python3 tooling/human_ledger.py verify > /dev/null
+py tooling/human_ledger.py verify > /dev/null
+
+PYTHON=python3
+python3 -c "" 2>/dev/null || PYTHON=python
 
 cat <<EOF
 
@@ -121,7 +128,7 @@ Next:
 EOF
 if [ -n "$CHECK" ]; then
     cat <<EOF
-  2. Run the check once:      python3 tooling/check.py
+  2. Run the check once:      $PYTHON tooling/check.py
      Tests that already fail: list their ids in .claude/check-known-failures.txt,
      set "known_failures" to that path in .claude/check.json, note them in TECH-DEBT.md.
 EOF

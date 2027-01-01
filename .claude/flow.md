@@ -46,8 +46,9 @@ Size S skips this step but still adds at least one test for the change.
 
 Implement until the acceptance checks pass, and commit with git. The project
 check (`tooling/check.py`) must pass. The Stop hook runs it and blocks the end
-of your turn while it fails, up to a limit of blocks in a row. If it lets
-the turn end with the check still failing, the task is not done.
+of your turn while it fails, up to a limit of blocks in a row, in the folder
+where you work, also a worktree. If it lets the turn end with the check still
+failing, the task is not done.
 
 ## 4. Check
 
@@ -83,6 +84,9 @@ test-only findings of that report, or all its low ones if the HANDOFF lacks eith
 `auditor`'s list comes from here, also in another session. When a task is raised to L,
 do it at once for its earlier HANDOFFs.
 
+A defect of the product found after its task was closed, by anyone, goes in the same log: one sentence under
+`### <YYYY-MM-DD>, spec <NNNN>, defect (<high|medium|low>), <commit where it was found>`.
+
 ## 5. Close
 
 A task is done only when all of these hold:
@@ -93,6 +97,11 @@ A task is done only when all of these hold:
   its REJECT;
 - on L, every text-only and test-only finding is corrected;
 - on M and L, the spec is `APPROVED (HL-<n>)`.
+
+Before saying that it is done, run `python tooling/check.py --close <NNNN>` with everything committed:
+it compares the record with this list and says what is missing. It reads whether the reports are
+there and still current, not whether they are right. If the human accepted a REJECT, write
+`accepted: HL-<n>` in the spec's frontmatter.
 
 Otherwise the task ends as `pending_human`, with the missing items listed in
 `PLANNING.md`. Never report `pending_human` as done.
