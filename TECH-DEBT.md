@@ -488,6 +488,9 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
   theirs. `git check-ignore -v` shows where the rule comes from.
 - Until 0.13.0, `setup.sh` joined the last line of `.gitattributes` too, and the changelog does not say it. With a filter of git-crypt in that line, the reviewer expects the file to be
   committed without encryption (by reading; git-crypt was not run).
+- The `git log` of the entry misses a file that first entered Git inside a merge commit and is still tracked; `git ls-files` shows it, but the advice to change passwords hangs on the
+  first. Adding `-m` corrects it.
+- The test of the entry passes with `--branches` in place of `--all`, which would miss files only under a tag or in a stash.
 
 ## Spec 0025: installer (reviewer, older than the change, unaccepted)
 

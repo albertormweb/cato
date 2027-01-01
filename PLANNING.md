@@ -70,7 +70,7 @@ Asked for by the human on 2027-01-01. Local commits on the branch `stable`; push
 | 0.13.2 | A cost goes to a task only when the record supports it | `specs/0023-cost-attribution.md`, size L, APPROVED (HL-62): reviewer PASS on round 4 (HL-64), two limits accepted (HL-65), auditor APPROVE, closed on 2027-01-01 |
 | 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, APPROVED (HL-62): reviewer PASS on round 5 (HL-66, HL-67), auditor APPROVE, closed on 2027-01-01 |
 | 0.13.3 | Say what is recorded, after the final audit of the three (REJECT) | `specs/0025-say-what-is-recorded.md`, size M, APPROVED (HL-68, HL-69): reviewer PASS on round 4 (HL-70), auditor APPROVE, closed on 2027-01-01. When publishing is approved, one tag for the three: `v0.13.3` |
-| 0.13.3 | The changelog also repairs `.claude/settings.local.json` | `specs/0026-repair-both-files.md`, size S |
+| 0.13.3 | The changelog also repairs `.claude/settings.local.json` | `specs/0026-repair-both-files.md`, size S: reviewer PASS on round 3 (HL-71), closed on 2027-01-01 |
 
 ## Blocked
 

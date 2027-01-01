@@ -1663,3 +1663,18 @@ summary: CHECK PASS; test_documents 38 passed. Round 1's medium is corrected: ev
 artifacts: [<worktree>/CHANGELOG.md, <worktree>/tooling/test_documents.py, <scratch>/e.sh, <scratch>/f.sh, <scratch>/out.txt]
 next_action: Log this HANDOFF. This is the second reviewer FAIL on 0026, the limit in config.md, so ask the human before another round. If allowed, add `--full-history` to the entry's `git log` and a merged-and-deleted branch to the test, which can also cover the low finding; otherwise copy the low one to TECH-DEBT.md under 0026.
 ```
+
+### 2027-01-01, spec 0026, reviewer (round 3), b684666..b0ef13a
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: CHECK PASS; test_documents 38 passed. Round 2's medium and low are corrected: the entry finds files from a merged and deleted branch, and the test fails without `--all`, without `--full-history` and with `-1`.
+  Low: `git log` misses a file first added inside a merge commit while it is still tracked (`git ls-files` shows it; `-m` corrects it); the test passes with `--branches` instead of `--all`.
+artifacts: [<worktree>/CHANGELOG.md, <worktree>/tooling/test_documents.py, <scratch>/r3.e99k/run.sh, <scratch>/r3.e99k/mut.py]
+next_action: Log this HANDOFF, copy the two low findings to TECH-DEBT.md under spec 0026, unaccepted, list them in the closing message, and run the closing check.
+```
