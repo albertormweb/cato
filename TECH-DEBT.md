@@ -475,6 +475,15 @@ check every human answer, not only the visible goal (same lesson as C2).
 
 Both are older than 0.13.2, the totals are right, and none of the author's projects is affected. `tooling/README.md` says both.
 
+## Final audit of 0.13.1 to 0.13.3 (auditor, low, unaccepted)
+
+- `--close` refuses a task already closed if a later task on the same branch changed other code, also when its own auditor approved it (0022 at 548be38). Close each task before the next one.
+- `tooling/check.py`, `kind()`: a report in `benchmarks/` is listed with the orders to agents and the scripts.
+- `.claude/flow.md`, section 6, says that specs published together are one version, and these are three. `.claude/check.json` has no `releases`.
+- `benchmarks/results/2027-01-01-cost-attribution.md` calls "Beteando" the project that the other documents call Betmaths.
+- `README.md` does not say how much of the cost given to tasks is wrong, only how much is not attributed.
+- The known errors under spec 0024, below, would be published.
+
 ## Spec 0024: documents (reviewer, low, unaccepted)
 
 - No test compares the results table of the README with the raw figures in `benchmarks/results/`.

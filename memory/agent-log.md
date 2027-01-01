@@ -1538,3 +1538,19 @@ summary: APPROVE. 734 tests pass; install, update from public 0.9.0 and the EVID
 artifacts: [<worktree>/README.md, <worktree>/docs/EVIDENCE.md, <worktree>/docs/VALIDATION.md, <worktree>/tooling/test_documents.py, <scratch>/aud.pLf3/suite.txt]
 next_action: Log this HANDOFF, add defect 1 to TECH-DEBT.md under 0024 (2 and 3 are there), run `human_ledger.py verify` and `check.py --close 0024`, and list the low findings in the closing message.
 ```
+
+### 2027-01-01, no spec (release 0.13.3), auditor, 23ac97f..548be38
+
+(Final audit of the three versions together. Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: FAIL
+findings: high=0 medium=1 low=7
+summary: REJECT. The code of 0.13.1 to 0.13.3 holds: no regressions, clean updates from 0.9.0 and 0.13.0, metrics confirmed on new data, nothing private in the 24 commits.
+  Blocking: the guides never say that the ledger saves whole messages and the user's home path in a file they tell people to commit. Publish and pilot: NO-GO until corrected.
+  text-only=0 test-only=0 (the seven low ones were not classified as either)
+artifacts: [<worktree>/tooling/human_ledger.py, <worktree>/README.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/docs/ADOPT.md, <worktree>/setup.sh, <scratch>/final-audit.LqhO/measure.py, <scratch>/final-audit.LqhO/close_ro.py, <scratch>/final-audit.LqhO/probe.sh]
+next_action: Log this HANDOFF. Ask the human how to correct M1 (warning only, or also setup.sh or the saved path) and whether to publish one version or three; cite the ledger entry. Then correct it, send it to the reviewer, and copy L1 to L7 to TECH-DEBT.md, unaccepted.
+```
