@@ -59,6 +59,45 @@ def test_the_evidence_page_says_what_can_and_cannot_be_checked():
     assert all(n in text for n in ("git clone", "cannot be checked", "v0.9.0", "private"))
 
 
+LEDGER = "memory/human-ledger.jsonl"
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0025")
+@pytest.mark.parametrize("name, before", [
+    ("README.md", "Commit the\nresult"), ("docs/FIRST-PROJECT.md", "git add -A && git commit"),
+    ("docs/ADOPT.md", "After committing, record"), ("pilot/README.md", "**If you have time left**")])
+def test_each_guide_says_what_is_recorded_before_it_is_committed(name, before):
+    text = _read(ROOT / name)
+    warning = [p for p in text[:text.index(before)].split("\n\n") if LEDGER in p]
+    assert any("messages" in p and "answers" in p and "Git" in p for p in warning)
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0025")
+@pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
+@pytest.mark.parametrize("committed", [False, True])
+def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(tmp_path, committed):
+    project = tmp_path / "code/word-counter"
+    env = {**os.environ, "HOME": str(tmp_path), "GIT_CONFIG_GLOBAL": os.devnull,
+           **{f"GIT_{who}_{what}": "t@t" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}
+
+    def run(script, folder=tmp_path):
+        return subprocess.run(["bash", "-ec", script], cwd=folder, env=env, check=True, capture_output=True, text=True).stdout
+
+    run(f"'{ROOT}/setup.sh' '{project}' --name W --stack S --check ''")
+    (project / LEDGER).write_text('{"text": "I approve, and this is private"}\n')
+    section = _read(ROOT / "docs/FIRST-PROJECT.md").split("\n### What it records of what you write\n")[1]
+    ignore, remove, commit = re.findall(r"```bash\n(.*?)```", section, re.S)[:3]
+    if committed:
+        run("git add -A && git commit -qm x", project)
+        assert LEDGER in run("git ls-files", project)
+    run(ignore)
+    run(remove if committed else commit)
+    assert LEDGER not in run("git ls-files", project) and ".gitignore" in run("git ls-files", project)
+    assert "private" in (project / LEDGER).read_text()
+    (project / LEDGER).write_text("more\n")
+    assert LEDGER not in run("git status --porcelain", project)
+
+
 def _block(heading, number=0):
     section = _read(README).split(f"\n## {heading}\n")[1].split("\n## ")[0]
     return re.findall(r"```bash\n(.*?)```", section, re.S)[number]
