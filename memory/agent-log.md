@@ -1383,3 +1383,18 @@ next_action: Fix findings 1 to 3 with a test each, correct 4 to 10, and send the
 - **8. Line 127:** `list(...)` instead of `dict.fromkeys(...)` passes. A label that repeats its number would give `0001+0001`.
 - **9. Line 145:** removing the `if not since or not until` guard passes. No test has a mention or an answer without a valid date; without the guard, that would lose the transcript.
 - **10. Line 226:** `last.setdefault(row["id"], len(mentions) - 1)` instead of the assignment passes. No test has an answer of several lines that names its spec in a later line.
+
+### 2027-01-01, spec 0023, reviewer (round 2), c1bce7e..d661dbe
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=2
+summary: CHECK PASS; round 1's named cases and its test findings are corrected, and the real store keeps every answer, token and the total. Two low product defects block on L: an unexaminable session folder still drops the whole transcript, now even without a spec named (regression), and a nested or enclosing project's spec named by folder is charged to this one.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/costs.py, <worktree>/TECH-DEBT.md, <scratch>/rev23b.pOng/tooling/test_probe.py, <scratch>/rev23b.pOng/mut.py, <scratch>/rev23b.pOng/real.py]
+next_action: Log this HANDOFF. This is the second reviewer FAIL, the limit in config.md, so ask the human whether to go on with another round or accept the two findings, and cite the ledger entry. If authorised, fix both with a test each, update TECH-DEBT.md:465, and send the new range to the reviewer.
+```
