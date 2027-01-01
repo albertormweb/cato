@@ -159,6 +159,150 @@ def test_a_file_changed_on_both_sides_stops_the_whole_update(cato, adopted, path
     assert (adopted / CHECK).read_text(encoding="utf-8").endswith("# new\n")
 
 
+AREAS = "- <none yet>"
+OWN = "- Payments: anything that charges a card\n- Personal data of customers"
+LIMIT, TUNED = "| `auditor` cycles on L | 2 |", "| `auditor` cycles on L | 3 |"
+
+
+@pytest.fixture
+def with_values(adopted):
+    """The project filled in its critical areas and tuned a number, and committed it."""
+    text = (adopted / CONFIG).read_text(encoding="utf-8")
+    assert AREAS in text and LIMIT in text
+    (adopted / CONFIG).write_text(text.replace(AREAS, OWN).replace(LIMIT, TUNED), encoding="utf-8")
+    _commit(adopted, "our values")
+    return adopted
+
+
+def _merged(cato, new):
+    text = _git(cato, "show", f"{new}:{CONFIG}") + "\n"
+    return text.replace(AREAS, OWN).replace(LIMIT, TUNED)
+
+
+def test_the_projects_values_and_catos_changes_are_merged(cato, with_values):
+    new = _release(cato, "9.0", {CONFIG: "\n## New section\n\nnew rule\n"})
+    before = _contents(with_values)
+    out = _run(cato, with_values, "--update")
+    assert out.returncode == 0, out.stderr
+    assert ["merge", CONFIG] in [line.split()[:2] for line in out.stdout.splitlines()]
+    assert _contents(with_values) == before
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    assert (with_values / CONFIG).read_text(encoding="utf-8") == _merged(cato, new)
+    assert _changed(before, _contents(with_values)) == {CONFIG, MANIFEST, ".framework-version"}
+    assert _status(cato, with_values)[0] == 0
+
+
+@pytest.mark.parametrize("finished", [True, False])
+def test_merging_again_changes_nothing(cato, with_values, finished):
+    new = _release(cato, "9.0", {CONFIG: "\nnew rule\n"})
+    if finished:
+        assert _run(cato, with_values, "--update", "--to", new, "--apply").returncode == 0
+    else:  # a power cut after the first file, before the version and the manifest
+        (with_values / CONFIG).write_text(_merged(cato, new), encoding="utf-8")
+    for _ in range(2):
+        out = _run(cato, with_values, "--update", "--to", new, "--apply")
+        assert out.returncode == 0, out.stderr
+        assert (with_values / CONFIG).read_text(encoding="utf-8") == _merged(cato, new)
+    assert "up to date" in out.stdout.lower()
+
+
+def test_a_file_already_merged_by_hand_needs_no_keep(cato, with_values):
+    new = _release(cato, "9.0", {CONFIG: "\nnew rule\n"})
+    (with_values / CONFIG).write_text(_merged(cato, new), encoding="utf-8")
+    _commit(with_values, "merged by hand")
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    assert (with_values / CONFIG).read_text(encoding="utf-8") == _merged(cato, new)
+
+
+def test_a_merge_by_hand_that_was_left_half_done_is_completed(cato, with_values):
+    text = (cato / CONFIG).read_text(encoding="utf-8")
+    title = text.splitlines()[0]
+    (cato / CONFIG).write_text(text.replace(title, "# Another title", 1), encoding="utf-8")
+    new = _release(cato, "9.0", {CONFIG: "\nnew rule\n"})
+    (with_values / CONFIG).write_text(_merged(cato, new).replace("# Another title", title, 1), encoding="utf-8")
+    _commit(with_values, "merged by hand, except the title")
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    assert (with_values / CONFIG).read_text(encoding="utf-8") == _merged(cato, new)
+
+
+def test_a_file_with_windows_line_endings_is_merged(cato, with_values):
+    data = (with_values / CONFIG).read_bytes()
+    (with_values / CONFIG).write_bytes(data.replace(b"\n", b"\r\n"))
+    _git(with_values, "config", "core.autocrlf", "false")
+    _commit(with_values, "windows")
+    new = _release(cato, "9.0", {CONFIG: "\nnew rule\n"})
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    assert (with_values / CONFIG).read_bytes().replace(b"\r\n", b"\n").decode() == _merged(cato, new)
+
+
+@pytest.mark.parametrize("how", ["fresh", "by hand", "interrupted"])
+def test_text_inserted_next_to_the_projects_values_is_not_added_twice(cato, with_values, how):
+    text = (cato / CONFIG).read_text(encoding="utf-8")
+    assert AREAS + "\n\n## Severity" in text
+    (cato / CONFIG).write_text(text.replace(
+        AREAS + "\n\n## Severity", AREAS + "\n\n### Rules for areas\n\nnew text\n\n## Severity"), encoding="utf-8")
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    if how != "fresh":
+        (with_values / CONFIG).write_text(_merged(cato, new), encoding="utf-8")
+    if how == "by hand":
+        _commit(with_values, "merged by hand")
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 0, out.stderr
+    assert (with_values / CONFIG).read_text(encoding="utf-8") == _merged(cato, new)
+
+
+def test_catos_text_placed_elsewhere_by_the_human_stops_instead_of_repeating(cato, with_values):
+    new = _release(cato, "9.0", {CONFIG: "\n## New section\n\nnew rule\n"})
+    text = (with_values / CONFIG).read_text(encoding="utf-8")
+    (with_values / CONFIG).write_text(text.replace("## Severity", "## New section\n\nnew rule\n\n## Severity", 1),
+                                      encoding="utf-8")
+    _commit(with_values, "merged by hand, in another place")
+    before = _snapshot(with_values)
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and CONFIG in out.stderr
+    assert _snapshot(with_values) == before
+
+
+def test_only_the_configuration_is_merged(cato, adopted):
+    """The human's decision in HL-50: another rule changed on both sides has to be read."""
+    text = (adopted / FLOW).read_text(encoding="utf-8")
+    (adopted / FLOW).write_text("ours, far from Cato's change\n" + text, encoding="utf-8")
+    _commit(adopted, "customise")
+    new = _release(cato, "9.0", {FLOW: "\nnew rule\n"})
+    before = _snapshot(adopted)
+    out = _run(cato, adopted, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and FLOW in out.stderr
+    assert _snapshot(adopted) == before
+
+
+def test_uncommitted_values_in_a_file_merged_by_hand_stop_the_update(cato, with_values):
+    """They are not what an interrupted update left, and undoing the update would lose them."""
+    new = _release(cato, "9.0", {CONFIG: "\nnew rule\n"})
+    text = _merged(cato, new).replace(OWN, OWN + "\n- Not committed yet")
+    (with_values / CONFIG).write_text(text, encoding="utf-8")
+    before = _snapshot(with_values)
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and CONFIG in out.stderr
+    assert _snapshot(with_values) == before
+
+
+def test_the_same_line_changed_on_both_sides_still_stops(cato, with_values):
+    text = (cato / CONFIG).read_text(encoding="utf-8")
+    (cato / CONFIG).write_text(text.replace(LIMIT, LIMIT.replace("2", "1")), encoding="utf-8")
+    new = _release(cato, "9.0", {CHECK: "# new\n"})
+    before = _snapshot(with_values)
+    out = _run(cato, with_values, "--update", "--to", new, "--apply")
+    assert out.returncode == 1 and CONFIG in out.stderr
+    assert _snapshot(with_values) == before
+    out = _run(cato, with_values, "--update", "--to", new, "--keep", CONFIG, "--apply")
+    assert out.returncode == 0, out.stderr
+    assert TUNED in (with_values / CONFIG).read_text(encoding="utf-8")
+
+
 def test_a_file_the_project_deleted_is_not_brought_back_silently(cato, adopted):
     (adopted / FLOW).unlink()
     _commit(adopted, "delete")

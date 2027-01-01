@@ -1,4 +1,4 @@
 {
-  "command": [],
+  "command": [".venv/bin/python", "-m", "pytest", "tooling", "-c", "tooling/pytest.ini", "-q"],
   "known_failures": null
 }

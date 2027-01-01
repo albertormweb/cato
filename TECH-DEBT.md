@@ -30,9 +30,11 @@ text in brackets that the app puts before some task notifications, if it ever re
 whole message that starts with a `<system-reminder>`, even if the human typed something after it; whether the hook
 ever receives that has not been checked.
 
-**The Stop hook gives up quietly.** After its limit of blocks it writes its message and
-exits 0. Whether Claude Code shows that message to anyone has not been checked in a live
-session; the failure is in `.claude/.check-state.json`.
+**The Stop hook gives up.** After its limit of blocks it lets the turn end and shows a notice. The task is
+not done, but only the flow says so. In a worktree without its own environment the check cannot start, which counts as a failure.
+
+**The guard of the human ledger reads the text of commands, not what they do.** A shell command that only mentions a protected file, such as
+one that writes a spec about it, is blocked (seen four times on 2026-12-31).
 
 **Hooks need a POSIX `sh`.** On Windows that is Git Bash, which Claude Code uses;
 `py.sh` covers the missing `python3`.
@@ -51,7 +53,7 @@ happens when a project is worked on from a session in another folder (Radar Cana
 BLOCKED, and one pasted under another task's heading counts for that task (both seen in Once
 Mítico, specs 0001 to 0003).
 
-**Nothing stops a merge after a `reviewer` FAIL.** The rule is only written in `flow.md`. Seen in
+**Nothing stops a merge after a `reviewer` FAIL.** The rule is only written in `flow.md`. `check.py --close` shows it, if it is run. Seen in
 Once Mítico, spec 0005 (`docs/ROADMAP-CATO-UPDATES.md`, phase 5).
 
 **Other hosts get rules, not controls.** `AGENTS.md` and its copies carry the flow
@@ -60,6 +62,46 @@ without hooks or subagent isolation.
 **Escaped defects are counted by hand.** `tooling/stats.py` counts rounds and
 findings; whether a low finding later turned out to be a real bug is still a
 human check against `TECH-DEBT.md`.
+
+### Spec 0015, low findings (reviewer and auditor, unaccepted)
+
+- If the project already had one of the changes that Cato brings to `.claude/config.md`, and an update is interrupted right after writing that file,
+  running it again stops with "commit it first". Nothing is lost.
+- (auditor) In a project whose `.claude/config.md` is committed with Windows line endings, with `core.autocrlf=false`, the merge writes the whole file
+  with Unix ones: the content is right, but the diff to review covers every line.
+
+### Spec 0016, low findings (reviewer and auditor, unaccepted)
+
+- (auditor) A broken worktree still passes unnoticed if the session edits it by its path without entering it: the hook only knows the folder where the
+  session is. No worse than before; how often it happens has not been measured.
+- (auditor) After the hook gave up, a commit of the same failing code counts as a change, and it blocks up to three times more.
+- A fix saved while the run that gives up is in progress is taken as already failed: the next turn does not test it and says that the check still
+  fails, until something else changes or the check passes by hand. A false alarm, never a hidden failure.
+- If the check writes a report that Git does not ignore, running it by hand makes the next turn look like a change of code, and the count of
+  blocks starts again.
+- No test covers a failing project outside Git, a failure by hand that would clear `last_fail`, or giving up one run too early.
+
+### Spec 0017, low findings (reviewer, unaccepted)
+
+- What a merge brings after the last report does not block: `--close` names the files and leaves it to the reader. In the opposite case, after
+  another change landed in the main branch, a squash merge can be told that a file "is not as approved" when it only is newer. Closing on the
+  task's branch, before the merge, avoids both; `flow.md` does not say so, only `tooling/README.md`.
+- A report pasted in the log with no heading at all is taken as part of the one above it.
+- A badly formed heading that has no range (`### 2026-12-31, spec 0001 auditor`), a capital S or another order is ignored in silence, so a FAIL under it does not
+  stop the closing. None of the real logs has one.
+- The tests do not notice if only the text-only findings of an L task are counted, not the test-only ones.
+- A task lowered to S after a REJECT that the human accepted cannot be closed: a false alarm.
+- With `status.showUntrackedFiles=no` in the user's Git, a new file that was never committed goes unseen.
+- (auditor) A change to `CLAUDE.md` or `.github/` after the approval counts as a document and is not mentioned, although the first loads the rules and a workflow can deploy.
+  It happened in 5 of 71 past tasks.
+- (auditor) A comment after `size:` or `status:` in the frontmatter gives a false refusal, and no test fixes the message "changed after the last report".
+
+### Spec 0018, low findings (reviewer, unaccepted)
+
+- `range`, `commit` and `date` come out as the log has them: a range written with a branch name prints that name (in one project; the reviewer counted six reports and the auditor two).
+- An unreadable heading that does not start with a date gives a false `date`, and a size followed by a comment comes out as `null`.
+- Tests: the privacy one does not include the name of a task without a spec, and the one about Cato's version uses a range with the same commit at both ends.
+- (auditor) A decision comes out without its date, and an unreadable report without its spec: in Radar Canarias, 13 of 81.
 
 ### Spec 0003, low findings (reviewer and auditor, unaccepted)
 
@@ -104,8 +146,6 @@ human check against `TECH-DEBT.md`.
 
 - A misspelled key in `.claude/check.json` (`"comand"`) counts as "no command", so the
   check stays off without a warning.
-- After 3 consecutive blocks the hook does not block again until the check passes or the
-  tree goes back to one that passed, also in later turns and sessions. Before 0.7.4 a failing run by hand turned it back on.
 - If Git ignores the known-failures file, the hook does not notice a change in it after a
   pass. The same happens with the target of a `check.json` that is a link.
 - A `check.json` that is a link to a missing file counts as "no command", without a warning.
@@ -411,3 +451,43 @@ pool out of the rivals without asking (against K1); v07 0/5. Reviewers failed 2/
 runs for tests that let human decisions break silently. See
 `benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3.md`. Open: the oracle should
 check every human answer, not only the visible goal (same lesson as C2).
+
+## Spec 0019: `costs.py` (low, unaccepted)
+
+- (reviewer, round 3) A token count that is not a whole number can stop the reports or spoil the total for good. Claude Code is not known to write one.
+- A store that can only be read, or another program's SQLite file, ends in a traceback. Nothing is lost.
+- An answer saved while it was being written keeps the spec it had then: at most the one in progress in each session.
+- Asked for a worktree alone, answers whose spec was named in the main folder come out as "not attributed". Ask for the project.
+- The folder has to be written with the same capitals, and the history of a project that was moved or renamed cannot be asked for.
+- (reviewer, round 4) A committed spec whose file name has an accent or an ñ loses its task: its cost comes out as "not attributed". None of the 107 real names has one.
+- A spec named by its number without the file's name is taken as this project's, even with the path of another project before it. The second audit (medium)
+  measured about 7% of Cato's cost on the wrong task, the worst 0001 (64% of its cost), 0005 (61%) and 0017 (37%), and three checks. None in the other five projects. Accepted in HL-58.
+- (auditor, round 2) A check that was resumed shows as one, with the time between its rounds: 24 of 348.
+- A text of tens of thousands of characters without a space or a quote takes seconds to read. No real transcript has one.
+- A folder that cannot be examined leaves out its whole transcript, not only the task. It is said.
+- Tests: going up from a deleted worktree, a project in a subfolder, a renamed spec, comparing the repositories, and two files with the same number in one text.
+- (auditor) "Cost per confirmed defect" is always "unknown": the entries of defects that `flow.md` asks for since spec 0018 are not read yet. There are none today.
+- `--by size` only knows the specs of the branch that is checked out: 10% of the cost came out as "unknown".
+- Tests: the filter of the questions by project, saving the same question twice, the price of the cache read of Sonnet and Fable, Haiku's limit, the numbers of the runs with two
+  projects, and the Cato version of a project in a subfolder of its repository.
+
+## Spec 0020: `projects.py` (low, unaccepted)
+
+- (reviewer) Ctrl-C while a project is being examined, not written, shows a confusing line for that project. The final line says that it was interrupted, and nothing is lost.
+- A line of the list such as `~nosuchuser/x` stops every command, `remove` too: correct the file by hand.
+- With `GIT_DIR` and `GIT_WORK_TREE` set in the terminal, uncommitted changes are looked for in the wrong place. The updater still protects the files that it writes.
+- A path written by hand through a symbolic link cannot be chosen by that path.
+- Tests: Ctrl-C is only sent to `projects.py`, not also to the updater; and twelve wrong versions on secondary paths pass (comments and marks at the start of the list, an empty
+  list, `~` in it, the quotes of the suggested command, adding Cato itself, a project without Git, what a stopped project says on the error output).
+- (auditor) A project that was never adopted shows as "not adopted", without saying also that it is behind.
+- `status` shows whatever `.framework-version` says, also if it is not a version; the update does stop there.
+- `--to v0.9.0`, with the `v` of the tag, is refused in each project's line instead of once.
+
+## Spec 0021: pilot kit (low, unaccepted)
+
+- (reviewer) `judge.py` does not understand an amount shown in cents ("100 cents"): it says "not done".
+- Nor a total without decimals next to the price of a day with them ("2 days at 0.50: 1"). Accepting it would also accept "1 days late: 0.50", which charges a day less.
+- No test covers a program that hangs: it would take 30 seconds.
+- No test covers a limit of 4 tools instead of 3. The judge does say "not done".
+- The judge misreads an amount with three decimals, or a message with both totals, with and without Sundays.
+- No test protects the success figures of the protocol.

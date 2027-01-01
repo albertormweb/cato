@@ -1,7 +1,11 @@
 """tooling/stats.py reads a project's agent log as the flow writes it."""
 
 import json
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 import stats
 
@@ -97,3 +101,14 @@ def test_handoffs_without_a_findings_line_show_as_unknown(tmp_path, capsys):
 
 def test_a_project_without_a_log_is_an_error(tmp_path):
     assert stats.main([str(tmp_path)]) == 1
+
+
+def test_a_report_under_a_heading_it_cannot_read_is_announced(tmp_path):
+    root = _project(tmp_path)
+    log = root / "memory" / "agent-log.md"
+    text = log.read_text(encoding="utf-8")
+    log.write_text(text + "\n### 2026-12-18, spec 0001, reviewer (trial, round 2), a1..b4\n\n"
+                   "## HANDOFF\nagent: reviewer\nstatus: PASS\n", encoding="utf-8")
+    out = subprocess.run([sys.executable, str(Path(stats.__file__)), str(root)], capture_output=True, text=True)
+    assert out.returncode == 0
+    assert "Not counted" in out.stdout and "reviewer (trial, round 2)" in out.stdout

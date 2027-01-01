@@ -27,13 +27,16 @@ in no version tag. It is a notice: it never changes the result.
 Usage:
     python tooling/check.py           # run it, exit with its status
     python tooling/check.py --hook    # as a Claude Code Stop hook
+    python tooling/check.py --close 0007   # run it, and say from the spec, the log, the human
+                                      # ledger and Git what the task of that spec lacks to close
 
 As a Stop hook it blocks the end of the turn (exit 2, reason on stderr) while
-the check fails. It skips the run when the working tree (the content of new files
-included, ignored files not) is the same as at the last pass, and stops blocking
-after `MAX_BLOCKS` consecutive blocks so a broken environment cannot trap the
-session; that case is recorded as FAIL in `.claude/.check-state.json`, which the
-closing rules still read as not done.
+the check fails. It checks the folder where the session works, which can be a worktree
+of the project (`cwd` in the hook's input), never another repository. It skips the run
+when the working tree (the content of new files included, ignored files not) is the same
+as at the last pass, and stops blocking after `MAX_BLOCKS` consecutive blocks so a broken
+environment cannot trap the session. Then it tells the human, records FAIL in
+`.claude/.check-state.json`, and blocks again only in a new turn that changed the tree.
 """
 
 from __future__ import annotations
@@ -267,49 +270,279 @@ def pass_key(root: Path, before: str | None) -> str | None:
     return before if tree_key(root) == before else None
 
 
-def hook(root: Path) -> int:
+def git_out(root: Path, *args: str) -> str | None:
+    """What Git prints, or None if it fails. Paths are decoded as the system names files, not with
+    the locale: on Windows an accent in the path would otherwise change it."""
+    try:
+        done = subprocess.run(["git", *args], cwd=root, capture_output=True)
+    except (OSError, ValueError):
+        return None
+    return os.fsdecode(done.stdout) if done.returncode == 0 else None
+
+
+def work_folder(root: Path, cwd: object) -> Path:
+    """The project's folder in the worktree where the session works, or `root`. Only for the same
+    repository: the command of another one must not run."""
+    if not isinstance(cwd, str) or not cwd:
+        return root
+    common = [git_out(Path(f), "rev-parse", "--git-common-dir") for f in (root, cwd)]
+    top, prefix = git_out(Path(cwd), "rev-parse", "--show-toplevel"), git_out(root, "rev-parse", "--show-prefix")
+    if None in (*common, top, prefix):
+        return root
+    ours, theirs = ((Path(f) / c.rstrip("\n")).resolve() for f, c in zip((root, cwd), common))
+    found = Path(top.rstrip("\n")) / prefix.rstrip("\n")
+    return found.resolve() if ours == theirs and (found / ".claude" / "check.json").is_file() else root
+
+
+def give_up(root: Path) -> int:
+    """Let the turn end, and tell the human: nobody sees the stderr of a hook that exits 0."""
+    print(json.dumps({"systemMessage": f"Cato: the project check still fails in {root}. After "
+                      f"{MAX_BLOCKS} blocks the turn was let end. The task is not done."}))
+    return 0
+
+
+def hook(root: Path, new_turn: bool = False) -> int:
     key = tree_key(root)
     state = read_state(root)
     if key and state.get("last_pass") == key:
         if state.get("blocks"):  # back to a tree that passed: the next failure is a new one
             write_state(root, {"last_pass": key, "blocks": 0, "result": "PASS"})
         return 0
+    blocks = int(state.get("blocks", 0))
+    if key and state.get("last_fail") == key:
+        if blocks > MAX_BLOCKS:  # nothing changed since it gave up
+            return give_up(root)
+    elif new_turn and key:
+        blocks = 0
     passed, out = run_check(root)
     if passed is None:
         return 0
     if passed:
         write_state(root, {"last_pass": pass_key(root, key), "blocks": 0, "result": "PASS"})
         return 0
-    blocks = int(state.get("blocks", 0)) + 1
-    write_state(root, {"last_pass": state.get("last_pass"), "blocks": blocks, "result": "FAIL"})
+    blocks += 1
+    # The tree after the run: a check that writes a report must not look like a change of code.
+    write_state(root, {"last_pass": state.get("last_pass"), "last_fail": tree_key(root),
+                       "blocks": blocks, "result": "FAIL"})
     if blocks > MAX_BLOCKS:
-        print(f"Project check still failing after {MAX_BLOCKS} blocks; letting the turn end. "
-              "The task is not done.", file=sys.stderr)
-        return 0
-    print("Project check failed. Fix it before ending the turn.\n" + out, file=sys.stderr)
+        return give_up(root)
+    print(f"Project check failed in {root}. Fix it before ending the turn.\n" + out, file=sys.stderr)
     return 2
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    root = project_root()
-    if "--hook" in args:
+# --- closing a task (spec 0017) ---------------------------------------------------
+
+# A report in memory/agent-log.md, as flow.md says to write it. stats.py reads it with this too.
+HEADING = re.compile(
+    r"^###\s+(?P<date>\S+?),\s+(?P<subject>.+),\s+(?P<role>reviewer|auditor)"
+    r"(?:\s+\(round\s+(?P<round>\d+)\))?,\s+(?P<range>\S+)\s*$"
+)
+# A defect found after the task was closed (spec 0018).
+DEFECT = re.compile(r"^###\s+(?P<date>\d{4}-\d\d-\d\d),\s+(?P<subject>specs?\s+\d{4}(?:(?:,|\s+and)\s+\d{4})*),\s+"
+                    r"defect\s+\((?P<severity>high|medium|low)\),\s+(?P<commit>\S+)\s*$")
+DATED = re.compile(r"^#{2,4}\s+(\d{4}-\d\d-\d\d|specs?\s+\d{4})\b")
+FINDINGS = re.compile(r"^findings:\s*high=(\d+)\s+medium=(\d+)\s+low=(\d+)\s*$")
+STATUS = re.compile(r"^status:\s*(PASS|FAIL|BLOCKED)\b")
+AGENT = re.compile(r"^agent:\s*(\w+)")
+ITEM = re.compile(r"^\s{0,3}([-*]|\d+\.)\s")
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__)/|(^|/)test_[^/]*\.py$|_test\.py$|\.(test|spec)\.[^/]+$")
+
+
+def task_key(subject: str) -> str:
+    """'spec 0001' -> '0001'; 'specs 0004 and 0005' -> '0004+0005'; else the subject."""
+    numbers = re.findall(r"\b(\d{4})\b", subject)
+    if subject.lstrip().lower().startswith("spec") and numbers:
+        return "+".join(numbers)
+    return subject.strip()
+
+
+def read_reports(text: str) -> tuple[list[dict], list[str]]:
+    """The reports of the log, and the dated headings that could not be read."""
+    reports: list[dict] = []
+    unread: list[str] = []
+    current: dict | None = None
+    for line in text.splitlines():
+        head = HEADING.match(line)
+        if head:
+            current = {"key": task_key(head["subject"]), "role": head["role"], "range": head["range"],
+                       "date": head["date"], "round": head["round"], "agent": None, "status": None, "findings": None, "body": []}
+            reports.append(current)
+        elif DEFECT.match(line):
+            current = None
+        elif DATED.match(line):
+            unread.append(line.lstrip("# ").rstrip())
+            current = None
+        elif current is not None:
+            current["body"].append(line)
+            for name, pattern in (("agent", AGENT), ("status", STATUS)):
+                found = pattern.match(line.strip())
+                if found and current[name] is None:
+                    current[name] = found[1]
+            found = FINDINGS.match(line.strip())
+            if found and current["findings"] is None:
+                current["findings"] = tuple(int(n) for n in found.groups())
+    return reports, unread
+
+
+def front_matter(spec: Path) -> dict[str, str]:
+    front = re.match(r"---\r?\n(.*?)\n---", spec.read_text(encoding="utf-8-sig", errors="replace"), re.S)
+    return dict(re.findall(r"^(\w+):[ \t]*(.*?)[ \t\r]*$", front[1] if front else "", re.M))
+
+
+def is_document(path: str) -> bool:
+    """What can change after the approval. Stricter than NOT_APPLICATION: the rules in .claude/ and
+    the scripts in tooling/ decide what "approved" means, so they count."""
+    return path.split("/")[0] in ("docs", "specs", "memory", ".github") or path in (
+        ".gitignore", ".gitattributes", ".framework-version", ".cato-manifest.json") or (
+        path.endswith(".md") and not path.startswith(".claude/"))
+
+
+def changed_since(root: Path, head: str) -> tuple[list[str], bool] | None:
+    """(files whose content is not the one at `head`, whether HEAD contains it), or None if `head` is
+    not a commit here. Within the branch, what merges brought does not count."""
+    if not re.fullmatch(r"[0-9a-f]{7,40}", head) or git_out(root, "cat-file", "-e", f"{head}^{{commit}}") is None:
+        return None
+    names = ("--name-only", "--no-renames", "--relative", "-z")
+    differ = {f for f in (git_out(root, "diff", *names, head, "HEAD", "--", ".") or "").split("\0") if f}
+    contained = git_out(root, "merge-base", "--is-ancestor", head, "HEAD") is not None
+    if contained:
+        ours = git_out(root, "log", "--first-parent", "--no-merges", "--format=", *names, f"{head}..HEAD", "--", ".")
+        differ &= {f.strip("\n") for f in (ours or "").split("\0")}
+    return sorted(differ), contained
+
+
+def find_entry(root: Path, entry: str) -> tuple[Path | None, str]:
+    """(the ledger that has the entry, "") or (None, why). In a worktree the hooks may have
+    written this folder's ledger or the main checkout's."""
+    import human_ledger  # it is next to this file, in projects too
+
+    common = git_out(root, "rev-parse", "--path-format=absolute", "--git-common-dir") or ""
+    prefix = (git_out(root, "rev-parse", "--show-prefix") or "").strip()
+    folders = [root, *([Path(common.strip()).parent / prefix] if common.strip() else [])]
+    why = f"{entry} is in no human ledger"
+    for path in dict.fromkeys((f / human_ledger.LEDGER_REL).resolve() for f in folders):
         try:
-            # Bytes: its content is not used, and decoding it could fail.
-            getattr(sys.stdin, "buffer", sys.stdin).read()
-        except (OSError, AttributeError):
-            pass
-        return hook(root)
+            problems = human_ledger.verify(path)
+        except (AttributeError, OSError, ValueError) as exc:
+            problems = [f"it cannot be read ({exc})"]
+        if problems:
+            why = f"the human ledger {path} fails verification: {problems[0]}"
+        elif human_ledger.get(entry, path):
+            return path, ""
+    return None, why
+
+
+def close(root: Path, number: str) -> int:
+    """Say from the record whether a task can be closed. It does not judge the reports."""
+    specs = sorted((root / "specs").glob(f"{number}-*.md")) if re.fullmatch(r"\d{4}", number) else []
+    if len(specs) != 1:
+        print(f"--close needs the number of one spec, such as 0007; found {len(specs)} for {number!r}",
+              file=sys.stderr)
+        return 2
+    missing: list[str] = []
+    notes: list[str] = []
+    fields = front_matter(specs[0])
+    size = fields.get("size", "")
+    if size not in ("S", "M", "L"):
+        missing.append("the spec has no size: S, M or L")
+    audited = size != "S"
+
+    passed, out = by_hand(root)
+    if passed is None:
+        missing.append("the project check has no command in .claude/check.json: nothing was verified")
+    elif not passed:
+        missing.append("the project check fails:\n" + out)
+    ledger_file = (git_out(root, "rev-parse", "--show-prefix") or "").strip() + "memory/human-ledger.jsonl"
+    changed = [entry[3:] for entry in (git_out(root, "status", "--porcelain", "--no-renames", "-z", "--", ".") or "")
+               .split("\0") if entry and entry[3:] != ledger_file]  # the hooks write that one at any time
+    if changed:
+        missing.append(f"there are {len(changed)} files to commit, such as {changed[0]}")
+
+    log = root / "memory" / "agent-log.md"
+    reports, unread = read_reports(log.read_text(encoding="utf-8", errors="replace") if log.exists() else "")
+    reports = [r for r in reports if number in r["key"].split("+")]
+    missing += [f"a report of the log cannot be read, its heading is not as flow.md says: {h}"
+                for h in unread if re.search(rf"\b{number}\b", h.rpartition(",")[0] or h)]
+    last = {r["role"]: r for r in reports}
+    accepted = re.search(r"\bHL-\d+\b", fields.get("accepted", ""))
+    for role in ("reviewer", "auditor") if audited else ("reviewer",):
+        report = last.get(role)
+        if report is None:
+            missing.append(f"there is no {role} report in memory/agent-log.md")
+        elif report["agent"] != role or report["status"] is None or report["findings"] is None:
+            missing.append(f"the last {role} report is incomplete: it needs agent, status and findings")
+        elif report["status"] == "PASS" and any(report["findings"][:2]):
+            missing.append(f"the last {role} report contradicts itself: PASS with high or medium findings")
+        elif report["status"] != "PASS" and not (
+                role == "auditor" and report["status"] == "FAIL" and accepted):
+            missing.append(f"the last {role} report is {report['status']}"
+                           + (", and no `accepted: HL-<n>` in the spec" if role == "auditor" else ""))
+
+    if not audited and "auditor" in last and last["auditor"]["status"] != "PASS":
+        missing.append("the auditor did not approve this task, although its size is now S")
+
+    approved = re.fullmatch(r"APPROVED \((.*HL-\d+.*)\)", fields.get("status", ""))
+    if audited and not approved:
+        missing.append(f"the spec is not APPROVED (HL-<n>): {fields.get('status') or 'no status'}")
+    cited = re.findall(r"\bHL-\d+\b", (approved[1] if approved else "") + " " + fields.get("accepted", ""))
+    for entry in dict.fromkeys(cited):
+        ledger, why = find_entry(root, entry)
+        if ledger:
+            notes.append(f"{entry} is in {ledger}")
+        else:
+            missing.append(why)
+
+    if size == "L":
+        for report in reports:
+            text = "\n".join(report["body"])
+            counts = [re.search(rf"\b{kind}-only=(\d+)", text) for kind in ("text", "test")]
+            items = sum(1 for line in text.partition("next_action:")[2].splitlines() if ITEM.match(line))
+            if not all(counts):
+                missing.append(f"the {report['role']} report {report['range']} lacks text-only=<n> or test-only=<n>")
+            elif items < sum(int(c[1]) for c in counts if c):
+                missing.append(f"the {report['role']} report {report['range']} counts more text-only and "
+                               f"test-only findings than the {items} copied below it")
+
+    final = last.get("auditor" if audited else "reviewer")
+    if final:
+        head = final["range"].rpartition("..")[2]
+        since = changed_since(root, head)
+        if since is None:
+            missing.append(f"the last {final['role']} report must name a commit of this repository, not {head!r}")
+        else:
+            files = [f for f in since[0] if not is_document(f)]
+            tests = [f for f in files if TEST_FILE.search(f)]
+            other = [f for f in files if f not in tests]
+            if other and since[1]:
+                missing.append(f"changed after the last {final['role']} report, so it has to be reviewed again: "
+                               + ", ".join(other))
+            elif other:
+                missing.append(f"HEAD does not contain the approved commit {head}, and these files are not as approved "
+                               "(close the task on its branch, before the merge): " + ", ".join(other))
+            if tests:
+                notes.append("tests changed after the last report, not checked again: " + ", ".join(tests))
+            if since[1] and git_out(root, "rev-list", "--merges", "--count", f"{head}..HEAD") != "0\n":
+                brought = [f for f in (git_out(root, "diff", "--name-only", "--no-renames", "--relative", "-z", head,
+                                               "HEAD", "--", ".") or "").split("\0")
+                           if f and f not in since[0] and not is_document(f)]
+                notes.append("there are merges after the last report; what they brought was not looked at: "
+                             + (", ".join(brought) or "only documents"))
+
+    print(f"Closing check of {specs[0].name}, size {size or '?'}")
+    for note in notes:
+        print(f"NOTE    {note}")
+    for item in missing:
+        print(f"MISSING {item}")
+    print("CANNOT BE CLOSED" if missing else "CAN BE CLOSED: the record is complete. It does not judge the reports.")
+    return 1 if missing else 0
+
+
+def by_hand(root: Path) -> tuple[bool | None, str]:
+    """Run the check outside the hook, and remember the result."""
     key = tree_key(root)
     passed, out = run_check(root)
-    if hasattr(sys.stdout, "reconfigure"):  # a name the output cannot write must not hide the verdict
-        sys.stdout.reconfigure(errors="backslashreplace")
-    print(out)
-    notice = release_notice(root)
     if passed is None:
-        if notice:
-            print(notice)
-        return 0
+        return passed, out
     state = read_state(root)
     last_pass = state.get("last_pass")
     if passed:
@@ -318,12 +551,35 @@ def main(argv: list[str] | None = None) -> int:
         last_pass = None
     # A failure by hand keeps the count of blocks, or the limit would never be reached.
     write_state(root, {"last_pass": last_pass,
+                       "last_fail": None if passed else state.get("last_fail"),
                        "blocks": 0 if passed else state.get("blocks", 0),
                        "result": "PASS" if passed else "FAIL"})
-    print("CHECK PASS" if passed else "CHECK FAIL")
+    return passed, out
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    root = project_root()
+    if "--hook" in args:
+        # The hook can start in any folder that the session went to, another repository included.
+        root = project_root(Path(os.environ.get("CLAUDE_PROJECT_DIR") or "."))
+        try:
+            data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
+        except (OSError, AttributeError, ValueError, RecursionError):
+            data = None
+        data = data if isinstance(data, dict) else {}
+        return hook(work_folder(root, data.get("cwd")), new_turn=data.get("stop_hook_active") is False)
+    if hasattr(sys.stdout, "reconfigure"):  # a name the output cannot write must not hide the verdict
+        sys.stdout.reconfigure(errors="backslashreplace")
+    if "--close" in args:
+        return close(root, (args[args.index("--close") + 1:] or [""])[0])
+    passed, out = by_hand(root)
+    print(out)
+    notice = release_notice(root)
+    print("CHECK NOT CONFIGURED" if passed is None else "CHECK PASS" if passed else "CHECK FAIL")
     if notice:
         print(notice)
-    return 0 if passed else 1
+    return 1 if passed is False else 0
 
 
 if __name__ == "__main__":

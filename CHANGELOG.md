@@ -18,7 +18,7 @@ Without one, by hand:
 1. Copy the framework files that changed: `.claude/flow.md`, `.claude/rules-hard.md`,
    `.claude/minimalism-ladder.md`, `.claude/agents/`, `.claude/settings.json`,
    `tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh`, `specs/TEMPLATE.md`.
-2. Merge `.claude/config.md` by hand: keep the project's "Critical areas" and any
+2. Merge `.claude/config.md` by hand (`--update` does it since 0.13.0): keep the project's "Critical areas" and any
    tuned values, take the new sections.
 3. Never overwrite project content: `CLAUDE.md` below the imports, `.claude/check.json`,
    `PLANNING.md`, `TECH-DEBT.md`, `specs/`, `memory/`.
@@ -27,6 +27,47 @@ Without one, by hand:
 
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
+
+## 0.13.0 — 2027-01-01
+
+Two files change in projects since 0.9.0: `tooling/check.py` and `.claude/flow.md` (sections 3, 4 and 5). After updating, start a new Claude Code
+session in the project. There is no 0.10, 0.11 or 0.12: they were the steps of this one.
+
+In projects:
+
+- The Stop hook checks the folder where the session works. Before, with the session in a worktree, the desktop app made it check the main
+  checkout: a broken worktree passed if the main checkout was green, and the other way round it blocked for nothing. The worktree needs its
+  own environment (`.venv`, containers) to run the command (spec 0016, HL-51).
+- When it stops blocking after 3 times, the user sees a notice. In a new turn that changed something it blocks again; if nothing changed since
+  it gave up, it does not run the check again. Run the check by hand if what you fixed is outside the project.
+- New `python tooling/check.py --close <NNNN>`: says from the spec, the log, the human ledger and Git whether a task can be closed, and what is
+  missing. The flow asks to run it before saying "done" (spec 0017, HL-51). On an L task that was under way when the project was updated, it
+  reports the earlier HANDOFFs without `text-only=<n>` or `test-only=<n>`: say so in the closing message.
+- With no command in `.claude/check.json`, the check says `CHECK NOT CONFIGURED`. It still exits 0, but `--close` does not accept it.
+- `./update.sh <project> --update` merges `.claude/config.md` when both Cato and the project changed it, so a project's "Critical areas" and
+  tuned values no longer stop the update. The preview shows it as `merge`. If both changed the same lines, or the merge would
+  repeat text, it stops, as before, and nothing is written. This works from any adopted version, so the merges by hand that the entries below ask for are
+  only needed after such a stop (spec 0015, HL-50).
+- A defect found after a task was closed goes in `memory/agent-log.md`, under a heading of its own. It is the only new thing to write down
+  (spec 0018, HL-52).
+- `setup.sh` also works where `python3` is missing or is not Python, as on many Windows computers.
+
+Only in Cato's own folder:
+
+- New `python3 tooling/projects.py`: remembers the projects of this computer in `~/.cato/projects.txt`; `status` says in one line for each
+  whether it is behind the last release, and `update` previews or applies one version to those chosen or to all, through `update.sh`. A failure in one does not stop the
+  others, a project with uncommitted changes is skipped, and nothing is committed (spec 0020, HL-54).
+- New `python3 tooling/costs.py ../my-project`: tokens, API-equivalent cost and time by project, month, agent, check, task, size or version of
+  Cato, from the transcripts that Claude Code keeps on this computer. It saves one row per answer in `~/.cato/usage.db`, numbers and ids without any
+  text, because Claude Code deletes the transcripts after 30 days by default (spec 0019, HL-52).
+- What is measured (projects, months, agents, checks) and what is estimated (the main session's share by task, size or version) are said apart. A model without
+  a known price is counted apart, never as zero.
+- `tooling/stats.py <project> --events` prints one JSON line per report, task and later defect, with the version of Cato that the
+  project had at the commit that was checked. It is derived each time from the log, the specs and Git; nothing is stored, and no text of the
+  reports comes out. What is not known is `null`.
+- `tooling/stats.py` lists the reports that it could not count.
+- New `pilot/`: a guide of one page to try Cato on an invented app, two tasks to compare it with plain Claude Code, a script that judges the result, and a protocol with what
+  counts as success, written beforehand. There is a form for GitHub issues. Nobody outside the project has done it yet (spec 0021, HL-54).
 
 ## 0.9.0 — 2026-12-31
 

@@ -43,8 +43,21 @@
 
 ## Next
 
-- Phases 6 and 7 of the roadmap are only proposed; nothing is started.
-- Someone other than the author installs Cato and says where they got stuck.
+Roadmap to 0.13.0, asked for by the human in HL-49. One version at a time, each split into small specs through the normal flow. Work
+stays in local commits: push, merge, release and any operation on a real project need their own approval. A proposal that turns
+out unnecessary is dropped with its evidence. 1.0.0 is not part of it.
+
+They are published together as Cato 0.13.0 (HL-60); the rows are the steps. They go in one commit (HL-61), so the commits that their reports name
+are only on the author's computer, in the local branch `pilot`.
+
+| Version | Goal | Depends on | State |
+|---|---|---|---|
+| 0.9.1 | Cato updates without conflicts with the project's values | - | `specs/0015-merge-project-config.md`, size M, APPROVED (HL-50): reviewer PASS, auditor APPROVE, closed on 2026-12-31 |
+| 0.9.2 | Checks, HANDOFFs, Stop hook and closing conditions agree with each other; code before instructions | - | `specs/0016-stop-hook-right-folder.md`, `specs/0017-close-check.md`, both size M, APPROVED (HL-51): both reviewer PASS (0017 on a third round, HL-53), auditor APPROVE, closed on 2026-12-31 |
+| 0.10.0 | Structured record of what happens in each task, from what already exists | 0.9.2 (a HANDOFF that can be parsed) | `specs/0018-events.md`, size M, APPROVED (HL-52): reviewer PASS on round 2, auditor APPROVE, closed on 2026-12-31 |
+| 0.11.0 | Tokens, cost and time per task, agent and version; measured, estimated and unknown kept apart | 0.10.0 | `specs/0019-costs.md`, size M, APPROVED (HL-52), with `~/.cato/usage.db`: reviewer PASS on a third round (HL-55), auditor REJECT twice (HL-57), its residual accepted by the human (HL-58), closed on 2027-01-01 |
+| 0.12.0 | Several projects: registry, selective and batch updates (phase 6 of `docs/ROADMAP-CATO-UPDATES.md`) | 0.9.1 | `specs/0020-several-projects.md`, size M, APPROVED (HL-54): reviewer PASS on round 2, auditor APPROVE, closed on 2027-01-01 |
+| 0.13.0 | Ready for someone else to install and evaluate; the pilot itself needs real people | all | `specs/0021-pilot-kit.md`, size M, APPROVED (HL-54): auditor REJECT, corrected, APPROVE in a second audit (HL-59), closed on 2027-01-01. Then, people: only the human can look for them |
 
 ## Blocked
 
