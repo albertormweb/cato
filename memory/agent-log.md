@@ -1475,3 +1475,19 @@ summary: CHECK PASS (734 tests); round 1's blocker is corrected, C1-C3 figures m
 artifacts: [<worktree>/README.md, <worktree>/docs/VALIDATION.md, <worktree>/docs/EVIDENCE.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/benchmarks/results/2026-12-16-v0.5-lite.md, <worktree>/benchmarks/results/2026-12-16-v0.4-heldout-b6.md, <worktree>/benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3.md, <scratch>/rev24.49ev]
 next_action: Log this HANDOFF. This is the second reviewer FAIL, the limit in config.md: ask the human whether to correct M1 and run a third review, or accept it, and cite the ledger entry. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
 ```
+
+### 2027-01-01, spec 0024, reviewer (round 3), 4b883a6..42c00b1
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=4
+summary: CHECK PASS (734 tests collected); round 2's findings are corrected, all correctness figures match the results files, and EVIDENCE.md's commands and counts hold on a clean public clone.
+  Blocking: README says "about twice the time in the one benchmark that noted it"; the raw logs give 2.6x for that one (C2), 1.9x for C3 and 2.4x to 4.6x for C1 (medians or finished runs), and cost without CATO is "not known" though 0.4 has token figures.
+  Low: reused plain runs not disclosed; two unfavourable 0.4 details missing; "run by run" overclaims; `python` in the setup.sh prompt.
+artifacts: [<worktree>/README.md, <worktree>/docs/VALIDATION.md, <worktree>/setup.sh, <worktree>/benchmarks/results/2026-12-16-v0.7-lite-heldout-c2-raw.jsonl, <worktree>/benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3-raw.jsonl, <worktree>/benchmarks/results/2026-12-16-v0.4-bench-a3.md, <scratch>/dur.py]
+next_action: Log this HANDOFF. This is the third reviewer FAIL, and HL-66 authorised only this round: ask the human whether to correct M1 and run another review, or accept it, and cite the ledger entry. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
+```
