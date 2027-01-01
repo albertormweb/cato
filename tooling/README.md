@@ -30,7 +30,8 @@ Run it on the task's branch, before the merge. Later, in the main branch, it als
 merge it works only while nothing else changed. What it cannot see:
 
 - whether the reports are right, or cover every commit between them;
-- a HANDOFF pasted under the report of another task, or before the first heading;
+- a change in a branch that left before the approved commit: it looks like the main branch, so it is only listed;
+- a HANDOFF pasted under the report of another task, before the first heading, without its `## HANDOFF` line, or under a heading without the four digits of the spec;
 - whether a text in `docs/` is read by the application or by an agent;
 - with Git older than 2.35, or after a merge of three or more branches at once, which files only came in a merge: then they all count.
 

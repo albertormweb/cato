@@ -36,7 +36,7 @@ Two files change in projects: `tooling/check.py` and `.claude/flow.md` (section 
 
 - changes after the last report in what gives orders: `CLAUDE.md`, `AGENTS.md` and the like, CI, code inside `docs/`, prompts and other `.md` files
   inside the application, and a deleted test. A later `reviewer` PASS is enough for them;
-- changes made in a side branch, inside a merge, or hidden behind it when the task is closed in the main branch;
+- changes made in a side branch that left after the approval, inside a merge, or hidden behind it when the task is closed in the main branch;
 - a report whose heading cannot be read for lack of a comma or for a capital, and a HANDOFF pasted under another one;
 - new files when Git is configured not to show them.
 

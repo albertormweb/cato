@@ -90,6 +90,11 @@ Corrected in 0.13.1 (spec 0022), except what `tooling/README.md` lists under "Wh
 - A dated note in the log that names the spec, such as `### 2026-12-31, note about spec 0001`, is taken as a report that cannot be read, and blocks the closing. It errs on the safe side.
 - (round 2) A test renamed to another name inside `tests/` that the test command does not collect, such as `tests/old_a.py`, is listed with both names and does not block.
 - No test covers the fallback for a Git older than 2.35, where every change counts.
+- (auditor) A side branch that left before the approved commit and is merged after it closes with only a note, which names its files: Git cannot tell it from the main branch. One case in 70 merged
+  tasks, covered by a later report.
+- (auditor) A FAIL is ignored in silence if it is pasted without its `## HANDOFF` line, as `### HANDOFF`, or under a dated heading without the four digits of the spec.
+- (auditor) If `git diff` itself fails, for example by a broken `diff.orderFile`, the check takes it as "nothing changed". 0.13.0 did too.
+- (auditor) A deleted test passes as a moved one if another with half of its lines is added. Both are listed.
 
 ### Spec 0018, low findings (reviewer, unaccepted)
 

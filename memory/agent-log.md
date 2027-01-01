@@ -1348,3 +1348,18 @@ summary: CHECK PASS (680 passed, 11 xfail). Both corrections work, and each of t
 artifacts: [<worktree>/check.py, <worktree>/tooling/check.py, <worktree>/tooling/test_close.py, <scratch>/rev22c.YtRD/c]
 next_action: Remove the root `check.py` before launching the auditor and before anything is published; rules-hard.md requires the human's approval to delete files outside scratch, so ask for it if you do not have it. If it stays, copy the finding to TECH-DEBT.md under spec 0022 (unaccepted). Log this HANDOFF, then launch the auditor on the resulting commit.
 ```
+
+### 2027-01-01, spec 0022, auditor, 23ac97f..8e18f5a
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=4
+summary: APPROVE. Every gap in the spec's table now blocks, harmless documents still close, and on 122 real tasks the new rule adds 2 refusals, both real CLAUDE.md changes. Four low defects remain, none blocking on M.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/check.py, <worktree>/tooling/test_close.py, <scratch>/tooling/test_audit.py, <scratch>/tooling/test_audit2.py, <scratch>/real5.py, <scratch>/mut.py]
+next_action: Copy the four low findings to TECH-DEBT.md under spec 0022, unaccepted, append this HANDOFF to the log, commit, and run `python tooling/check.py --close 0022`.
+```
