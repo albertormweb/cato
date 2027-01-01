@@ -59,6 +59,17 @@ are only on the author's computer, in the local branch `pilot`.
 | 0.12.0 | Several projects: registry, selective and batch updates (phase 6 of `docs/ROADMAP-CATO-UPDATES.md`) | 0.9.1 | `specs/0020-several-projects.md`, size M, APPROVED (HL-54): reviewer PASS on round 2, auditor APPROVE, closed on 2027-01-01 |
 | 0.13.0 | Ready for someone else to install and evaluate; the pilot itself needs real people | all | `specs/0021-pilot-kit.md`, size M, APPROVED (HL-54): auditor REJECT, corrected, APPROVE in a second audit (HL-59), closed on 2027-01-01. Then, people: only the human can look for them |
 
+### Stabilisation, 0.13.1 to 0.13.3
+
+Asked for by the human on 2027-01-01. Local commits on the branch `stable`; push, merge, release and real projects need their own approval. After
+0.13.3 the features are frozen until people outside the project have tried it.
+
+| Version | Goal | State |
+|---|---|---|
+| 0.13.1 | What changes after the approval cannot hide from the closing check | `specs/0022-close-after-approval.md`, size M, PENDING_APPROVAL |
+| 0.13.2 | A cost goes to a task only when the record supports it | `specs/0023-cost-attribution.md`, size L, PENDING_APPROVAL |
+| 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, PENDING_APPROVAL |
+
 ## Blocked
 
 ## Pending approval
@@ -68,3 +79,6 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0022-close-after-approval.md` | PENDING_APPROVAL | 2027-01-01 | 0.13.1 |
+| `specs/0023-cost-attribution.md` | PENDING_APPROVAL | 2027-01-01 | 0.13.2 |
+| `specs/0024-public-evidence.md` | PENDING_APPROVAL | 2027-01-01 | 0.13.3 |

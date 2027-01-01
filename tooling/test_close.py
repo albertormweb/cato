@@ -398,3 +398,130 @@ def test_a_subfolder_in_a_worktree_finds_the_ledger_of_the_main_checkout(tmp_pat
     out = subprocess.run([sys.executable, str(Path(check.__file__)), "--close", "0001"], cwd=tmp_path / "w" / "sub",
                          capture_output=True, text=True)
     assert out.returncode == 0, out.stdout
+
+
+# --- after the approval (spec 0022) -------------------------------------------------
+
+def _branch(t):
+    return t.git("rev-parse", "--abbrev-ref", "HEAD").strip()
+
+
+def _approved_branch(t):
+    """The task's branch, whose last reports are of its last change of the application."""
+    main = _branch(t)
+    t.git("checkout", "-qb", "work")
+    t.commit("app/code.py", "approved")
+    t.good_log(head=t.git("rev-parse", "HEAD").strip())
+    return main
+
+
+def _put(path):
+    def damage(t):
+        (t.root / path).parent.mkdir(parents=True, exist_ok=True)
+        t.commit(path, "x")
+    return damage
+
+
+def _hidden_behind_the_merge(t):
+    main = _approved_branch(t)
+    t.commit("app/code.py", "not reviewed")
+    t.git("checkout", "-q", main)
+    t.git("merge", "-q", "--no-ff", "--no-edit", "work")
+
+
+def _in_a_side_branch(t):
+    main = _branch(t)
+    t.git("checkout", "-qb", "side")
+    t.commit("app/code.py", "not reviewed")
+    t.git("checkout", "-q", main)
+    t.git("merge", "-q", "--no-ff", "--no-edit", "side")
+
+
+def _inside_the_merge(t):
+    main = _approved_branch(t)
+    t.git("checkout", "-q", main)
+    t.commit("app/other.py", "theirs")
+    t.git("checkout", "-q", "work")
+    t.git("merge", "-q", "--no-commit", main)
+    t.commit("app/code.py", "not reviewed")
+
+
+def _deleted_test(t):
+    t.commit("tests/test_a.py", "x = 1\n")
+    t.good_log(head=t.git("rev-parse", "HEAD").strip())
+    t.git("rm", "-q", "tests/test_a.py")
+    t.git("commit", "-qm", "delete")
+
+
+def _hidden_new_file(t):
+    t.git("config", "status.showUntrackedFiles", "no")
+    (t.root / "app/new.py").write_text("x")
+
+
+def _fail_without_heading(t):
+    log = t.root / "memory/agent-log.md"
+    t.commit("memory/agent-log.md", log.read_text(encoding="utf-8") + _handoff("auditor", "FAIL"))
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0022")
+@pytest.mark.parametrize("damage, named", [
+    *(pytest.param(_put(path), path, id=path) for path in (
+        "CLAUDE.md", "AGENTS.md", "app/CLAUDE.md", ".github/workflows/deploy.yml", ".github/copilot-instructions.md",
+        "docs/tool.py", "app/prompt.md", ".cursor/rules/x.md")),
+    pytest.param(_hidden_behind_the_merge, "app/code.py", id="behind the merge"),
+    pytest.param(_in_a_side_branch, "app/code.py", id="in a side branch"),
+    pytest.param(_inside_the_merge, "app/code.py", id="inside the merge"),
+    pytest.param(_deleted_test, "tests/test_a.py", id="deleted test"),
+    pytest.param(_hidden_new_file, "app/new.py", id="new file that Git was told to hide"),
+    pytest.param(lambda t: _add_to_log(t, "### 2026-12-31, spec 0001 auditor"), "cannot be read", id="no range"),
+    pytest.param(lambda t: _add_to_log(t, "### Spec 0001, auditor, a1..b2"), "cannot be read", id="capital S"),
+    pytest.param(_fail_without_heading, "two HANDOFF", id="FAIL with no heading")])
+def test_what_changes_after_the_approval_is_named(task, damage, named):
+    damage(task)
+    out = task.close()
+    missing = [line for line in out.stdout.splitlines() if line.startswith("MISSING")]
+    assert out.returncode == 1 and len(missing) == 1 and named in missing[0], out.stdout + out.stderr
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0022")
+def test_a_comment_in_the_front_matter_is_not_part_of_the_value(task):
+    task.spec("M   # medium", "APPROVED (HL-1)   # yesterday")
+    assert task.close().returncode == 0
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0022")
+def test_a_reviewer_is_enough_for_the_rules_and_not_for_the_application(task):
+    def review():
+        log = (task.root / "memory/agent-log.md").read_text(encoding="utf-8")
+        head = task.git("rev-parse", "--short=7", "HEAD").strip()
+        task.commit("memory/agent-log.md", f"{log}### 2026-12-31, spec 0001, reviewer (round 2), {head}..{head}\n\n"
+                    + _handoff("reviewer"))
+    task.commit("CLAUDE.md", "x")
+    assert task.close().returncode == 1
+    review()
+    assert task.close().returncode == 0
+    task.commit("app/code.py", "two")
+    review()
+    assert task.close().returncode == 1
+
+
+@pytest.mark.parametrize("path", ["README.md", "docs/a.md", "docs/a.png", "app/README.md", "TECH-DEBT.md", "specs/0002-y.md",
+                                  ".github/ISSUE_TEMPLATE/bug.yml", "memory/decisions.md", "tests/test_b.py"])
+def test_harmless_changes_after_the_approval_still_close(task, path):
+    _put(path)(task)
+    out = task.close()
+    assert out.returncode == 0, out.stdout
+
+
+def test_a_merge_of_the_main_branch_still_closes(task):
+    """Both sides changed the same file in different places: Git joined them alone."""
+    task.commit("app/long.py", "\n".join(map(str, range(40))))
+    main = _approved_branch(task)
+    task.commit("app/long.py", "ours\n" + "\n".join(map(str, range(40))))
+    task.good_log(head=task.git("rev-parse", "HEAD").strip())
+    task.git("checkout", "-q", main)
+    task.commit("app/long.py", "\n".join(map(str, range(40))) + "\ntheirs")
+    task.git("checkout", "-q", "work")
+    task.git("merge", "-q", "--no-edit", main)
+    out = task.close()
+    assert out.returncode == 0, out.stdout

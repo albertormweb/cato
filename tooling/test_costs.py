@@ -391,3 +391,119 @@ def test_the_specs_of_other_branches_and_the_new_ones_are_the_projects_too(home)
         _line(home.project, f"n{i}", f"20:0{i}", content=_names(text), output_tokens=M) for i, text in enumerate(texts)])
     assert {k: v["answers"] for k, v in home.report("task").items()} == {
         "0001": 3, "0002": 1, "0003": 1, "not attributed": 2}
+
+
+# --- a cost goes to a task only when the record supports it (spec 0023) ---------------
+
+def _spec(home, name, text="a spec"):
+    (home.project / "specs" / name).write_text(text, encoding="utf-8")
+
+
+def _check(home, label, text, mid="k1", run="agent-k"):
+    agent = home.transcripts / "x" / "s1" / "subagents" / f"{run}.jsonl"
+    _write(agent, [{"type": "user", "cwd": str(home.project), "message": {"content": text}},
+                   _line(home.project, mid, "10:30", output_tokens=M)])
+    agent.with_suffix(".meta.json").write_text(json.dumps({"agentType": "reviewer", "description": label}))
+
+
+def _tasks(home):
+    return {k: v["answers"] for k, v in home.report("task").items()}
+
+
+def _session(home, *steps, name="u1"):
+    """(time, what it names or None) for each answer of one session."""
+    _write(home.transcripts / "x" / f"{name}.jsonl", [
+        _line(home.project, f"{name}-{i}", when, content=_names(named) if named else (), output_tokens=M)
+        for i, (when, named) in enumerate(steps)])
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+def test_a_check_of_two_specs_has_a_line_of_its_own(home):
+    _spec(home, "0002-b.md")
+    _check(home, "Audit 0001 and 0002", "Audit specs/0001-a.md and specs/0002-b.md")
+    assert _tasks(home)["0001+0002"] == 1
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+@pytest.mark.parametrize("text", ["Review the release. spec 0001 came before", "See specs/0001-a.md and specs/0002-b.md"])
+def test_a_check_that_only_mentions_specs_is_not_charged_to_one(home, text):
+    _spec(home, "0002-b.md")
+    before = _tasks(home)
+    _check(home, "Review the release", text)
+    after = _tasks(home)
+    assert after["not attributed"] == before["not attributed"] + 1 and after["0001"] == before["0001"]
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+def test_the_label_says_the_spec_that_the_request_names_later(home):
+    _spec(home, "0002-b.md")
+    _check(home, "Review spec 0002", "After specs/0001-a.md, review specs/0002-b.md")
+    assert _tasks(home)["0002"] == 1
+
+
+def test_a_label_about_another_projects_spec_is_not_this_ones(home):
+    _check(home, "Review spec 0001", "In ../library, review specs/0001-other.md")
+    assert _tasks(home) == {"0001": 3, "not attributed": 2}
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+def test_the_work_between_two_tasks_is_not_charged_to_the_one_that_ended(home):
+    _spec(home, "0002-b.md")
+    one, two = "specs/0001-a.md", "specs/0002-b.md"
+    _session(home, ("11:00", one), ("11:05", None), ("11:10", one), ("11:15", None), ("11:20", two), ("11:25", None))
+    assert _tasks(home) == {"0001": 5, "0002": 2, "not attributed": 3}
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+def test_an_old_mention_does_not_hold(home):
+    one = "specs/0001-a.md"
+    _session(home, ("11:00", one), ("11:30", None), ("12:01", one), ("12:30", None), ("13:02", None))
+    # 11:00 and 11:30 sit between two mentions 61 minutes apart; 13:02 is 61 minutes after the last one.
+    assert _tasks(home) == {"0001": 5, "not attributed": 4}
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+def test_the_folder_before_a_bare_number_tells_whose_it_is(home, tmp_path):
+    for folder in (home.project, tmp_path / "library"):
+        (folder / "specs").mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
+    _session(home, ("11:00", "../library/specs/0001*.md"), ("11:01", None))
+    assert _tasks(home) == {"0001": 3, "not attributed": 3}
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+def test_a_spec_with_an_accent_in_its_name_is_the_projects(home):
+    _spec(home, "0003-añadir.md")
+    subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs", shell=True, cwd=home.project, check=True)
+    _session(home, ("11:00", "specs/0003-añadir.md"), ("11:01", None))
+    assert _tasks(home).get("0003") == 2
+
+
+def _sql(home, text):
+    db = sqlite3.connect(home.store)
+    with db:
+        rows = db.execute(text).fetchall()
+    db.close()
+    return rows
+
+
+@pytest.mark.xfail(strict=True, reason="spec 0023")
+def test_what_was_saved_with_the_old_rule_is_corrected_while_its_transcript_exists(home):
+    total = home.report("project")
+    _sql(home, "UPDATE answers SET spec = '0009'")
+    assert _tasks(home) == {"0001": 3, "not attributed": 1}
+    assert home.report("project") == total
+
+
+def test_what_was_saved_keeps_its_task_when_the_transcript_is_gone(home):
+    before = home.report("task")
+    shutil.rmtree(home.transcripts)
+    assert home.report("task") == before
+
+
+def test_the_format_of_the_store_is_the_one_of_0_13_0(home):
+    home.run()
+    columns = [row[1] for row in _sql(home, "PRAGMA table_info(answers)")]
+    assert columns == ["id", "folder", "run", "agent", "spec", "spec_folder", "model", "speed", "at", "input",
+                       "cache_write_5m", "cache_write_1h", "cache_read", "output"]
+    assert _sql(home, "PRAGMA user_version") == [(1,)]
