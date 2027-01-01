@@ -21,6 +21,7 @@ import re
 import sqlite3
 import statistics
 import sys
+import unicodedata
 from contextlib import closing
 from datetime import datetime
 from functools import lru_cache
@@ -45,6 +46,7 @@ MEASURED = ("project", "month", "agent", "run")  # the other groupings rest on a
 SPEC = re.compile(r"([^\s\"'`()<>=,;:]*/)?\bspecs?(?:/| )(\d{4})\b(-[\w.-]*?\.md\b)?", re.I)
 SPEC_FILE = re.compile(r"(?:^|/)specs/(\d{4}-[^/]+\.md)$")
 SCHEMA = 1
+HOLDS = 60  # minutes that a mention of a spec holds in the main session (spec 0023, where it was measured)
 
 
 def owner(folder: str | None, projects: list[Path]) -> Path | None:
@@ -57,6 +59,11 @@ def owner(folder: str | None, projects: list[Path]) -> Path | None:
     return max(inside, key=lambda p: len(p.parts), default=None)
 
 
+def plain(text: str) -> str:
+    """An accent can be written in two ways; macOS and Git do not always choose the same."""
+    return unicodedata.normalize("NFC", text)
+
+
 @lru_cache(maxsize=None)
 def repository(folder: Path) -> tuple[str | None, frozenset[str]]:
     """(its Git folder, the names of the specs that it has or had in any branch). A worktree that no longer
@@ -65,48 +72,79 @@ def repository(folder: Path) -> tuple[str | None, frozenset[str]]:
         folder = folder.parent
     git = git_out(folder, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if git is None:
-        return None, frozenset(p.name for p in folder.glob("specs/[0-9][0-9][0-9][0-9]-*.md"))
+        return None, frozenset(plain(p.name) for p in folder.glob("specs/[0-9][0-9][0-9][0-9]-*.md"))
     where = ":(top,glob)**/specs/*.md"
     names = "\n".join(filter(None, (
-        git_out(folder, "log", "--all", "--no-renames", "--name-only", "--format=", "--", where),
-        git_out(folder, "ls-files", "--full-name", "--cached", "--others", "--exclude-standard", "--", where))))
-    return git.strip(), frozenset(m[1] for m in map(SPEC_FILE.search, names.splitlines()) if m)
+        git_out(folder, "-c", "core.quotepath=off", "log", "--all", "--no-renames", "--name-only", "--format=", "--", where),
+        git_out(folder, "-c", "core.quotepath=off", "ls-files", "--full-name", "--cached", "--others", "--exclude-standard", "--", where))))
+    return git.strip(), frozenset(m[1] for m in map(SPEC_FILE.search, plain(names).splitlines()) if m)
+
+
+def is_elsewhere(path: str | None, folder: str) -> bool:
+    """Whether the path written before `specs/` leads to another project."""
+    if not path:
+        return False
+    there, here = Path(folder, path).resolve(), Path(folder).resolve()
+    if there == here or there in here.parents or here in there.parents:
+        return False
+    git = repository(here)[0]
+    return git is None or repository(there)[0] != git
 
 
 class Named:
     """The specs that a session names. A number means nothing in another project, and a session often works on
     the spec of another project without changing folder: the name of the file tells them apart. A number alone
-    is taken as the last file that was named with it."""
+    counts only if the session named the file of this project with that number, and not another one's since."""
 
     def __init__(self) -> None:
-        self.foreign: dict[tuple[str, str], bool] = {}
+        self.ours: dict[tuple[str, str], bool] = {}
 
-    def is_foreign(self, path: str | None, name: str, folder: str) -> bool:
-        git, own = repository(Path(folder))
-        if own:
-            return name not in own
-        if not path:
-            return False
-        there = Path(folder, path).resolve()
-        here = Path(folder).resolve()
-        if there == here or there in here.parents or here in there.parents:
-            return False
-        return git is None or repository(there)[0] != git
-
-    def read(self, text: str, folder: str) -> list[str | None]:
-        """The number of each spec named, in order; None for one that is not this project's."""
-        found = [m.groups() for m in SPEC.finditer(text)]
-        for path, number, rest in found:
+    def read(self, text: str, folder: str) -> list[tuple[str, bool | None]]:
+        """(number, whether it is this project's) for each spec named, in order; None if nothing tells."""
+        own = repository(Path(folder))[1]
+        place = project_of(folder)
+        found = []
+        for path, number, rest in (m.groups() for m in SPEC.finditer(plain(text))):
             if rest:
-                self.foreign[folder, number] = self.is_foreign(path, number + rest, folder)
-        out: list[str | None] = []
-        for path, number, rest in found:
-            other = self.is_foreign(path, number + rest, folder) if rest else self.foreign.get((folder, number))
-            if other is None:
-                own = repository(Path(folder))[1]
-                other = bool(own) and not any(name.startswith(number) for name in own)
-            out.append(None if other else number)
-        return out
+                ours = number + rest in own if own else not is_elsewhere(path, folder)
+                self.ours[place, number] = ours
+            else:
+                ours = False if is_elsewhere(path, folder) else None
+            found.append((number, ours))
+        return [(number, self.ours.get((place, number)) if ours is None else ours) for number, ours in found]
+
+
+def project_of(folder: str) -> str:
+    """The same for a project and its worktrees, whatever projects were asked for."""
+    return repository(Path(folder))[0] or folder
+
+
+def spec_of_check(label: object, named: list[tuple[str, bool | None]], folder: str) -> str | None:
+    """The spec of a subagent: the numbers in the short label that it was started with ("0034+0035" if there are
+    several); without them, the only spec file that its task names. Otherwise, nobody knows."""
+    have = {name[:4] for name in repository(Path(folder))[1]}
+    foreign = {number for number, ours in named if ours is False}
+    labelled = [n for n in dict.fromkeys(re.findall(r"\b\d{4}\b", str(label or ""))) if n in have - foreign]
+    if labelled:
+        return "+".join(labelled)
+    files = {number for number, ours in named if ours}
+    return files.pop() if len(files) == 1 and not foreign else None
+
+
+def spec_at(mentions: list[tuple[str | None, str, str | None]], index: int, at: str | None) -> str | None:
+    """The spec of an answer of the main session: the one named before it, if the next one named is the same and
+    came within the time that a mention holds. Between two tasks, nobody knows whose the work is."""
+    if index < 0:
+        return None
+    number, folder, since = mentions[index]
+    until = at
+    if index + 1 < len(mentions):
+        following, where, until = mentions[index + 1]
+        if (following, project_of(where)) != (number, project_of(folder)):
+            return None
+    if not since or not until:
+        return None
+    return number if (moment(until) - moment(since)).total_seconds() <= HOLDS * 60 else None
 
 
 def text_of(content: object) -> str:
@@ -116,23 +154,23 @@ def text_of(content: object) -> str:
         if isinstance(content, list) else ""
 
 
-def read_transcript(path: Path, is_main: bool, projects: list[Path]) -> tuple[list[dict], list[tuple], int, int]:
+def read_transcript(path: Path, is_main: bool, label: object, projects: list[Path]) -> tuple[list[dict], list[tuple], int, int]:
     """(one row per answer, the questions to the human, lines that could not be read, answers elsewhere).
 
     An answer keeps the folder where it was given: a session can move from one project to another. One given
     outside the projects asked for is only counted as "elsewhere".
 
-    An answer takes several lines with the same id and its usage repeated. In the main session it goes to the
-    last spec named in a tool call up to then, with the folder where it was named, because the number means
-    nothing in another project; in a subagent, to the first one that its task names. While what was named is
-    another project's spec, the answers are not attributed."""
+    An answer takes several lines with the same id and its usage repeated. The specs named in the tool calls of
+    the main session say whose its answers are (`spec_at`); in a subagent, its label and its task (`spec_of_check`).
+    The spec is saved with the folder where it was named, because the number means nothing in another project."""
     names = Named()
     rows: dict[str, dict] = {}
     asked: dict[str, tuple[str, str]] = {}
     waits: list[tuple] = []
     seen: dict[str, bool] = {}
-    spec: str | None = None
-    spec_folder: str | None = None
+    mentions: list[tuple[str | None, str, str | None]] = []  # (number, folder, date) of each call that names one
+    last: dict[str, int] = {}  # the mention before each answer
+    spec = spec_folder = None  # of a subagent
     first = True
     bad = 0
     with path.open(encoding="utf-8", errors="replace") as lines:
@@ -153,8 +191,7 @@ def read_transcript(path: Path, is_main: bool, projects: list[Path]) -> tuple[li
             blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
             if entry.get("type") == "user":
                 if first and not is_main:
-                    named = names.read(text_of(content), folder)
-                    spec, spec_folder = (named[0], folder) if named else (None, None)
+                    spec, spec_folder = spec_of_check(label, names.read(text_of(content), folder), folder), folder
                 first = False
                 for block in blocks:
                     question = asked.pop(str(block.get("tool_use_id")), None)
@@ -165,9 +202,10 @@ def read_transcript(path: Path, is_main: bool, projects: list[Path]) -> tuple[li
             for block in blocks:
                 if block.get("type") != "tool_use":
                     continue
-                named = names.read(json.dumps(block.get("input")).replace("\\n", " "), folder) if is_main else []
+                named = names.read(json.dumps(block.get("input"), ensure_ascii=False).replace("\\n", " "),
+                                   folder) if is_main else []
                 if named:
-                    spec, spec_folder = named[-1], folder
+                    mentions.append((named[-1][0] if named[-1][1] else None, folder, at))
                 if block.get("name") == "AskUserQuestion" and at and seen[folder]:
                     asked[str(block.get("id"))] = (folder, at)
             usage = message.get("usage")
@@ -185,6 +223,11 @@ def read_transcript(path: Path, is_main: bool, projects: list[Path]) -> tuple[li
                 row.update(at=before["at"], folder=before["folder"])
                 row.update({k: max(row[k], before[k]) for k in KINDS})
             rows[row["id"]] = row
+            last[row["id"]] = len(mentions) - 1
+    if is_main:
+        for row in rows.values():
+            row["spec"] = spec_at(mentions, last[row["id"]], row["at"])
+            row["spec_folder"] = mentions[last[row["id"]]][1] if row["spec"] else None
     # Claude Code writes its own notices as answers without tokens.
     counted = [r for r in rows.values() if any(r[k] for k in KINDS)]
     here = [r for r in counted if seen[r["folder"]]]
@@ -214,20 +257,22 @@ def open_store(path: Path) -> sqlite3.Connection:
 
 
 def save(store: sqlite3.Connection, transcripts: Path, projects: list[Path]) -> list[str]:
-    """Save what is new. An answer that was already saved only changes if its count grew. Returns what the
-    human has to know: what could not be read and what was left out."""
+    """Save what is new. An answer that was already saved changes only if its count grew or, while its own
+    transcript exists, if it is now known to be of another spec. Returns what the human has to know: what could not be read and what was left out."""
     notes: list[str] = []
     unreadable = elsewhere = 0
     for path in sorted(transcripts.glob("*/**/*.jsonl")):
         is_main = len(path.relative_to(transcripts).parts) == 2
-        agent = "main"
+        agent, label = "main", None
         if not is_main:
             try:
-                agent = json.loads(path.with_suffix(".meta.json").read_text(encoding="utf-8"))["agentType"]
+                meta = json.loads(path.with_suffix(".meta.json").read_text(encoding="utf-8"))
+                agent, label = meta["agentType"], meta.get("description")
             except (OSError, ValueError, KeyError, TypeError):
                 agent = "unknown agent"
         try:
-            rows, waits, bad, outside = read_transcript(path, is_main, projects)
+            rows, waits, bad, outside = read_transcript(path, is_main, label, projects)
+            rows = [{**r, "run": path.stem, "agent": str(agent)} for r in rows]
             with store:
                 store.executemany(
                     "INSERT INTO answers VALUES (:id, :folder, :run, :agent, :spec, :spec_folder, :model, :speed, "
@@ -235,7 +280,10 @@ def save(store: sqlite3.Connection, transcripts: Path, projects: list[Path]) -> 
                     "SET input = excluded.input, cache_write_5m = excluded.cache_write_5m, "
                     "cache_write_1h = excluded.cache_write_1h, cache_read = excluded.cache_read, "
                     "output = excluded.output WHERE excluded.output > output",
-                    [{**r, "run": path.stem, "agent": str(agent)} for r in rows])
+                    rows)
+                store.executemany(
+                    "UPDATE answers SET spec = :spec, spec_folder = :spec_folder WHERE id = :id AND run = :run "
+                    "AND (spec IS NOT :spec OR spec_folder IS NOT :spec_folder)", rows)
                 store.executemany("INSERT OR IGNORE INTO questions VALUES (?, ?, ?, ?)", waits)
         except (OSError, AttributeError, TypeError, ValueError, OverflowError, sqlite3.InterfaceError,
                 sqlite3.ProgrammingError) as exc:
@@ -309,7 +357,11 @@ def namer(by: str, projects: list[Path], rows: list[dict]):
         return lambda r: order.get(r["run"], "main session")
     if by == "size":
         sizes = {str(p): spec_sizes(p) for p in projects}
-        return lambda r: sizes[r["project"]].get(r["spec"], "unknown") if r["spec"] else "not attributed"
+
+        def size(r):
+            found = {sizes[r["project"]].get(number, "unknown") for number in (r["spec"] or "").split("+")}
+            return "not attributed" if not r["spec"] else found.pop() if len(found) == 1 else "several"
+        return size
     history = {str(p): versions(p) for p in projects}
 
     def version(r):
@@ -384,9 +436,12 @@ def render(data: dict) -> str:
                 "subscription pays.",
             f"Answers from {(data['first'] or 'none')[:10]} to {(data['last'] or 'none')[:10]}. Before that, unknown."]
     if "estimated" in basis:
-        out.append({"task": "Estimated: each answer of the main session goes to the last spec that it named.",
-                    "size": "Estimated: each answer of the main session goes to the last spec that it named.",
+        named = ("Estimated, from the specs that the sessions name. Not attributed: nothing tells whose it was, such as the "
+                 "work between two tasks.")
+        out.append({"task": named, "size": named,
                     "cato": "Estimated: by the date when each version entered the project's history."}[data["by"]])
+    if timed:
+        out.append("Each check is measured; the spec in its name is the one that its label or its task says.")
     if data["without_price"]:
         count = sum(r["answers_without_price"] for r in data["rows"])
         out.append(f"Without a price, so not in the total: {count} answers of {', '.join(data['without_price'])}.")

@@ -459,9 +459,7 @@ check every human answer, not only the visible goal (same lesson as C2).
 - An answer saved while it was being written keeps the spec it had then: at most the one in progress in each session.
 - Asked for a worktree alone, answers whose spec was named in the main folder come out as "not attributed". Ask for the project.
 - The folder has to be written with the same capitals, and the history of a project that was moved or renamed cannot be asked for.
-- (reviewer, round 4) A committed spec whose file name has an accent or an ñ loses its task: its cost comes out as "not attributed". None of the 107 real names has one.
-- A spec named by its number without the file's name is taken as this project's, even with the path of another project before it. The second audit (medium)
-  measured about 7% of Cato's cost on the wrong task, the worst 0001 (64% of its cost), 0005 (61%) and 0017 (37%), and three checks. None in the other five projects. Accepted in HL-58.
+- The cost on the wrong task, accepted in HL-58, and the names with an accent: corrected in 0.13.2 (spec 0023), with what is left measured there.
 - (auditor, round 2) A check that was resumed shows as one, with the time between its rounds: 24 of 348.
 - A text of tens of thousands of characters without a space or a quote takes seconds to read. No real transcript has one.
 - A folder that cannot be examined leaves out its whole transcript, not only the task. It is said.

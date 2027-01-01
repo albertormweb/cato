@@ -28,6 +28,18 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## 0.13.2 — 2027-01-01
+
+Nothing changes in projects, except the version number. Spec 0023, HL-62.
+
+`tooling/costs.py` splits the cost by task only where the record supports it, and leaves the rest as "not attributed". In the author's history, of the cost that has
+a reference, the part on the wrong task goes from 3.8% to 0.2% in the checks and from 41% to 3.5% in the main session, and the part of the main session that has a task goes from 79% to 39%. The totals are the same. The figures, the
+references and what they do not show: `benchmarks/results/2027-01-01-cost-attribution.md`.
+
+- A check of several specs has a line of its own, such as `0034+0035`.
+- A spec whose file name has an accent is no longer lost.
+- `~/.cato/usage.db` keeps its format and every answer. The task of the saved ones is corrected while their transcripts exist. Make a copy first if you want to compare.
+
 ## 0.13.1 — 2027-01-01
 
 Two files change in projects: `tooling/check.py` and `.claude/flow.md` (section 5). Spec 0022, HL-62.

@@ -187,10 +187,16 @@ python3 tooling/costs.py ../my-project --by task   # or month, agent, run, size,
   month: Claude Code deletes the transcripts after 30 days by default. Nothing runs by itself, and nothing leaves the computer. To delete the history, delete the file.
 - The cost is the list price of the API (table with its date in `costs.py`): not what a subscription pays. Not included: fast mode and models that are not in the
   table, which are counted apart, and the surcharge for processing only in the United States.
-- `project`, `month`, `agent` and `run` (each check by a subagent, with its minutes) are measured. By `task` and `size`, each answer of the main session goes to the last spec
-  that it named, and by `cato`, to the version in the project's history on that date: estimates.
-- The task of a check is the first spec that its request names. A spec of another project, known by its file name, leaves the answers as "not attributed"; one named only by its
-  number is taken as this project's if it has that number.
+- `project`, `month`, `agent` and `run` (each check by a subagent, with its minutes) are measured. The split by `task` and `size` is an estimate, and by `cato` too: the version in
+  the project's history on that date.
+- A check goes to the specs whose numbers are in the short label that the subagent was started with ("Review spec 0016"). Several have a line of their own, `0034+0035`. Without
+  a number there, it goes to the spec whose file its task names, if it is only one. So write the number in the label.
+- An answer of the main session goes to a spec only between two mentions of it in the tool calls, at most an hour apart, or up to an hour after the last mention of the session. The rest is "not attributed":
+  between two tasks nothing says whose the work is.
+- A number alone, such as `spec 0007`, counts once the session has named the file of this project's spec. That of another project, known by its file or its folder, does not count.
+- In the author's projects, of the cost that could be compared with a reference, this leaves 0.2% of the checks' on the wrong task, and 3.5% of the main session's, whose reference is approximate; 61% of the main session has no
+  task. Before 0.13.2 it was 3.8% and 41% (`benchmarks/results/2027-01-01-cost-attribution.md`). Do not read the cost of one task as exact: it is the part that could be tied to it.
+- What was saved by an earlier version takes the new split when `costs.py` runs, while Claude Code keeps its transcript. Afterwards it stays as it was. No answer or token changes.
 - An answer counts for the project whose folder, worktrees inside it included, Claude Code was in. Those of the same sessions in other folders are left out, and
   their number is said. The folder is what is saved, so what you ask for once does not change later reports.
 - The minutes between a question and its answer are not the time that the human spent on it.
