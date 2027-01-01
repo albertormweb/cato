@@ -1600,3 +1600,19 @@ summary: CHECK PASS, 743 tests collected; test_documents 36 passed. Round 2's M1
 artifacts: [<worktree>/CHANGELOG.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <scratch>/r3.T8L3/t.sh, <scratch>/r3.T8L3/u.sh]
 next_action: Log this HANDOFF. Correct M1 in CHANGELOG.md (copy `.env` first, here and in every other clone, and put it back), and L1 in the same lines. Correct L2 and L3 or copy them to TECH-DEBT.md under 0025, unaccepted. Then send it to the reviewer for round 4, the last one that HL-70 allows.
 ```
+
+### 2027-01-01, spec 0025, reviewer (round 4), abcc410..4dde4ed
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=4
+summary: CHECK PASS, 744 tests collected; test_documents 37 passed, and five wrong versions of the guide and setup.sh all fail. Round 3's M1 is corrected, checked on invented projects.
+  Low: the guide's way out with a staged change, a pull conflict when the other clone committed the ledger, one fixed name for the copy, and the restore that the spec names is no longer tested.
+  One command of mine matched the ledger with a wildcard and was denied; I did not retry it.
+artifacts: [<worktree>/docs/FIRST-PROJECT.md, <worktree>/CHANGELOG.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <scratch>/r4.TEfA, <scratch>/r4b.lN2F, <scratch>/mut.s9SY]
+next_action: Log this HANDOFF. Copy L1 to L4 to TECH-DEBT.md under 0025, unaccepted, and list them in the closing message. Then run the auditor on abcc410..HEAD. Correcting L1 to L3 changes steps that users follow, so it would need another review, which HL-70 does not cover.
+```

@@ -485,6 +485,10 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
 ## Spec 0025: installer (reviewer, older than the change, unaccepted)
 
 - `setup.sh` removes a `.gitignore` line `.claude/`, but not `.claude/*`, nor the same line with a CRLF ending. Then the rules of Cato are not committed, and it does not say so. `docs/ADOPT.md` says that it removes a line that ignores all of `.claude/`.
+- From the reviewer's round 4, in `docs/FIRST-PROJECT.md`, "What it records of what you write": the way out when Git refuses does not work if the change is staged
+  (`git checkout HEAD -- <file>` should; not run); nothing is said about the conflict of `git pull` when the other computer had committed its own changes to the ledger, and resolving it with `git add`
+  puts the file back in Git; and the copy has one fixed name, so repeating the `cp` line on an old branch overwrites the good copy.
+- The spec says that the copy brings the ledger back after visiting a branch that had it. `tooling/test_documents.py` only checks that the file disappears; the reviewer restored it by hand.
 
 ## Spec 0024: documents (reviewer and auditor, low, unaccepted)
 
