@@ -1413,3 +1413,18 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/costs.py, <worktree>/tooling/test_costs.py, <scratch>/rev23c.96ss/tooling/test_probe.py, <scratch>/rev23c.96ss/tooling/test_probe2.py, <scratch>/rev23c.96ss/mut.py]
 next_action: Log this HANDOFF. HL-64 authorised only this third round, so ask the human whether to fix both findings and run another review, or accept them and record them in TECH-DEBT.md; cite the new ledger entry.
 ```
+
+### 2027-01-01, spec 0023, reviewer (round 4), c1bce7e..8c4cacf
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: CHECK PASS at 8c4cacf; since 9206520 only documents and the log changed. The two low product defects remain, accepted by the human in HL-65 and described correctly in tooling/README.md and TECH-DEBT.md, so they do not block. No new findings.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/README.md, <worktree>/TECH-DEBT.md, <worktree>/memory/agent-log.md, <worktree>/tooling/costs.py, <scratch>/rev23c.96ss/check4.txt]
+next_action: Log this HANDOFF for c1bce7e..8c4cacf, run `python tooling/human_ledger.py verify`, and launch the auditor with the spec, the range, the data, memory/decisions.md, the human ledger (HL-62, HL-64, HL-65) and the text-only and test-only findings of round 1.
+```
