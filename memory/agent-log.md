@@ -1316,3 +1316,19 @@ Six low findings, the clearest being files without an extension in docs/ (Makefi
 artifacts: [tooling/check.py, tooling/test_close.py, tooling/README.md, <scratch>/rev.kStb/zz.py]
 next_action: Fix M1 with a test that fails on the current code, copy the low findings left uncorrected to TECH-DEBT.md under 0022, and send it back to the reviewer.
 ```
+
+### 2027-01-01, spec 0022, reviewer (round 2), 23ac97f..e170eec
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=4
+summary: CHECK PASS (677 passed, 11 xfail). M1 is corrected and its test fails on ac54664; every row of the spec's table fails on 0.13.0 and passes now.
+  Low: signed commits with log.showSignature=true still hide changed code from --close; `.claude/skills/test/` counts as a test; a test renamed inside tests/ is only listed; two branches have no test.
+  Not verified: Git older than 2.35, Windows, the six low findings of round 1 one by one (the log has only their HANDOFF).
+artifacts: [<worktree>/tooling/check.py, <worktree>/tooling/test_close.py, <scratch>/rev22b.WCVY/mut.sh, <scratch>/rev22b.WCVY/d/tooling/test_probe.py]
+next_action: Log this HANDOFF, copy the 4 low findings to TECH-DEBT.md under spec 0022 (unaccepted), and launch the auditor. If you correct any in code first (finding 1 is the most useful), send that change back to the reviewer before the auditor.
+```

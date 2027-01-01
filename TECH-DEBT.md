@@ -88,6 +88,8 @@ Corrected in 0.13.1 (spec 0022), except what `tooling/README.md` lists under "Wh
 ### Spec 0022, low findings (reviewer, unaccepted)
 
 - A dated note in the log that names the spec, such as `### 2026-12-31, note about spec 0001`, is taken as a report that cannot be read, and blocks the closing. It errs on the safe side.
+- (round 2) A test renamed to another name inside `tests/` that the test command does not collect, such as `tests/old_a.py`, is listed with both names and does not block.
+- No test covers the fallback for a Git older than 2.35, where every change counts.
 
 ### Spec 0018, low findings (reviewer, unaccepted)
 

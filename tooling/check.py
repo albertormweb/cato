@@ -401,7 +401,7 @@ def kind(path: str) -> str:
     file = PurePosixPath(path)
     top, name, suffix = file.parts[0], file.name.lower(), file.suffix.lower()
     if top == ".claude":
-        return "test" if TEST_FILE.search(path) else "application"
+        return "application"
     if name in ORDERS:
         return "orders"
     if top == ".github":
@@ -432,7 +432,7 @@ def changed_since(root: Path, head: str) -> tuple[set[str], set[str], bool] | No
     differ = split(git_out(root, "diff", *names, head, "HEAD", "--", "."))
     if git_out(root, "merge-base", "--is-ancestor", head, "HEAD") is None:
         return differ, set(), False
-    ours = git_out(root, "log", "--ancestry-path", "--remerge-diff", "--format=", *names, f"{head}..HEAD", "--", ".")
+    ours = git_out(root, "log", "--no-show-signature", "--ancestry-path", "--remerge-diff", "--format=", *names, f"{head}..HEAD", "--", ".")
     # Git cannot tell in a merge of three or more branches, nor in any before 2.35: then everything counts.
     several = git_out(root, "rev-list", "--min-parents=3", "--count", f"{head}..HEAD") != "0\n"
     brought = set() if ours is None or several else differ - split(ours)

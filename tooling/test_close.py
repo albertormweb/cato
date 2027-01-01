@@ -464,7 +464,7 @@ def _fail_without_heading(t):
 
 @pytest.mark.parametrize("damage, named", [
     *(pytest.param(_put(path), path, id=path) for path in (
-        "CLAUDE.md", "AGENTS.md", "app/CLAUDE.md", ".github/workflows/deploy.yml", ".github/copilot-instructions.md",
+        "CLAUDE.md", "AGENTS.md", "app/CLAUDE.md", ".claude/skills/test/SKILL.md", ".github/workflows/deploy.yml", ".github/copilot-instructions.md",
         "docs/tool.py", "docs/Makefile", "app/prompt.md", ".cursor/rules/x.md")),
     pytest.param(_hidden_behind_the_merge, "app/code.py", id="behind the merge"),
     pytest.param(_in_a_side_branch, "app/code.py", id="in a side branch"),
@@ -608,6 +608,33 @@ def test_a_merge_of_three_branches_cannot_hide_a_change(task):
     task.git("commit", "-qa", "--amend", "--no-edit")
     out = task.close()
     assert out.returncode == 1 and "app/code.py" in out.stdout, out.stdout
+
+
+def test_the_signatures_that_git_shows_do_not_hide_a_change(task):
+    task.git("config", "log.showSignature", "true")
+    gpg = task.root / ".git" / "gpg.sh"
+    gpg.write_text("#!/bin/sh\necho 'gpg: no public key' >&2\nexit 1\n")
+    gpg.chmod(0o755)
+    task.git("config", "gpg.program", str(gpg))
+    _put("CLAUDE.md")(task)
+    tree, parent = (task.git("rev-parse", name).strip() for name in ("HEAD^{tree}", "HEAD^"))
+    signed = (f"tree {tree}\nparent {parent}\nauthor t <t@t> 1 +0000\ncommitter t <t@t> 1 +0000\n"
+              "gpgsig -----BEGIN PGP SIGNATURE-----\n \n x\n -----END PGP SIGNATURE-----\n\nsigned\n")
+    made = subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"], cwd=task.root, input=signed,
+                          capture_output=True, text=True, check=True).stdout.strip()
+    task.git("reset", "-q", "--hard", made)
+    out = task.close()
+    assert out.returncode == 1 and "CLAUDE.md" in out.stdout, out.stdout
+
+
+def test_orders_that_changed_are_named_when_the_approved_commit_is_not_there(task):
+    main = _approved_branch(task)
+    task.git("checkout", "-q", main)
+    task.git("merge", "-q", "--squash", "work")
+    task.git("commit", "-qm", "squash")
+    _put("CLAUDE.md")(task)
+    out = task.close()
+    assert out.returncode == 1 and "does not contain" in out.stdout and "CLAUDE.md" in out.stdout, out.stdout
 
 
 def test_a_comment_alone_is_not_an_acceptance(task):
