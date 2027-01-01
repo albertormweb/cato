@@ -1428,3 +1428,18 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/README.md, <worktree>/TECH-DEBT.md, <worktree>/memory/agent-log.md, <worktree>/tooling/costs.py, <scratch>/rev23c.96ss/check4.txt]
 next_action: Log this HANDOFF for c1bce7e..8c4cacf, run `python tooling/human_ledger.py verify`, and launch the auditor with the spec, the range, the data, memory/decisions.md, the human ledger (HL-62, HL-64, HL-65) and the text-only and test-only findings of round 1.
 ```
+
+### 2027-01-01, spec 0023, auditor, c1bce7e..c436bc3
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=0
+summary: APPROVE. On the real store, wrong cost in the checks falls to 0.2% and in the main session from 34% to 2.5% by my own reference; 9,263 answers and the total are unchanged. Suite passes in a clean clone; the 7 earlier findings are corrected.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/costs.py, <worktree>/tooling/test_costs.py, <worktree>/benchmarks/results/2027-01-01-cost-attribution.md, <scratch>/audit23.ociy]
+next_action: Append this HANDOFF to memory/agent-log.md, commit, run `python tooling/human_ledger.py verify` and then `python tooling/check.py --close 0023`.
+```
