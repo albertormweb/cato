@@ -1459,3 +1459,19 @@ summary: CHECK PASS (734 tests); the figures and commands of EVIDENCE.md hold on
 artifacts: [<worktree>/README.md, <worktree>/docs/EVIDENCE.md, <worktree>/tooling/test_documents.py, <worktree>/benchmarks/results/2026-12-16-v0.7-lite-heldout-c2.md, <worktree>/benchmarks/results/2026-12-16-v0.7-lite-heldout-c2-raw.jsonl]
 next_action: Fix M1 by stating C2's registered results (2/3 and 1/3) beside the corrected ones, and send it back to the reviewer. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
 ```
+
+### 2027-01-01, spec 0024, reviewer (round 2), 4b883a6..da1c326
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=2
+summary: CHECK PASS (734 tests); round 1's blocker is corrected, C1-C3 figures match the results files, and the commands of EVIDENCE.md and the README work on a clean public clone (--apply only in the test).
+  Blocking: 0.5's other benchmark (1/6 CATO, 0/6 plain) is in neither README nor VALIDATION.md, the diff deletes "tasks not used to design it", and README says "All of it" is in VALIDATION.md.
+  Low: run outcomes told for the technical task but not for the draw or 0.5; `python` left in four documents, missing on macOS.
+artifacts: [<worktree>/README.md, <worktree>/docs/VALIDATION.md, <worktree>/docs/EVIDENCE.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/benchmarks/results/2026-12-16-v0.5-lite.md, <worktree>/benchmarks/results/2026-12-16-v0.4-heldout-b6.md, <worktree>/benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3.md, <scratch>/rev24.49ev]
+next_action: Log this HANDOFF. This is the second reviewer FAIL, the limit in config.md: ask the human whether to correct M1 and run a third review, or accept it, and cite the ledger entry. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
+```
