@@ -44,9 +44,10 @@ The rules are in `.claude/flow.md` and `.claude/rules-hard.md`. Other agent host
 **Yes**, if you delegate whole tasks to Claude Code in a project that matters, and want to decide what gets built without reading
 every line.
 
-**No**, if you want quick prototypes or small edits, or cannot stop to answer questions. CATO is slower: about twice the time in the
-one benchmark that noted it. In the author's projects, `reviewer` and `auditor` were about a third of the cost, and a large task has
-taken up to six rounds of review.
+**No**, if you want quick prototypes or small edits, or cannot stop to answer questions. CATO is slower and costs more: in the benchmarks
+it took about 2 to 5 times as long as plain Claude Code, without counting the time a person takes to answer, and the task where it did
+better was the slowest. In the author's projects, `reviewer` and `auditor` were about a third of the cost, and a large task has taken up to six
+rounds of review.
 
 ## Install
 
@@ -109,7 +110,8 @@ attributed": more than half of the main session in the author's projects (`bench
 ## Results
 
 This is **Cato-lite 0.13.3**, and **no benchmark has been run with this version**. These are from December 2026, with earlier ones,
-against plain Claude Code with the same project instructions. The pass criteria were written before the runs.
+against plain Claude Code with the same project instructions. The pass criteria were written before the
+runs, and the 0.5 rows are compared with plain runs that other rows or versions had already used.
 
 | Task | CATO version | Plain Claude Code | With CATO |
 |---|---|---|---|
@@ -126,15 +128,16 @@ against plain Claude Code with the same project instructions. The pass criteria 
   approved their specs. Five stopped at the limit of reviews, and in two the environment blocked the edits.
 - **Review**: in the technical task, all three plain versions could freeze the whole site. With CATO the reviewer caught that each time.
 
-In daily use in the author's projects, the reviewer has found real defects with every test passing. Every benchmark, run
-by run, and its limits: `docs/VALIDATION.md`. What you can check yourself from this repository: `docs/EVIDENCE.md`.
+In daily use in the author's projects, the reviewer has found real defects with every test passing. Every benchmark, with its
+times and limits: `docs/VALIDATION.md`. What you can check yourself from this repository: `docs/EVIDENCE.md`.
 
 ## Limits
 
 - Few runs, in projects of one person, who also wrote the criteria and played the human. **Nobody else has reported using it yet.**
 - The rules are instructions, and a model can ignore them. The hooks and the ledger stop mistakes, not someone who wants to get
   around them (`tooling/README.md`).
-- What the same work costs without CATO is not known.
+- What the same work costs without this version is not known. Version 0.4, with more agents, used at least four times the tokens of plain Claude
+  Code (`docs/VALIDATION.md`).
 - The hooks only work in Claude Code.
 
 ## Take part in the pilot

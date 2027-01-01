@@ -479,6 +479,7 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
 
 - No test compares the results table of the README with the raw figures in `benchmarks/results/`.
 - The rules in `.claude/` still write `python tooling/...`, which a Mac without more does not have. Agents find `python3`; changing them needs approval.
+- The question of `setup.sh` about the test command gives `python -m pytest -q` as its example, for the same reason.
 
 ## Spec 0020: `projects.py` (low, unaccepted)
 

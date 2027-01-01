@@ -26,12 +26,12 @@ Base Claude Code against Cato-lite on the same task, oracle registered before
 the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
 `benchmarks/results/`. Those of C1 are only on branch `v0.6-lite`, in the same folders.
 
-"Base" is plain Claude Code. Held-out tasks had not been used to design the version under test.
+"Base" is plain Claude Code. The base runs of 0.5 are not new: those of A3 and B6 are the ones of 0.4, and those of C1 the ones of 0.6. Held-out tasks had not been used to design the version under test.
 
 | Version | Task | Base | Cato | Notes |
 |---|---|---|---|---|
-| 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0/3 with all its roles; 1/3 with one writer and up to three audits | The same defect in every first delivery; only the audit changed a result |
-| 0.4 | B6, Betmaths (held-out) | 0/3 | 0/3, and 0/3 in a second try with a changed rule | "Not validated on held-out data" |
+| 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0/3 with all its roles; 1/3 with one writer and up to three audits | The same defect in every first delivery; only the audit changed a result. The three with all its roles said that they were done, with the wrong result |
+| 0.4 | B6, Betmaths (held-out) | 0/3 | 0/3, and 0/3 in a second try with a changed rule | "Not validated on held-out data". By a secondary measure, base 1/3 and Cato 0/3 both times |
 | 0.5 | A3 and B6 (used to design it) | 0/6 | 1/6 | Three runs stopped at the limit of reviews and one was blocked by the environment; in another the auditor approved a wrong result. "Did not show it improves correctness" |
 | 0.5 | C1, Betmaths (held-out): a hidden product decision | 0/3 | 2/3 | The third was blocked by the environment |
 | 0.6 | C1, the same | 0/3 | 3/3 | With one more check before the code, since removed: its contribution was not shown |
@@ -40,6 +40,21 @@ the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
 
 No Cato run of 0.5 to 0.7 said that it was done: nobody approved their specs, so by the rules none could. The detection tests of 0.4
 (`2026-12-15-v0.4-bench-b-summary.md`) compared reviewers, not whole tasks.
+
+**Time and cost.** Minutes from the start to the end of each run, from the raw files, median and range. The scripted human answered at once,
+so the time that a person takes is not in them. Runs blocked before finishing are left out.
+
+| Version | Task | Base | Cato | Ratio | Subagent calls |
+|---|---|---|---|---|---|
+| 0.4 | B6, both tries | 10.3 (9.3 to 10.3) | 23.0, 28.7 and 50.2 | 2.2, 2.8 and 4.9 | 6, 7 and 10 |
+| 0.5 | C1 | 8.0 (7.2 to 8.4) | 18.9 and 29.3 | 2.4 and 3.7 | 2 and 3 |
+| 0.6 | C1 | 8.0 (7.2 to 8.4) | 37.0 (30.9 to 57.1) | 4.6 | 5 |
+| 0.7 | C2 | 8.9 (7.5 to 8.9) | 23.1 (21.5 to 24.6) | 2.6 | 3 |
+| 0.7 | C3 | 16.7 (9.6 to 20.9) | 32.5 (28.3 to 38.9) | 1.9 | 2 |
+
+The report of C2 says "roughly twice"; its raw file gives 2.6. The runs of 0.5 on A3 and B6 were paused by a usage limit, and those of 0.4 on A3
+have no times. Tokens were only noted, approximately, for 0.4: on A3, 0.12 million for base, 0.6 to 0.8 with all its roles and 2 to 4 with
+one writer and audits; on B6, 0.2 for base and 0.9 for the one Cato run of the first try that delivered.
 
 Limits: small k, oracles and the scripted human written by the author, two
 projects.
@@ -142,7 +157,7 @@ nothing about Cato.
 
 - Results on projects the author did not write, or with another human.
 - Cost: `tooling/costs.py` measures tokens, time and the API equivalent in the author's projects, where `reviewer` and `auditor` were a third. What the same work costs without
-  Cato is not known, and only part of the cost can be tied to a task (`benchmarks/results/2027-01-01-cost-attribution.md`).
+  the current version is not known (section 2 has times, and the tokens of 0.4), and only part of the cost can be tied to a task (`benchmarks/results/2027-01-01-cost-attribution.md`).
 - The closing check of 0.13.1 in use: its rules were tried on the past of six projects, where they would have asked for one more review in 4 of 102 tasks.
 - The severity rule over a longer time. On S and M it was judged on 2026-12-25 and stays.
   Betmaths baseline before the rule: 9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
