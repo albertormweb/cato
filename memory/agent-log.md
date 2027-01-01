@@ -1507,3 +1507,18 @@ summary: CHECK PASS; round 3's findings are corrected, and every result, time, t
 artifacts: [<worktree>/README.md, <worktree>/docs/VALIDATION.md, <worktree>/docs/EVIDENCE.md, <worktree>/benchmarks/PROTOCOL-v0.4.md, <worktree>/benchmarks/PROTOCOL-v0.5-lite.md, <worktree>/benchmarks/results/2026-12-16-v0.4-bench-a3.md]
 next_action: Log this HANDOFF. Correct M1 in README.md and docs/VALIDATION.md, and L1 to L3 in the same pass since they touch the same paragraphs, then send it back for the second and last round that HL-67 authorises. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
 ```
+
+### 2027-01-01, spec 0024, reviewer (round 5), 4b883a6..0896134
+
+(Absolute paths shortened to `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=2
+summary: CHECK PASS; test_documents 27 passed. Round 4's findings are corrected; times, calls and results match the raw files, and EVIDENCE.md's commands and counts hold on a clean public clone.
+  Low: on A3 the implementer was Sonnet in both arms, and README's "smaller model" cannot be checked for 0.5; the A3 arm "with all its roles" was Cato 0.3.1, labelled 0.4.
+artifacts: [<worktree>/README.md, <worktree>/docs/VALIDATION.md, <worktree>/docs/EVIDENCE.md, <worktree>/benchmarks/PROTOCOL-v0.4.md, <worktree>/tooling/test_documents.py]
+next_action: Log this HANDOFF, copy L1 and L2 to TECH-DEBT.md under 0024 (unaccepted) and list them in the closing message, then run the auditor on 4b883a6..HEAD. If you correct README.md or docs/VALIDATION.md instead, that change comes after this review, and HL-67 authorises no further round: ask the human first.
+```
