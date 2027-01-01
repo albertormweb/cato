@@ -1332,3 +1332,19 @@ summary: CHECK PASS (677 passed, 11 xfail). M1 is corrected and its test fails o
 artifacts: [<worktree>/tooling/check.py, <worktree>/tooling/test_close.py, <scratch>/rev22b.WCVY/mut.sh, <scratch>/rev22b.WCVY/d/tooling/test_probe.py]
 next_action: Log this HANDOFF, copy the 4 low findings to TECH-DEBT.md under spec 0022 (unaccepted), and launch the auditor. If you correct any in code first (finding 1 is the most useful), send that change back to the reviewer before the auditor.
 ```
+
+### 2027-01-01, spec 0022, reviewer (round 3), 23ac97f..e935e6f
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: CHECK PASS (680 passed, 11 xfail). Both corrections work, and each of the three new test cases fails when its code is mutated.
+  Low: the commit adds by accident a root `check.py`, the old copy of `tooling/check.py` (blob fb1ecaf) without the two fixes; nothing uses it.
+  Not verified: Git older than 2.35, Windows, a real GPG signature.
+artifacts: [<worktree>/check.py, <worktree>/tooling/check.py, <worktree>/tooling/test_close.py, <scratch>/rev22c.YtRD/c]
+next_action: Remove the root `check.py` before launching the auditor and before anything is published; rules-hard.md requires the human's approval to delete files outside scratch, so ask for it if you do not have it. If it stays, copy the finding to TECH-DEBT.md under spec 0022 (unaccepted). Log this HANDOFF, then launch the auditor on the resulting commit.
+```
