@@ -1616,3 +1616,19 @@ summary: CHECK PASS, 744 tests collected; test_documents 37 passed, and five wro
 artifacts: [<worktree>/docs/FIRST-PROJECT.md, <worktree>/CHANGELOG.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <scratch>/r4.TEfA, <scratch>/r4b.lN2F, <scratch>/mut.s9SY]
 next_action: Log this HANDOFF. Copy L1 to L4 to TECH-DEBT.md under 0025, unaccepted, and list them in the closing message. Then run the auditor on abcc410..HEAD. Correcting L1 to L3 changes steps that users follow, so it would need another review, which HL-70 does not cover.
 ```
+
+### 2027-01-01, spec 0025, auditor, abcc410..7d3ff53
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=4
+summary: APPROVE. The guides warn before the commit, and the installer no longer un-ignores .env (9 projects; old version reproduced). Check passes, 744 tests collected.
+One new low: the changelog's remedy leaves .claude/settings.local.json unignored in old installs. Ledger chain not verified by script (guard).
+text-only=0 test-only=0
+artifacts: [<worktree>/CHANGELOG.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <scratch>/check.out]
+next_action: Log this HANDOFF, add defect 1 to TECH-DEBT.md under spec 0025 (2 to 4 are there), list all four in the closing message, and run the closing check. Tell the human about defect 1 before publishing.
+```
