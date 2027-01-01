@@ -1,4 +1,4 @@
-"""The public documents agree with the repository (spec 0024)."""
+"""The public documents agree with the repository (specs 0024 and 0025)."""
 
 import json
 import os
@@ -62,7 +62,6 @@ def test_the_evidence_page_says_what_can_and_cannot_be_checked():
 LEDGER = "memory/human-ledger.jsonl"
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0025")
 @pytest.mark.parametrize("name, before", [
     ("README.md", "Commit the\nresult"), ("docs/FIRST-PROJECT.md", "git add -A && git commit"),
     ("docs/ADOPT.md", "After committing, record"), ("pilot/README.md", "**If you have time left**")])
@@ -72,7 +71,6 @@ def test_each_guide_says_what_is_recorded_before_it_is_committed(name, before):
     assert any("messages" in p and "answers" in p and "Git" in p for p in warning)
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0025")
 @pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
 @pytest.mark.parametrize("committed", [False, True])
 def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(tmp_path, committed):

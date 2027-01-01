@@ -21,6 +21,27 @@ It asks three things:
 No tests yet is fine: with pytest, "no tests collected" counts as a pass until there is a test file. With another
 runner, leave the command empty until there are tests.
 
+### What it records of what you write
+
+Before the first commit, know that Cato saves in `memory/human-ledger.jsonl`, whole, your messages to the agent that have a word such as "approve", "accept" or "reject",
+and its questions with your answers, next to the path of the conversation on your computer, which has your user name. If that file is in Git, whoever can read the repository can read
+it. The reports in `memory/agent-log.md` can also have paths of your computer.
+
+If the repository is public, or you do not want to share it, keep it out of Git before you commit. Cato works the same on your computer, but nobody else can check your approvals:
+
+```bash
+cd ~/code/word-counter
+echo "memory/human-ledger.jsonl" >> .gitignore
+```
+
+If it was already committed, run that and then this, which does not delete your file. The commits already made still have it:
+
+```bash
+cd ~/code/word-counter
+git rm --cached memory/human-ledger.jsonl
+git add .gitignore && git commit -m "Keep the ledger out of Git"
+```
+
 Commit the result:
 
 ```bash

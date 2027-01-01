@@ -26,7 +26,7 @@ missing, `2` wrong use. What changed after the last report:
 It counts what was done on top of the approved commit, also in a side branch, inside a merge or in a conflict solved by hand. What a
 merge brings from elsewhere is only listed.
 
-Run it on the task's branch, before the merge. Later, in the main branch, it also finds what other tasks changed on top, and after a squash
+Run it on the task's branch, before the merge, and when several tasks share a branch, before you start the next one. Later, in the main branch, it also finds what other tasks changed on top, and after a squash
 merge it works only while nothing else changed. What it cannot see:
 
 - whether the reports are right, or cover every commit between them;

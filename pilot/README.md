@@ -62,4 +62,7 @@ If it asks you to correct `answer.txt`, leave only the letter in it and repeat t
 [Fill in the form](https://github.com/albertormweb/cato/issues/new?template=pilot.yml), also if you did not finish. It is public: do not paste private code or data.
 If you prefer not to publish it, send the same text to the person who invited you.
 
+CATO saves in `memory/human-ledger.jsonl`, whole, your messages with words such as "approve" or "accept" and your answers to the agent, next to a path with your user name. The invented
+app stays on your computer, but in a project of yours that is public keep that file out of Git: `docs/FIRST-PROJECT.md`, "What it records of what you write".
+
 **If you have time left**, install CATO in a project of yours, on a branch, and give it a real task (`docs/ADOPT.md`). That is what we most want to know about.

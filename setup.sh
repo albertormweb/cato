@@ -44,7 +44,7 @@ done
 
 [ -n "$NAME" ] || read -rp "Project name: " NAME
 [ -n "$STACK" ] || read -rp "Stack (e.g. Python 3.12, FastAPI, PostgreSQL): " STACK
-[ "$CHECK_SET" = 1 ] || read -rp "Command that runs the tests (e.g. python -m pytest -q; Enter for none yet): " CHECK
+[ "$CHECK_SET" = 1 ] || read -rp "Command that runs the tests (e.g. python3 -m pytest -q; Enter for none yet): " CHECK
 
 # Windows often has only `python`, or a `python3` that is not Python.
 py() { sh "$SRC/tooling/py.sh" "$@"; }

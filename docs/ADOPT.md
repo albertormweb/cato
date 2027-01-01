@@ -26,6 +26,9 @@ If the project had its own subagents or skills in `.claude/`, move them aside fi
 and keep what they knew in `CLAUDE.md` or `docs/`. Betmaths lost its deploy
 procedure by deleting its old skills.
 
+**Before you commit**: Cato saves in `memory/human-ledger.jsonl`, whole, your messages with words such as "approve" or "accept" and your answers to the agent, next to a path with your user name.
+In a public repository, or if you do not want to share them, keep that file out of Git: `docs/FIRST-PROJECT.md`, "What it records of what you write".
+
 After committing, record the installed version from Cato's folder, so that later versions can be
 applied with `--update` (`tooling/README.md`):
 

@@ -28,7 +28,7 @@ Wrong, by project:
 | Cato | 5.7% | 0.0% | 19.0% | 2.2% |
 | Once Mítico | 3.8% | 0.0% | 44.8% | 3.8% |
 | Radar Canarias | 1.9% | 1.9% | 42.7% | 2.0% |
-| Beteando | 0.0% | 0.0% | 67.0% | 1.0% |
+| Betmaths | 0.0% | 0.0% | 67.0% | 1.0% |
 
 By task: with a reference, 9 of 74 tasks had more than 10% of wrong cost in their checks, and now 1 of 76; in the main session, 67 of 83, and now 24 of 76.
 

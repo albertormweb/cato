@@ -7,7 +7,7 @@ reaches 2026-12-30.
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python3 -m pytest tooling/ -c tooling/pytest.ini     # 734 passed
+python3 -m pytest tooling/ -c tooling/pytest.ini     # 740 passed
 python3 tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -32,13 +32,13 @@ them (`benchmarks/PROTOCOL-v0.4.md`, Amendment 3b). For that reason:
 - "Base", the arm without Cato, could not launch subagents, and plain Claude Code can.
 - The limits on the tools of each role were only instructions.
 - That session knew the oracles. It was told to add nothing to the messages, and it chose by hand which scripted answer fitted each question.
-- On A3, base was planned with Sonnet and Cato 0.4 with Opus. The later protocols and raw files do not name the model.
+- On A3, by the plan, the main session was Sonnet in base and Opus with Cato, and the role that wrote the code was Sonnet in both. The later protocols and raw files do not name the model.
 
 | Version | Task | Base | Cato | Notes |
 |---|---|---|---|---|
-| 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0/3 with all its roles; 1/3 with one writer, a reviewer and up to three audits | The same defect in every first delivery; only the audit changed a result. The three with all its roles said that they were done, with the wrong result |
+| 0.3.1, and the candidate for 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0.3.1, with all its roles: 0/3. The candidate, with one writer, a reviewer and up to three audits: 1/3 | The same defect in every first delivery; only the audit changed a result. The three of 0.3.1 said that they were done, with the wrong result |
 | 0.4 | B6, Betmaths (held-out) | 0/3 | 0/3, and 0/3 in a second try with a changed rule | "Not validated on held-out data". By a secondary measure, base 1/3 and Cato 0/3 both times |
-| 0.5 | A3 and B6 (used to design it) | 0/6, the same runs as 0.4 | 1/6 | Three runs stopped at the limit of reviews and one was blocked by the environment; in another the auditor approved a wrong result. "Did not show it improves correctness" |
+| 0.5 | A3 and B6 (used to design it) | 0/6, the base runs of the two rows above | 1/6 | Three runs stopped at the limit of reviews and one was blocked by the environment; in another the auditor approved a wrong result. "Did not show it improves correctness" |
 | 0.6 | C1, Betmaths (held-out): a hidden product decision | 0/3 | 3/3 | With one more check before the code, since removed: its contribution was not shown |
 | 0.5 | C1, the same | 0/3, the same runs as 0.6 | 2/3 | The third was blocked by the environment |
 | 0.7 | C2, Betmaths (held-out): a technical task | 2/3 | 1/3 | By the oracle as registered. 3/3 each once two errors in it were corrected after the runs. One Cato run stopped at the limit of reviews |
@@ -58,19 +58,19 @@ Seen in the runs, outside the registered criteria:
 
 **Time and cost.** Minutes between the first and the last event of each run that the author's session noted, median and range. They are approximate: they include passing the messages, and some
 events were noted late. The scripted human answered at once, so the time that a person takes is not in them. Left out: the Cato runs that wrote no code (two of 0.4 on B6 and one of 0.5 on C1),
-and those of 0.5 on A3 and B6, paused by a usage limit. Those of 0.4 on A3 have no times.
+and those of 0.5 on A3 and B6, paused by a usage limit. The runs on A3 before 0.5 have no times.
 
 | Version | Task | Base | Cato | Ratio | Subagent calls |
 |---|---|---|---|---|---|
 | 0.4 | B6, first try | 10.3 (9.3 to 10.3) | 23.0 (one run) | 2.2 | 6 |
 | 0.4 | B6, second try | the same | 28.7 (26.9 to 50.2) | 2.8 | 8 (7 to 10) |
 | 0.5 | C1 | 8.0 (7.2 to 8.4) | 18.9 and 29.3 | 2.4 and 3.7 | 2 and 3 |
-| 0.6 | C1 | 8.0 (7.2 to 8.4) | 37.0 (30.9 to 57.1) | 4.6 | 5 |
+| 0.6 | C1 | 8.0 (7.2 to 8.4) | 37.0 (30.9 to 57.1) | 4.7 | 5 |
 | 0.7 | C2 | 8.9 (7.5 to 8.9) | 23.1 (21.5 to 24.6) | 2.6 | 3 (2 to 3) |
 | 0.7 | C3 | 16.7 (9.6 to 20.9) | 32.5 (28.3 to 38.9) | 1.9 | 2 (2 to 3) |
 
-The slowest run, of 0.6, took 7.1 times the median of base. The report of C2 says "roughly twice"; its raw file gives 2.6. Tokens were only noted, approximately, for 0.4: on A3, 0.12 million
-for base, 0.6 to 0.8 with all its roles and 2 to 4 with one writer and audits, which is the closest to today's design; on B6, 0.2 for base and 0.9 for the Cato run of the first try that delivered.
+The slowest run, of 0.6, took 7.2 times the median of base. The report of C2 says "roughly twice"; its raw file gives 2.6. Tokens were only noted, approximately, on A3 and B6: on A3, 0.12 million
+for base, 0.6 to 0.8 for 0.3.1 and 2 to 4 for the candidate with one writer and audits, which is the closest to today's design; on B6, 0.2 for base and 0.9 for the Cato run of the first try that delivered.
 
 Other limits: few runs, two projects, and the same person wrote the oracles and the answers of the human.
 

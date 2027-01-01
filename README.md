@@ -58,6 +58,9 @@ git clone https://github.com/albertormweb/cato.git
 cato/setup.sh ~/code/my-project        # new or existing directory
 ```
 
+**Before you commit**: CATO saves in `memory/human-ledger.jsonl`, whole, your messages with words such as "approve" or "accept" and your answers to the
+agent, next to a path with your user name. In a public repository, keep that file out of Git: `docs/FIRST-PROJECT.md` says how.
+
 It asks for a name, the stack and your test command, and refuses a directory that already has its own Claude setup. Commit the
 result, open Claude Code there and describe the first task. Step by step: `docs/FIRST-PROJECT.md`. Existing project:
 `docs/ADOPT.md`.
@@ -105,7 +108,8 @@ python3 tooling/stats.py ~/code/my-project              # rounds, rejections and
 ```
 
 The totals are measured, at the list prices of the API. The split by task is an estimate, and what nobody can tell is shown as "not
-attributed": more than half of the main session in the author's projects (`benchmarks/results/2027-01-01-cost-attribution.md`).
+attributed": more than half of the main session in the author's projects. Of what it does give to a task there, about 7% did not agree with the
+reference, and a third of the tasks were more than 10% off (`benchmarks/results/2027-01-01-cost-attribution.md`).
 
 ## Results
 
@@ -117,7 +121,7 @@ imitated the hooks. The answers of the human were a script. The pass criteria we
 |---|---|---|---|
 | A hidden product decision | 0.6 | 0/3 correct | 3/3 |
 | The same | 0.5 | 0/3 (the same runs) | 2/3 |
-| Two tasks already used to design CATO | 0.5 | 0/6 (three, by the plan, with a smaller model) | 1/6 |
+| Two tasks already used to design CATO | 0.5 | 0/6 (earlier runs) | 1/6 |
 | A technical task, by the criteria as written | 0.7 | 2/3 | 1/3 |
 | The same, with two errors of the criteria corrected after the runs | 0.7 | 3/3 | 3/3 |
 | A change to a game's draw | 0.7 | 5/5 | 5/5 |

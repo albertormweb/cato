@@ -477,22 +477,15 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
 
 ## Final audit of 0.13.1 to 0.13.3 (auditor, low, unaccepted)
 
-- `--close` refuses a task already closed if a later task on the same branch changed other code, also when its own auditor approved it (0022 at 548be38). Close each task before the next one.
+- `--close` refuses a task already closed if a later task on the same branch changed other code, also when its own auditor approved it (0022 at 548be38). `tooling/README.md`
+  says to close each task before the next one; the tool does not tell them apart.
 - `tooling/check.py`, `kind()`: a report in `benchmarks/` is listed with the orders to agents and the scripts.
-- `.claude/flow.md`, section 6, says that specs published together are one version, and these are three. `.claude/check.json` has no `releases`.
-- `benchmarks/results/2027-01-01-cost-attribution.md` calls "Beteando" the project that the other documents call Betmaths.
-- `README.md` does not say how much of the cost given to tasks is wrong, only how much is not attributed.
-- The known errors under spec 0024, below, would be published.
+- `.claude/check.json` has no `releases`. The human decided one tag for the three versions (HL-68).
 
-## Spec 0024: documents (reviewer, low, unaccepted)
+## Spec 0024: documents (reviewer and auditor, low, unaccepted)
 
 - No test compares the results table of the README with the raw figures in `benchmarks/results/`.
 - The rules in `.claude/` still write `python tooling/...`, which a Mac without more does not have. Agents find `python3`; changing them needs approval.
-- The question of `setup.sh` about the test command gives `python -m pytest -q` as its example, for the same reason.
-- `docs/VALIDATION.md` and the 0.5 row of `README.md`: on A3 only the main session was Opus with Cato; the role that wrote the code was Sonnet in both arms. The model that wrote in the
-  0.5 runs was not noted, so "a smaller model" cannot be checked.
-- `docs/VALIDATION.md`, row A3 and its tokens: the arm "with all its roles" was Cato 0.3.1, not 0.4. The one with one writer was the candidate for 0.4.
-- `docs/VALIDATION.md`, times: two ratios of 0.6 on C1 were divided by a rounded number. 4.6 should be 4.7, and 7.1 should be 7.2 (auditor).
 
 ## Spec 0020: `projects.py` (low, unaccepted)
 
