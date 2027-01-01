@@ -462,7 +462,6 @@ check every human answer, not only the visible goal (same lesson as C2).
 - The cost on the wrong task, accepted in HL-58, and the names with an accent: corrected in 0.13.2 (spec 0023), with what is left measured there.
 - (auditor, round 2) A check that was resumed shows as one, with the time between its rounds: 24 of 348.
 - A text of tens of thousands of characters without a space or a quote takes seconds to read. No real transcript has one.
-- A folder that cannot be examined leaves out its whole transcript, not only the task. It is said.
 - Tests: going up from a deleted worktree, a project in a subfolder, a renamed spec, comparing the repositories, and two files with the same number in one text.
 - (auditor) "Cost per confirmed defect" is always "unknown": the entries of defects that `flow.md` asks for since spec 0018 are not read yet. There are none today.
 - `--by size` only knows the specs of the branch that is checked out: 10% of the cost came out as "unknown".

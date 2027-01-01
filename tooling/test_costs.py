@@ -610,6 +610,44 @@ def test_a_folder_that_cannot_be_examined_loses_the_task_and_not_the_answers(hom
     assert "could not be read" not in out.stderr
 
 
+@pytest.mark.parametrize("content", [(), _names("specs/0001-a.md"), _names("../in/specs/0001")])
+@pytest.mark.parametrize("name", ["closed/in", "x" * 300, "loop"])
+def test_a_session_that_enters_a_folder_that_cannot_be_examined_keeps_the_others_answers(home, tmp_path, name, content):
+    (tmp_path / "closed").mkdir()
+    (tmp_path / "closed").chmod(0)
+    (tmp_path / "loop").symlink_to(tmp_path / "loop")
+    look = [{"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": "cat notes.txt"}}]
+    _write(home.transcripts / "x" / "w4.jsonl", [
+        _line(home.project, "f1", "11:00", output_tokens=M),
+        _line(tmp_path / name, "f2", "11:01", content=content or look, output_tokens=M),
+        _line(home.project, "f3", "11:02", output_tokens=M)])
+    try:
+        out = home.run("--json")
+    finally:
+        (tmp_path / "closed").chmod(0o700)
+    assert json.loads(out.stdout)["rows"][0]["answers"] == 6 and "could not be read" not in out.stderr
+
+
+@pytest.mark.parametrize("git", ["both", "one", ""])
+@pytest.mark.parametrize("here, named", [(".", "inner/specs/0001*.md"), ("inner", "../specs/0001*.md")])
+def test_a_project_inside_another_has_its_own_specs(home, git, here, named):
+    """Without Git in any of the two, a folder inside another one is taken as the same project."""
+    inner = home.project / "inner"
+    (inner / "specs").mkdir(parents=True)
+    (inner / "specs" / "0001-z.md").write_text("a spec")
+    for folder in {"both": (inner, home.project), "one": (inner,), "": ()}[git]:
+        subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
+    own = "specs/0001-a.md" if here == "." else "specs/0001-z.md"
+    _write(home.transcripts / "x" / "w5.jsonl", [
+        _line(home.project / here, f"g{i}", f"11:0{i}", content=_names(text), output_tokens=M)
+        for i, text in enumerate((own, own, named, "spec 0001"))])
+    out = home.run(str(inner), "--by", "task", "--json")
+    rows = {r["name"]: r["answers"] for r in json.loads(out.stdout)["rows"]}
+    name = "shop" if here == "." else "inner"
+    before = 3 if here == "." else 0
+    assert rows[f"{name} 0001"] == before + (1 if git else 4)
+
+
 def test_a_folder_under_home_is_another_project(home, tmp_path, monkeypatch):
     _library(home, tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path))

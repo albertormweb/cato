@@ -46,6 +46,7 @@ MEASURED = ("project", "month", "agent", "run")  # the other groupings rest on a
 SPEC = re.compile(r"([^\s\"'`()<>=,;:]*/)?\bspecs?(?:/| )(\d{4})\b(-[\w.-]*?\.md\b)?", re.I)
 SPEC_FILE = re.compile(r"(?:^|/)specs/(\d{4}-[^/]+\.md)$")
 SCHEMA = 1
+UNREADABLE = (OSError, ValueError, RuntimeError)  # a folder without permission, with a name too long, in a loop of links
 HOLDS = 60  # minutes that a mention of a spec holds in the main session (spec 0023, where it was measured)
 
 
@@ -54,7 +55,10 @@ def owner(folder: str | None, projects: list[Path]) -> Path | None:
     which projects were asked for."""
     if not folder:
         return None
-    here = Path(folder).resolve()
+    try:
+        here = Path(folder).resolve()
+    except UNREADABLE:
+        return None
     inside = [p for p in projects if here == p or p in here.parents]
     return max(inside, key=lambda p: len(p.parts), default=None)
 
@@ -67,10 +71,13 @@ def plain(text: str) -> str:
 @lru_cache(maxsize=None)
 def repository(folder: Path) -> tuple[str | None, frozenset[str]]:
     """(its Git folder, the names of the specs that it has or had in any branch). A worktree that no longer
-    exists is looked up from the folder that contained it."""
-    while not folder.is_dir() and folder != folder.parent:
-        folder = folder.parent
-    git = git_out(folder, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    exists is looked up from the folder that contained it. Of a folder that cannot be examined, nothing is known."""
+    try:
+        while not folder.is_dir() and folder != folder.parent:
+            folder = folder.parent
+        git = git_out(folder, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    except UNREADABLE:
+        return None, frozenset()
     if git is None:
         return None, frozenset(plain(p.name) for p in folder.glob("specs/[0-9][0-9][0-9][0-9]-*.md"))
     where = ":(top,glob)**/specs/*.md"
@@ -88,12 +95,12 @@ def is_elsewhere(path: str | None, folder: str) -> bool:
         return True
     try:
         there, here = Path(folder, Path(path).expanduser()).resolve(), Path(folder).resolve()
-        if there == here or there in here.parents or here in there.parents:
-            return False
-        git = repository(here)[0]
-        return git is None or repository(there)[0] != git
-    except (OSError, ValueError, RuntimeError):  # no permission, too long, not a name, `~nobody`
+    except UNREADABLE:
         return True
+    git, theirs = repository(here)[0], repository(there)[0]
+    if git or theirs:
+        return git != theirs
+    return not (there == here or there in here.parents or here in there.parents)
 
 
 class Named:
