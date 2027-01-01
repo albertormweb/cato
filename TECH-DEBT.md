@@ -482,6 +482,13 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
 - `tooling/check.py`, `kind()`: a report in `benchmarks/` is listed with the orders to agents and the scripts.
 - `.claude/check.json` has no `releases`. The human decided one tag for the three versions (HL-68).
 
+## Spec 0026: repair of old installs (reviewer, low, unaccepted)
+
+- A global ignore file of the person hides the damage: `git check-ignore` prints the file although the `.gitignore` of the project is still broken, and a colleague without that file can commit
+  theirs. `git check-ignore -v` shows where the rule comes from.
+- Until 0.13.0, `setup.sh` joined the last line of `.gitattributes` too, and the changelog does not say it. With a filter of git-crypt in that line, the reviewer expects the file to be
+  committed without encryption (by reading; git-crypt was not run).
+
 ## Spec 0025: installer (reviewer, older than the change, unaccepted)
 
 - `setup.sh` removes a `.gitignore` line `.claude/`, but not `.claude/*`, nor the same line with a CRLF ending. Then the rules of Cato are not committed, and it does not say so. `docs/ADOPT.md` says that it removes a line that ignores all of `.claude/`.

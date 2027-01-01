@@ -152,14 +152,16 @@ def test_the_changelog_repairs_both_files_that_the_old_installer_stopped_ignorin
     good = (project / ".gitignore").read_text()
     (project / ".gitignore").write_text("node_modules/\n.env" + good)  # what the installer of 0.13.0 left
     entry = _read(ROOT / "CHANGELOG.md").split("\n## 0.13.3")[1].split("\n## ")[0]
-    check = re.search(r"`(git check-ignore [^`]+)`", entry)[1] + " || true"
-    assert run(check, project) == ""
+    check, committed, tracked = (re.search(rf"`(git {name} [^`]+)`", entry)[1] for name in ("check-ignore", "log", "ls-files"))
+    assert run(check + " || true", project) == ""
+    run("git add -A && git commit -qm x", project)
+    assert sorted(run(committed, project).split()) == sorted(run(tracked, project).split()) == sorted(private)
     lines = re.search(r"`(\.env)` and `([^`]+)`, each on a line of its own", entry).groups()
     with (project / ".gitignore").open("a") as file:
         file.write("".join(f"{line}\n" for line in lines))
     assert run(check, project).split() == private
-    run("git add -A", project)
-    assert run(re.search(r"`(git ls-files [^`]+)`", entry)[1], project) == ""
+    run(f"git rm -q --cached {' '.join(private)} && git add -A && git commit -qm y", project)
+    assert run(tracked, project) == "" and sorted(set(run(committed, project).split())) == sorted(private)
 
 
 def _block(heading, number=0):

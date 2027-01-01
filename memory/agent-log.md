@@ -1632,3 +1632,18 @@ text-only=0 test-only=0
 artifacts: [<worktree>/CHANGELOG.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <scratch>/check.out]
 next_action: Log this HANDOFF, add defect 1 to TECH-DEBT.md under spec 0025 (2 to 4 are there), list all four in the closing message, and run the closing check. Tell the human about defect 1 before publishing.
 ```
+
+### 2027-01-01, spec 0026, reviewer, b684666..1be2d2f
+
+(Absolute paths shortened to `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=4
+summary: The text repairs both files on 12 projects made with the real 0.13.0 installer, and the project check passes. The new test does not protect the `git ls-files` step:
+it passes with the old `git ls-files .env` and with a command that never prints anything. Size S is right.
+artifacts: [<worktree>/CHANGELOG.md, <worktree>/tooling/test_documents.py, <worktree>/specs/0026-repair-both-files.md]
+next_action: Make the test run the entry's `git ls-files` in the damaged project after `git add -A` and require both names, then send it back. Findings 2 to 5 do not block: correct 2 in the same commit if wanted, and copy the rest to TECH-DEBT.md under spec 0026.
+```
