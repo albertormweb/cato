@@ -31,29 +31,17 @@ If the repository is public, or you do not want to share it, keep it out of Git 
 
 ```bash
 cd ~/code/word-counter
-printf '\nmemory/human-ledger.jsonl\n' >> .gitignore
-```
-
-Then nobody else can check your approvals, and the only copy is yours: save one from time to time, and before you remove a worktree where you took decisions.
-
-If it was already committed, run that line and then these, in your main branch and with no other branch pending:
-
-```bash
-cd ~/code/word-counter
 cp memory/human-ledger.jsonl ../word-counter-ledger.jsonl
-git rm --cached memory/human-ledger.jsonl
-git add .gitignore && git commit -m "Keep the ledger out of Git"
+printf '\nmemory/human-ledger.jsonl\n' >> .gitignore
+git rm --cached -f --ignore-unmatch memory/human-ledger.jsonl
 ```
 
-The commits already made still have it, and **going to one of them, or to a branch that has it, replaces your file, and coming back deletes it**, without a warning. Before you do that, repeat
-the `cp` line above, and afterwards put your copy back:
+Your file stays where it is, and the next commit goes without it. From then on nobody else can check your approvals, and the only copy is yours: save one from time to time, and
+before you remove a worktree where you took decisions.
 
-```bash
-cd ~/code/word-counter
-cp ../word-counter-ledger.jsonl memory/human-ledger.jsonl
-```
-
-On another computer that has the project, `git pull` deletes its file too: make the same copy there first.
+If it had already been committed, do it in your main branch, with no other branch pending. The commits already made still have it, and **Git can replace or delete your file without a warning**
+when you visit one of them, or a branch that has it, and when another computer gets the change with `git pull`. Copy it outside the project first, on each computer, and put the copy back afterwards. If Git
+refuses because the file has changes, do not commit it: once you have the copy, `git checkout -- memory/human-ledger.jsonl` lets you go on.
 
 Commit the result:
 

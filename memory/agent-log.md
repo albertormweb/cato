@@ -1584,3 +1584,19 @@ summary: CHECK PASS; test_documents 36 passed. The setup.sh correction holds on 
 artifacts: [<worktree>/docs/FIRST-PROJECT.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <worktree>/CHANGELOG.md]
 next_action: Log this HANDOFF. This is the second reviewer FAIL on 0025, the limit in config.md, so ask the human before a third round. If they agree, correct M1 in docs/FIRST-PROJECT.md with a test that starts from a .gitignore without a final newline. Correct L1 to L3 or copy them to TECH-DEBT.md under 0025, unaccepted, and tell the human about the `.claude/` line of setup.sh.
 ```
+
+### 2027-01-01, spec 0025, reviewer (round 3), abcc410..c31535b
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=3
+summary: CHECK PASS, 743 tests collected; test_documents 36 passed. Round 2's M1 is corrected, and its test fails with the old command.
+  Blocking: the CHANGELOG's steps to take `.env` out of Git do not warn that visiting an older branch, or `git pull` in another clone, deletes `.env` (reproduced; the new passwords were lost).
+  Low: the CHANGELOG's grep misses one kind of join; the guide's commands with a staged ledger; a ledger changed in the other clone.
+artifacts: [<worktree>/CHANGELOG.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <scratch>/r3.T8L3/t.sh, <scratch>/r3.T8L3/u.sh]
+next_action: Log this HANDOFF. Correct M1 in CHANGELOG.md (copy `.env` first, here and in every other clone, and put it back), and L1 in the same lines. Correct L2 and L3 or copy them to TECH-DEBT.md under 0025, unaccepted. Then send it to the reviewer for round 4, the last one that HL-70 allows.
+```

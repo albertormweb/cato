@@ -86,36 +86,45 @@ def invented(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
-@pytest.mark.parametrize("committed", [False, True])
-def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(invented, committed):
+@pytest.mark.parametrize("state", ["new", "staged", "committed"])
+def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(invented, state):
     project, run, install = invented
     assert LEDGER in run(install)
     (project / LEDGER).write_text('{"text": "I approve, and this is private"}\n')
     section = _read(ROOT / "docs/FIRST-PROJECT.md").split("\n### What it records of what you write\n")[1]
-    ignore, remove, restore, commit = re.findall(r"```bash\n(.*?)```", section, re.S)[:4]
+    remove, commit = re.findall(r"```bash\n(.*?)```", section, re.S)[:2]
     (project / ".env").write_text("KEY=invented\n")
     with (project / ".gitignore").open("a") as file:
         file.write(".env")  # a project in use, whose last line has no newline
-    if committed:
+    if state == "committed":
         run("git add -A && git commit -qm x && git branch old", project)
-        assert LEDGER in run("git ls-files", project)
-    run(ignore)
-    run(remove if committed else commit)
-    tracked = run("git add -A && git ls-files", project).splitlines()
+        run(f"git clone -q '{project}' other")
+    if state != "new":  # and it changed after `git add`
+        (project / LEDGER).write_text("private, staged\n")
+        assert LEDGER in run("git add -A && git ls-files", project)
+        (project / LEDGER).write_text("private, not staged\n")
+    before = (project / LEDGER).read_text()
+    run(remove)
+    run(commit)
+    tracked = run("git ls-files", project).splitlines()
     assert LEDGER not in tracked and ".env" not in tracked and ".gitignore" in tracked
-    assert "private" in (project / LEDGER).read_text()
+    assert (project / LEDGER).read_text() == (project.parent / "word-counter-ledger.jsonl").read_text() == before
 
     run("git checkout -q -b task", project)  # the flow's next step: a branch, more decisions, and the merge
     (project / LEDGER).write_text("private and more\n")
     assert LEDGER not in run("git status --porcelain", project)
     run("git commit -q --allow-empty -m y && git checkout -q - && git merge -q --no-ff task -m z", project)
     assert (project / LEDGER).read_text() == "private and more\n"
-    if committed:
-        run(next(line for line in remove.splitlines() if line.startswith("cp ")), project)
+    if state == "committed":  # what the guide warns about
         run("git checkout -q old && git checkout -q -", project)
-        assert not (project / LEDGER).exists()  # what the guide warns about
-        run(restore)
-        assert (project / LEDGER).read_text() == "private and more\n"
+        assert not (project / LEDGER).exists()
+        other = project.parent.parent / "other"
+        (other / LEDGER).write_text("changed there\n")
+        with pytest.raises(subprocess.CalledProcessError):
+            run("git pull -q", other)
+        assert f"git checkout -- {LEDGER}" in section
+        run(f"git checkout -- {LEDGER} && git pull -q", other)
+        assert not (other / LEDGER).exists()
 
 
 @pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
