@@ -68,7 +68,7 @@ Asked for by the human on 2027-01-01. Local commits on the branch `stable`; push
 |---|---|---|
 | 0.13.1 | What changes after the approval cannot hide from the closing check | `specs/0022-close-after-approval.md`, size M, APPROVED (HL-62): reviewer PASS on round 3, auditor APPROVE, closed on 2027-01-01 |
 | 0.13.2 | A cost goes to a task only when the record supports it | `specs/0023-cost-attribution.md`, size L, APPROVED (HL-62): reviewer PASS on round 4 (HL-64), two limits accepted (HL-65), auditor APPROVE, closed on 2027-01-01 |
-| 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, APPROVED (HL-62) |
+| 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, APPROVED (HL-62): reviewer PASS on round 5 (HL-66, HL-67), auditor APPROVE, closed on 2027-01-01 |
 
 ## Blocked
 

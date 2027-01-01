@@ -483,6 +483,7 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
 - `docs/VALIDATION.md` and the 0.5 row of `README.md`: on A3 only the main session was Opus with Cato; the role that wrote the code was Sonnet in both arms. The model that wrote in the
   0.5 runs was not noted, so "a smaller model" cannot be checked.
 - `docs/VALIDATION.md`, row A3 and its tokens: the arm "with all its roles" was Cato 0.3.1, not 0.4. The one with one writer was the candidate for 0.4.
+- `docs/VALIDATION.md`, times: two ratios of 0.6 on C1 were divided by a rounded number. 4.6 should be 4.7, and 7.1 should be 7.2 (auditor).
 
 ## Spec 0020: `projects.py` (low, unaccepted)
 
