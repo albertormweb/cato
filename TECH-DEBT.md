@@ -468,6 +468,13 @@ check every human answer, not only the visible goal (same lesson as C2).
 - Tests: the filter of the questions by project, saving the same question twice, the price of the cache read of Sonnet and Fable, Haiku's limit, the numbers of the runs with two
   projects, and the Cato version of a project in a subfolder of its repository.
 
+## Spec 0023: `costs.py` by task (reviewer, accepted by the human in HL-65)
+
+- With a project inside another, asking only for the outer one adds the specs of the inner one to those with the same number. Asked for both, the split is right.
+- A spec file of another project is taken as this one's if both have a file with exactly the same name.
+
+Both are older than 0.13.2, the totals are right, and none of the author's projects is affected. `tooling/README.md` says both.
+
 ## Spec 0020: `projects.py` (low, unaccepted)
 
 - (reviewer) Ctrl-C while a project is being examined, not written, shows a confusing line for that project. The final line says that it was interrupted, and nothing is lost.
