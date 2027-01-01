@@ -7,7 +7,7 @@ reaches 2026-12-30.
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python3 -m pytest tooling/ -c tooling/pytest.ini     # 744 passed
+python3 -m pytest tooling/ -c tooling/pytest.ini     # 745 passed
 python3 tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 

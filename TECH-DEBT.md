@@ -488,8 +488,6 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
 - From the reviewer's round 4, in `docs/FIRST-PROJECT.md`, "What it records of what you write": the way out when Git refuses does not work if the change is staged
   (`git checkout HEAD -- <file>` should; not run); nothing is said about the conflict of `git pull` when the other computer had committed its own changes to the ledger, and resolving it with `git add`
   puts the file back in Git; and the copy has one fixed name, so repeating the `cp` line on an old branch overwrites the good copy.
-- From the auditor, `CHANGELOG.md` 0.13.3: in an old install with the joined line, `.claude/settings.local.json` stopped being ignored too, and the remedy only mentions the last line of the
-  project. Who follows it can still commit that file, which is personal and can hold tokens. The auditor recommends correcting it before publishing.
 - The spec says that the copy brings the ledger back after visiting a branch that had it. `tooling/test_documents.py` only checks that the file disappears; the reviewer restored it by hand.
 
 ## Spec 0024: documents (reviewer and auditor, low, unaccepted)

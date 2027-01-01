@@ -142,6 +142,26 @@ def test_installing_does_not_stop_ignoring_the_secrets_of_the_project(invented, 
     assert ".env" not in run("git add -A && git ls-files", project).splitlines()
 
 
+@pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
+def test_the_changelog_repairs_both_files_that_the_old_installer_stopped_ignoring(invented):
+    project, run, install = invented
+    private = [".env", ".claude/settings.local.json"]
+    run(install)
+    for name in private:
+        (project / name).write_text("invented\n")
+    good = (project / ".gitignore").read_text()
+    (project / ".gitignore").write_text("node_modules/\n.env" + good)  # what the installer of 0.13.0 left
+    entry = _read(ROOT / "CHANGELOG.md").split("\n## 0.13.3")[1].split("\n## ")[0]
+    check = re.search(r"`(git check-ignore [^`]+)`", entry)[1] + " || true"
+    assert run(check, project) == ""
+    lines = re.search(r"`(\.env)` and `([^`]+)`, each on a line of its own", entry).groups()
+    with (project / ".gitignore").open("a") as file:
+        file.write("".join(f"{line}\n" for line in lines))
+    assert run(check, project).split() == private
+    run("git add -A", project)
+    assert run(re.search(r"`(git ls-files [^`]+)`", entry)[1], project) == ""
+
+
 def _block(heading, number=0):
     section = _read(README).split(f"\n## {heading}\n")[1].split("\n## ")[0]
     return re.findall(r"```bash\n(.*?)```", section, re.S)[number]

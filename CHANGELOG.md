@@ -32,11 +32,12 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 
 Nothing changes in projects already installed, except the version number. Spec 0024, HL-62.
 
-- **Correction in `setup.sh`**: if the `.gitignore` of the project had no newline at the end, its last line stopped working, and if it was `.env`, the recommended
-  `git add -A` would commit it. If you installed Cato in an existing project, run
-  `git check-ignore --no-index .env` there: it must print `.env`, and the same for any other private file. If it prints nothing, put that line back in `.gitignore`. Then, if
-  `git ls-files .env` prints it, your passwords are in the history of Git: change them if it was ever pushed. Before you take the file out of Git, copy it outside the project on
-  every computer and server that has it, because Git deletes it there when it gets the change, and here when you visit an older branch. Spec 0025, HL-69.
+- **Correction in `setup.sh`**: if the `.gitignore` of the project had no newline at the end, its last line was joined to the first one of Cato and both stopped working. If the last
+  one was `.env`, the recommended `git add -A` would commit it, and also `.claude/settings.local.json`, which is personal and can hold keys. If you installed Cato in an existing project, run
+  `git check-ignore --no-index .env .claude/settings.local.json` there: it must print both, and the same for any other private file. If one is missing, add its line at the end of
+  `.gitignore`: `.env` and `**/.claude/settings.local.json`, each on a line of its own. Then, if `git ls-files .env .claude/settings.local.json` prints one, what it holds is in the history of
+  Git: change those passwords and keys if it was ever pushed. Before you take a file out of Git, copy it outside the project on every computer and server that has it, because Git deletes it
+  there when it gets the change, and here when you visit an older branch. Specs 0025 (HL-69) and 0026.
 - `README.md` is shorter and says how to install, update, check a task, see costs and take part in the pilot. The results of each earlier version are apart, and it
   says that the current one has no benchmark.
 - New `docs/EVIDENCE.md`: what a stranger can check from a clean clone and with which commands, what rests on the author's word, and what nobody can check any more.
