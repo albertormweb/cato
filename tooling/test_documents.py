@@ -154,8 +154,14 @@ def test_the_changelog_repairs_both_files_that_the_old_installer_stopped_ignorin
     entry = _read(ROOT / "CHANGELOG.md").split("\n## 0.13.3")[1].split("\n## ")[0]
     check, committed, tracked = (re.search(rf"`(git {name} [^`]+)`", entry)[1] for name in ("check-ignore", "log", "ls-files"))
     assert run(check + " || true", project) == ""
+    run(f"""git add .gitignore && git commit -qm base
+        git checkout -qb merged && git add {private[1]} && git commit -qm a && git rm -q --cached {private[1]} && git commit -qm b
+        git checkout -q - && git merge -q --no-ff merged -m c && git branch -q -d merged
+        git checkout -qb pending && git add {private[0]} && git commit -qm d && git checkout -q -""", project)
+    (project / private[0]).write_text("new\n")  # Git took it away with the branch
+    assert set(run(committed, project).split()) == set(private) and run(tracked, project) == ""
     run("git add -A && git commit -qm x", project)
-    assert sorted(run(committed, project).split()) == sorted(run(tracked, project).split()) == sorted(private)
+    assert sorted(run(tracked, project).split()) == sorted(private)
     lines = re.search(r"`(\.env)` and `([^`]+)`, each on a line of its own", entry).groups()
     with (project / ".gitignore").open("a") as file:
         file.write("".join(f"{line}\n" for line in lines))

@@ -1647,3 +1647,19 @@ it passes with the old `git ls-files .env` and with a command that never prints 
 artifacts: [<worktree>/CHANGELOG.md, <worktree>/tooling/test_documents.py, <worktree>/specs/0026-repair-both-files.md]
 next_action: Make the test run the entry's `git ls-files` in the damaged project after `git add -A` and require both names, then send it back. Findings 2 to 5 do not block: correct 2 in the same commit if wanted, and copy the rest to TECH-DEBT.md under spec 0026.
 ```
+
+### 2027-01-01, spec 0026, reviewer (round 2), b684666..c8b4d5b
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=1
+summary: CHECK PASS; test_documents 38 passed. Round 1's medium is corrected: every wrong `git ls-files` now fails the test.
+  Blocking: the entry's `git log` prints nothing if the files were committed and taken out on a branch merged with a merge commit and then deleted; the password is still in the remote (reproduced). `--full-history` prints them.
+  Low: the test passes with `git log` without `--all`, and with `-1`.
+artifacts: [<worktree>/CHANGELOG.md, <worktree>/tooling/test_documents.py, <scratch>/e.sh, <scratch>/f.sh, <scratch>/out.txt]
+next_action: Log this HANDOFF. This is the second reviewer FAIL on 0026, the limit in config.md, so ask the human before another round. If allowed, add `--full-history` to the entry's `git log` and a merged-and-deleted branch to the test, which can also cover the low finding; otherwise copy the low one to TECH-DEBT.md under 0026.
+```
