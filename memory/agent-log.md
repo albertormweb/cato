@@ -1363,3 +1363,23 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/check.py, <worktree>/tooling/test_close.py, <scratch>/tooling/test_audit.py, <scratch>/tooling/test_audit2.py, <scratch>/real5.py, <scratch>/mut.py]
 next_action: Copy the four low findings to TECH-DEBT.md under spec 0022, unaccepted, append this HANDOFF to the log, commit, and run `python tooling/check.py --close 0022`.
 ```
+
+### 2027-01-01, spec 0023, reviewer, c1bce7e..61f38ae
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=10
+summary: Check passes (700) and the real-store figures reproduce with no answer, token or total changed. Three low product defects block on L: unexaminable paths drop a whole transcript (regression), `~`/`$HOME` folders and folder-only foreign specs are charged to this project. text-only=1 test-only=6
+artifacts: [tooling/costs.py, tooling/test_costs.py, tooling/README.md, TECH-DEBT.md, benchmarks/results/2027-01-01-cost-attribution.md]
+next_action: Fix findings 1 to 3 with a test each, correct 4 to 10, and send the new range back to the reviewer.
+```
+
+- **4. `TECH-DEBT.md:459`** says that an answer saved while it was being written keeps the spec it had then. Since this change it is corrected on the next run while its transcript exists. It is text-only because only an explanation in an internal document has to be reworded.
+- **5. Line 79:** removing `"-c", "core.quotepath=off"` from the `ls-files` call passes. No test has a spec with an accent that is not committed yet.
+- **6. Line 110:** `self.ours.setdefault((place, number), ours)` instead of the assignment passes. No test names this project's file, then another project's file with the same number, then the number alone.
+- **7. Line 110:** the key `(folder, number)` instead of `(place, number)` passes. No test names the file in the main folder and then the number alone in a worktree.
+- **8. Line 127:** `list(...)` instead of `dict.fromkeys(...)` passes. A label that repeats its number would give `0001+0001`.
+- **9. Line 145:** removing the `if not since or not until` guard passes. No test has a mention or an answer without a valid date; without the guard, that would lose the transcript.
+- **10. Line 226:** `last.setdefault(row["id"], len(mentions) - 1)` instead of the assignment passes. No test has an answer of several lines that names its spec in a later line.

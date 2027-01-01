@@ -81,14 +81,19 @@ def repository(folder: Path) -> tuple[str | None, frozenset[str]]:
 
 
 def is_elsewhere(path: str | None, folder: str) -> bool:
-    """Whether the path written before `specs/` leads to another project."""
+    """Whether the path written before `specs/` leads to another project, or nobody can tell where it leads."""
     if not path:
         return False
-    there, here = Path(folder, path).resolve(), Path(folder).resolve()
-    if there == here or there in here.parents or here in there.parents:
-        return False
-    git = repository(here)[0]
-    return git is None or repository(there)[0] != git
+    if "$" in path:  # a variable of the shell where it was written
+        return True
+    try:
+        there, here = Path(folder, Path(path).expanduser()).resolve(), Path(folder).resolve()
+        if there == here or there in here.parents or here in there.parents:
+            return False
+        git = repository(here)[0]
+        return git is None or repository(there)[0] != git
+    except (OSError, ValueError, RuntimeError):  # no permission, too long, not a name, `~nobody`
+        return True
 
 
 class Named:
@@ -107,9 +112,10 @@ class Named:
         for path, number, rest in (m.groups() for m in SPEC.finditer(plain(text))):
             if rest:
                 ours = number + rest in own if own else not is_elsewhere(path, folder)
-                self.ours[place, number] = ours
             else:
                 ours = False if is_elsewhere(path, folder) else None
+            if ours is not None:
+                self.ours[place, number] = ours
             found.append((number, ours))
         return [(number, self.ours.get((place, number)) if ours is None else ours) for number, ours in found]
 

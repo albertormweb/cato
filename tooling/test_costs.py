@@ -465,10 +465,13 @@ def test_the_folder_before_a_bare_number_tells_whose_it_is(home, tmp_path):
     assert _tasks(home) == {"0001": 3, "not attributed": 3}
 
 
+@pytest.mark.parametrize("committed", [True, False])
 @pytest.mark.parametrize("form", ["NFC", "NFD"])
-def test_a_spec_with_an_accent_in_its_name_is_the_projects(home, form):
-    _spec(home, "0003-añadir.md")
+def test_a_spec_with_an_accent_in_its_name_is_the_projects(home, form, committed):
+    if committed:
+        _spec(home, "0003-añadir.md")
     subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs", shell=True, cwd=home.project, check=True)
+    _spec(home, "0003-añadir.md")
     _session(home, ("11:00", unicodedata.normalize(form, "specs/0003-añadir.md")), ("11:01", None))
     assert _tasks(home).get("0003") == 2
 
@@ -590,3 +593,63 @@ def test_a_copy_in_a_resumed_session_does_not_change_the_task_of_the_first(home)
     _write(home.transcripts / "x" / "u2.jsonl", [_line(home.project, "u1-1", "11:01", output_tokens=M)])
     for _ in range(2):
         assert _tasks(home) == {"0001": 5, "not attributed": 1}
+
+
+@pytest.mark.parametrize("path", ["/" + "x" * 300, "{tmp}/closed/in", "\ud800", "~nobody-has-this-name", "$SOMEWHERE"])
+def test_a_folder_that_cannot_be_examined_loses_the_task_and_not_the_answers(home, tmp_path, path):
+    _library(home, tmp_path)  # with Git, or the other folder is not even looked at
+    (tmp_path / "closed").mkdir()
+    (tmp_path / "closed").chmod(0)
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", "specs/0001-a.md"),
+             ("11:02", path.format(tmp=tmp_path) + "/specs/0001"), ("11:03", None))
+    try:
+        out = home.run("--by", "task", "--json")
+    finally:
+        (tmp_path / "closed").chmod(0o700)
+    assert {r["name"]: r["answers"] for r in json.loads(out.stdout)["rows"]} == {"0001": 4, "not attributed": 4}
+    assert "could not be read" not in out.stderr
+
+
+def test_a_folder_under_home_is_another_project(home, tmp_path, monkeypatch):
+    _library(home, tmp_path)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", "~/library/specs/0001*.md"), ("11:02", None))
+    _session(home, ("12:00", "specs/0001-a.md"), ("12:01", "~/shop/specs/0001*.md"), ("12:02", None), name="u2")
+    assert _tasks(home) == {"0001": 6, "not attributed": 4}
+
+
+@pytest.mark.parametrize("other", ["../library/specs/0001*.md", "../library/specs/0001-z.md"])
+def test_a_number_alone_is_the_last_one_that_was_named(home, tmp_path, other):
+    _library(home, tmp_path)
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", other), ("11:02", "spec 0001"), ("11:03", None))
+    assert _tasks(home) == {"0001": 3, "not attributed": 5}
+
+
+def test_a_number_alone_in_a_worktree_after_its_file_in_the_main_folder(home):
+    subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs && git worktree add -q .worktrees/w",
+                   shell=True, cwd=home.project, check=True)
+    _write(home.transcripts / "x" / "w1.jsonl", [
+        _line(home.project, "w1", "11:00", content=_names("specs/0001-a.md"), output_tokens=M),
+        _line(home.project / ".worktrees" / "w", "w2", "11:10", content=_names("spec 0001"), output_tokens=M)])
+    assert _tasks(home) == {"0001": 5, "not attributed": 1}
+
+
+def test_a_label_that_repeats_its_number_is_one_spec(home):
+    _check(home, "Spec 0001: second review of 0001", "x")
+    assert _tasks(home) == {"0001": 4, "not attributed": 1}
+
+
+def test_a_mention_without_a_date_says_nothing(home):
+    lines = [_line(home.project, f"d{i}", "11:00", content=_names("specs/0001-a.md"), output_tokens=M) for i in range(2)]
+    for line in lines:
+        line["timestamp"] = "soon"
+    _write(home.transcripts / "x" / "w2.jsonl", lines)
+    assert _tasks(home) == {"0001": 3, "not attributed": 3}
+
+
+def test_an_answer_that_names_its_spec_in_its_second_line(home):
+    _write(home.transcripts / "x" / "w3.jsonl", [
+        _line(home.project, "e1", "11:00", output_tokens=M),
+        _line(home.project, "e1", "11:00", content=_names("specs/0001-a.md"), output_tokens=M)])
+    assert _tasks(home) == {"0001": 4, "not attributed": 1}

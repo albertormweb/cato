@@ -456,7 +456,7 @@ check every human answer, not only the visible goal (same lesson as C2).
 
 - (reviewer, round 3) A token count that is not a whole number can stop the reports or spoil the total for good. Claude Code is not known to write one.
 - A store that can only be read, or another program's SQLite file, ends in a traceback. Nothing is lost.
-- An answer saved while it was being written keeps the spec it had then: at most the one in progress in each session.
+- An answer saved while it was being written has the spec it had then until `costs.py` runs again with its transcript still there (corrected so since 0.13.2).
 - Asked for a worktree alone, answers whose spec was named in the main folder come out as "not attributed". Ask for the project.
 - The folder has to be written with the same capitals, and the history of a project that was moved or renamed cannot be asked for.
 - The cost on the wrong task, accepted in HL-58, and the names with an accent: corrected in 0.13.2 (spec 0023), with what is left measured there.
