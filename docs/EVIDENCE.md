@@ -39,6 +39,7 @@ task are on the branch `v0.6-lite`.
   `check.py --close` says in a clone that the entry is in no ledger: it is right. It also asks for a `.venv` with `pytest`, because Cato's own check uses it.
 - **That the reports were written by separate subagents**, and that nothing else in them was changed. The transcripts are private.
 - **The daily use in other projects, and their costs.** Those repositories and transcripts are private.
+- **That the author's session, which knew the pass criteria, gave no help to the agents of the benchmarks** when it passed their messages. The complete messages are not here.
 - **That the criteria of the benchmarks came before the runs.** Git dates can be changed by whoever commits.
 
 ## What cannot be checked any more

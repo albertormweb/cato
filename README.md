@@ -45,7 +45,7 @@ The rules are in `.claude/flow.md` and `.claude/rules-hard.md`. Other agent host
 every line.
 
 **No**, if you want quick prototypes or small edits, or cannot stop to answer questions. CATO is slower and costs more: in the benchmarks
-it took about 2 to 5 times as long as plain Claude Code, without counting the time a person takes to answer, and the task where it did
+it typically took 2 to 5 times as long as an agent without it, and once 7, without counting the time a person takes to answer, and the task where it did
 better was the slowest. In the author's projects, `reviewer` and `auditor` were about a third of the cost, and a large task has taken up to six
 rounds of review.
 
@@ -109,24 +109,25 @@ attributed": more than half of the main session in the author's projects (`bench
 
 ## Results
 
-This is **Cato-lite 0.13.3**, and **no benchmark has been run with this version**. These are from December 2026, with earlier ones,
-against plain Claude Code with the same project instructions. The pass criteria were written before the
-runs, and the 0.5 rows are compared with plain runs that other rows or versions had already used.
+This is **Cato-lite 0.13.3**, and **no benchmark has been run with this version, nor in Claude Code as you would use it**. In December 2026 the author
+compared earlier versions with an agent without CATO. The agents were subagents of the author's session, which passed the messages between them and
+imitated the hooks. The answers of the human were a script. The pass criteria were written before the runs.
 
-| Task | CATO version | Plain Claude Code | With CATO |
+| Task | CATO version | Without CATO | With CATO |
 |---|---|---|---|
 | A hidden product decision | 0.6 | 0/3 correct | 3/3 |
-| The same | 0.5 | 0/3 | 2/3 |
-| Two tasks already used to design CATO | 0.5 | 0/6 | 1/6 |
+| The same | 0.5 | 0/3 (the same runs) | 2/3 |
+| Two tasks already used to design CATO | 0.5 | 0/6 (three, by the plan, with a smaller model) | 1/6 |
 | A technical task, by the criteria as written | 0.7 | 2/3 | 1/3 |
 | The same, with two errors of the criteria corrected after the runs | 0.7 | 3/3 | 3/3 |
 | A change to a game's draw | 0.7 | 5/5 | 5/5 |
 
 - **Correct results**: better only in the first task, where asking the human decided the outcome. Version 0.6 had one more check, since
-  removed; the current one is built on 0.5. Version 0.4, with more agents, did not improve them in a new task.
-- **Saying that it is done**: plain Claude Code said so in every one of these runs, also the wrong ones. With CATO none did, and none could: nobody had
+  removed; the current one is built on 0.5. Version 0.4 did not improve them in a new task.
+- **Saying that it is done**: without CATO the agent said so in every one of these runs, also the wrong ones. With CATO none did, and none could: nobody had
   approved their specs. Five stopped at the limit of reviews, and in two the environment blocked the edits.
-- **Review**: in the technical task, all three plain versions could freeze the whole site. With CATO the reviewer caught that each time.
+- **Review**: in the technical task, the three versions without CATO could freeze the whole site, and with CATO the reviewer caught that each time. The
+  `auditor` was not reliable: it approved some deliveries and rejected others with the same defect.
 
 In daily use in the author's projects, the reviewer has found real defects with every test passing. Every benchmark, with its
 times and limits: `docs/VALIDATION.md`. What you can check yourself from this repository: `docs/EVIDENCE.md`.
@@ -136,8 +137,8 @@ times and limits: `docs/VALIDATION.md`. What you can check yourself from this re
 - Few runs, in projects of one person, who also wrote the criteria and played the human. **Nobody else has reported using it yet.**
 - The rules are instructions, and a model can ignore them. The hooks and the ledger stop mistakes, not someone who wants to get
   around them (`tooling/README.md`).
-- What the same work costs without this version is not known. Version 0.4, with more agents, used at least four times the tokens of plain Claude
-  Code (`docs/VALIDATION.md`).
+- What the same work costs without this version is not known. Version 0.4 used from 4 to 33 times the tokens
+  (`docs/VALIDATION.md`).
 - The hooks only work in Claude Code.
 
 ## Take part in the pilot

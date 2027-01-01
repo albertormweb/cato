@@ -22,42 +22,57 @@ They do not show that an agent follows the flow.
 
 ## 2. Benchmarks (`benchmarks/`)
 
-Base Claude Code against Cato-lite on the same task, oracle registered before
-the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
-`benchmarks/results/`. Those of C1 are only on branch `v0.6-lite`, in the same folders.
+The same task with and without Cato, k runs per arm, with the pass criteria ("oracle") registered before
+the runs. Protocols in `benchmarks/PROTOCOL-*.md`, results in `benchmarks/results/`. Those of C1 are only on branch `v0.6-lite`, in the same folders.
 
-"Base" is plain Claude Code. The base runs of 0.5 are not new: those of A3 and B6 are the ones of 0.4, and those of C1 the ones of 0.6. Held-out tasks had not been used to design the version under test.
+**They were not run in Claude Code as a user has it.** Every agent was a subagent of the author's session, which started the roles and passed the messages between
+them (`benchmarks/PROTOCOL-v0.4.md`, Amendment 3b). For that reason:
+
+- The hooks did not run: the session imitated them. No benchmark has used the real ones.
+- "Base", the arm without Cato, could not launch subagents, and plain Claude Code can.
+- The limits on the tools of each role were only instructions.
+- That session knew the oracles. It was told to add nothing to the messages, and it chose by hand which scripted answer fitted each question.
+- On A3, base was planned with Sonnet and Cato 0.4 with Opus. The later protocols and raw files do not name the model.
 
 | Version | Task | Base | Cato | Notes |
 |---|---|---|---|---|
-| 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0/3 with all its roles; 1/3 with one writer and up to three audits | The same defect in every first delivery; only the audit changed a result. The three with all its roles said that they were done, with the wrong result |
+| 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0/3 with all its roles; 1/3 with one writer, a reviewer and up to three audits | The same defect in every first delivery; only the audit changed a result. The three with all its roles said that they were done, with the wrong result |
 | 0.4 | B6, Betmaths (held-out) | 0/3 | 0/3, and 0/3 in a second try with a changed rule | "Not validated on held-out data". By a secondary measure, base 1/3 and Cato 0/3 both times |
-| 0.5 | A3 and B6 (used to design it) | 0/6 | 1/6 | Three runs stopped at the limit of reviews and one was blocked by the environment; in another the auditor approved a wrong result. "Did not show it improves correctness" |
-| 0.5 | C1, Betmaths (held-out): a hidden product decision | 0/3 | 2/3 | The third was blocked by the environment |
-| 0.6 | C1, the same | 0/3 | 3/3 | With one more check before the code, since removed: its contribution was not shown |
-| 0.7 | C2, Betmaths (held-out): a technical task | 2/3 | 1/3 | By the oracle as registered. 3/3 each once two errors in it were corrected after the runs. A freeze of the whole site stayed in the 3 base runs; with Cato the reviewer caught it 3 of 3 times. One run stopped at the limit of reviews |
-| 0.7 | C3, Once Mítico, then called Míticos FC (another project, k = 5, pre-set threshold) | 5/5 | 5/5 | Median 2 subagent calls: threshold met. One run stopped at the limit of reviews. Outside the registered rule, all base runs, which did not ask, applied the rule also where the human, when Cato asked, said not to |
+| 0.5 | A3 and B6 (used to design it) | 0/6, the same runs as 0.4 | 1/6 | Three runs stopped at the limit of reviews and one was blocked by the environment; in another the auditor approved a wrong result. "Did not show it improves correctness" |
+| 0.6 | C1, Betmaths (held-out): a hidden product decision | 0/3 | 3/3 | With one more check before the code, since removed: its contribution was not shown |
+| 0.5 | C1, the same | 0/3, the same runs as 0.6 | 2/3 | The third was blocked by the environment |
+| 0.7 | C2, Betmaths (held-out): a technical task | 2/3 | 1/3 | By the oracle as registered. 3/3 each once two errors in it were corrected after the runs. One Cato run stopped at the limit of reviews |
+| 0.7 | C3, Once Mítico, then called Míticos FC (held-out, k = 5, pre-set threshold) | 5/5 | 5/5 | Threshold met. One Cato run stopped at the limit of reviews |
 
-No Cato run of 0.5 to 0.7 said that it was done: nobody approved their specs, so by the rules none could. The detection tests of 0.4
-(`2026-12-15-v0.4-bench-b-summary.md`) compared reviewers, not whole tasks.
+Held-out tasks had not been used to design the version under test. The detection tests of 0.4 (`2026-12-15-v0.4-bench-b-summary.md`) compared reviewers, not whole tasks.
 
-**Time and cost.** Minutes from the start to the end of each run, from the raw files, median and range. The scripted human answered at once,
-so the time that a person takes is not in them. Runs blocked before finishing are left out.
+No Cato run of 0.5 to 0.7 said that it was done: nobody approved their specs, so by the rules none could. All the base runs said it.
+
+Seen in the runs, outside the registered criteria:
+
+- C1: a wrong profit figure that the spec did not mention was corrected in 2 of 3 base runs, 2 of 3 of Cato 0.6 and 0 of 3 of Cato 0.5.
+- C1: the auditors approved two deliveries and rejected three, and what they rejected was also in deliveries that others approved. The report calls the auditor "a useful probe and an
+  unreliable gate". It had happened on A3 too.
+- C2: a freeze of the whole site stayed in the 3 base runs. With Cato the reviewer caught it 3 of 3 times.
+- C3: the base runs, which did not ask, applied the rule also where the human, when Cato asked, said not to.
+
+**Time and cost.** Minutes between the first and the last event of each run that the author's session noted, median and range. They are approximate: they include passing the messages, and some
+events were noted late. The scripted human answered at once, so the time that a person takes is not in them. Left out: the Cato runs that wrote no code (two of 0.4 on B6 and one of 0.5 on C1),
+and those of 0.5 on A3 and B6, paused by a usage limit. Those of 0.4 on A3 have no times.
 
 | Version | Task | Base | Cato | Ratio | Subagent calls |
 |---|---|---|---|---|---|
-| 0.4 | B6, both tries | 10.3 (9.3 to 10.3) | 23.0, 28.7 and 50.2 | 2.2, 2.8 and 4.9 | 6, 7 and 10 |
+| 0.4 | B6, first try | 10.3 (9.3 to 10.3) | 23.0 (one run) | 2.2 | 6 |
+| 0.4 | B6, second try | the same | 28.7 (26.9 to 50.2) | 2.8 | 8 (7 to 10) |
 | 0.5 | C1 | 8.0 (7.2 to 8.4) | 18.9 and 29.3 | 2.4 and 3.7 | 2 and 3 |
 | 0.6 | C1 | 8.0 (7.2 to 8.4) | 37.0 (30.9 to 57.1) | 4.6 | 5 |
-| 0.7 | C2 | 8.9 (7.5 to 8.9) | 23.1 (21.5 to 24.6) | 2.6 | 3 |
-| 0.7 | C3 | 16.7 (9.6 to 20.9) | 32.5 (28.3 to 38.9) | 1.9 | 2 |
+| 0.7 | C2 | 8.9 (7.5 to 8.9) | 23.1 (21.5 to 24.6) | 2.6 | 3 (2 to 3) |
+| 0.7 | C3 | 16.7 (9.6 to 20.9) | 32.5 (28.3 to 38.9) | 1.9 | 2 (2 to 3) |
 
-The report of C2 says "roughly twice"; its raw file gives 2.6. The runs of 0.5 on A3 and B6 were paused by a usage limit, and those of 0.4 on A3
-have no times. Tokens were only noted, approximately, for 0.4: on A3, 0.12 million for base, 0.6 to 0.8 with all its roles and 2 to 4 with
-one writer and audits; on B6, 0.2 for base and 0.9 for the one Cato run of the first try that delivered.
+The slowest run, of 0.6, took 7.1 times the median of base. The report of C2 says "roughly twice"; its raw file gives 2.6. Tokens were only noted, approximately, for 0.4: on A3, 0.12 million
+for base, 0.6 to 0.8 with all its roles and 2 to 4 with one writer and audits, which is the closest to today's design; on B6, 0.2 for base and 0.9 for the Cato run of the first try that delivered.
 
-Limits: small k, oracles and the scripted human written by the author, two
-projects.
+Other limits: few runs, two projects, and the same person wrote the oracles and the answers of the human.
 
 ## 3. Field use
 
