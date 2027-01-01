@@ -1398,3 +1398,18 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/costs.py, <worktree>/TECH-DEBT.md, <scratch>/rev23b.pOng/tooling/test_probe.py, <scratch>/rev23b.pOng/mut.py, <scratch>/rev23b.pOng/real.py]
 next_action: Log this HANDOFF. This is the second reviewer FAIL, the limit in config.md, so ask the human whether to go on with another round or accept the two findings, and cite the ledger entry. If authorised, fix both with a test each, update TECH-DEBT.md:465, and send the new range to the reviewer.
 ```
+
+### 2027-01-01, spec 0023, reviewer (round 3), c1bce7e..9206520
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=2
+summary: CHECK PASS; both round 2 findings are corrected as named, 15 of 15 mutations caught, real store keeps its 9,263 answers and total. Two low product defects, also in 0.13.0, block on L: an inner project's spec goes to the outer one when only that is asked for, and another project's file with the same name counts as this one's.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/costs.py, <worktree>/tooling/test_costs.py, <scratch>/rev23c.96ss/tooling/test_probe.py, <scratch>/rev23c.96ss/tooling/test_probe2.py, <scratch>/rev23c.96ss/mut.py]
+next_action: Log this HANDOFF. HL-64 authorised only this third round, so ask the human whether to fix both findings and run another review, or accept them and record them in TECH-DEBT.md; cite the new ledger entry.
+```
