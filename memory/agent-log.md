@@ -1491,3 +1491,19 @@ summary: CHECK PASS (734 tests collected); round 2's findings are corrected, all
 artifacts: [<worktree>/README.md, <worktree>/docs/VALIDATION.md, <worktree>/setup.sh, <worktree>/benchmarks/results/2026-12-16-v0.7-lite-heldout-c2-raw.jsonl, <worktree>/benchmarks/results/2026-12-17-v0.7-lite-consolidation-c3-raw.jsonl, <worktree>/benchmarks/results/2026-12-16-v0.4-bench-a3.md, <scratch>/dur.py]
 next_action: Log this HANDOFF. This is the third reviewer FAIL, and HL-66 authorised only this round: ask the human whether to correct M1 and run another review, or accept it, and cite the ledger entry. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
 ```
+
+### 2027-01-01, spec 0024, reviewer (round 4), 4b883a6..8c7862e
+
+(Absolute paths shortened to `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=3
+summary: CHECK PASS; round 3's findings are corrected, and every result, time, token and call figure matches the raw files and a clean public clone.
+  Blocking: README and VALIDATION.md call the benchmarks runs of "plain Claude Code"; the protocols say a relay harness, "not Claude Code", with emulated hooks, and in A3 Sonnet for the plain arm against Opus for Cato. Neither page says so.
+  Low: 0.4's tokens reached 17-33x in the arm with fewer agents; C1's unregistered result against 0.5 omitted; one run took 7.1x and the time exclusions are inconsistent.
+artifacts: [<worktree>/README.md, <worktree>/docs/VALIDATION.md, <worktree>/docs/EVIDENCE.md, <worktree>/benchmarks/PROTOCOL-v0.4.md, <worktree>/benchmarks/PROTOCOL-v0.5-lite.md, <worktree>/benchmarks/results/2026-12-16-v0.4-bench-a3.md]
+next_action: Log this HANDOFF. Correct M1 in README.md and docs/VALIDATION.md, and L1 to L3 in the same pass since they touch the same paragraphs, then send it back for the second and last round that HL-67 authorises. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
+```
