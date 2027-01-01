@@ -83,18 +83,11 @@ human check against `TECH-DEBT.md`.
 
 ### Spec 0017, low findings (reviewer, unaccepted)
 
-- What a merge brings after the last report does not block: `--close` names the files and leaves it to the reader. In the opposite case, after
-  another change landed in the main branch, a squash merge can be told that a file "is not as approved" when it only is newer. Closing on the
-  task's branch, before the merge, avoids both; `flow.md` does not say so, only `tooling/README.md`.
-- A report pasted in the log with no heading at all is taken as part of the one above it.
-- A badly formed heading that has no range (`### 2026-12-31, spec 0001 auditor`), a capital S or another order is ignored in silence, so a FAIL under it does not
-  stop the closing. None of the real logs has one.
-- The tests do not notice if only the text-only findings of an L task are counted, not the test-only ones.
-- A task lowered to S after a REJECT that the human accepted cannot be closed: a false alarm.
-- With `status.showUntrackedFiles=no` in the user's Git, a new file that was never committed goes unseen.
-- (auditor) A change to `CLAUDE.md` or `.github/` after the approval counts as a document and is not mentioned, although the first loads the rules and a workflow can deploy.
-  It happened in 5 of 71 past tasks.
-- (auditor) A comment after `size:` or `status:` in the frontmatter gives a false refusal, and no test fixes the message "changed after the last report".
+Corrected in 0.13.1 (spec 0022), except what `tooling/README.md` lists under "What it cannot see".
+
+### Spec 0022, low findings (reviewer, unaccepted)
+
+- A dated note in the log that names the spec, such as `### 2026-12-31, note about spec 0001`, is taken as a report that cannot be read, and blocks the closing. It errs on the safe side.
 
 ### Spec 0018, low findings (reviewer, unaccepted)
 

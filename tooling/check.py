@@ -386,12 +386,12 @@ def read_reports(text: str) -> tuple[list[dict], list[str]]:
 
 def front_matter(spec: Path) -> dict[str, str]:
     front = re.match(r"---\r?\n(.*?)\n---", spec.read_text(encoding="utf-8-sig", errors="replace"), re.S)
-    return dict(re.findall(r"^(\w+):[ \t]*(.*?)(?:[ \t]+#.*)?[ \t\r]*$", front[1] if front else "", re.M))
+    return {k: v.strip() for k, v in re.findall(r"^(\w+):(.*?)(?:[ \t]+#.*)?[ \t\r]*$", front[1] if front else "", re.M)}
 
 
 # Documents that give orders to agents, and what a document in docs/, specs/ or memory/ is made of.
 ORDERS = ("claude.md", "claude.local.md", "agents.md", "gemini.md", "skill.md", "copilot-instructions.md")
-READ = ("", ".md", ".txt", ".rst", ".adoc", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".pdf", ".csv", ".jsonl")
+READ = (".md", ".txt", ".rst", ".adoc", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".pdf", ".csv", ".jsonl")
 
 
 def kind(path: str) -> str:
@@ -433,19 +433,21 @@ def changed_since(root: Path, head: str) -> tuple[set[str], set[str], bool] | No
     if git_out(root, "merge-base", "--is-ancestor", head, "HEAD") is None:
         return differ, set(), False
     ours = git_out(root, "log", "--ancestry-path", "--remerge-diff", "--format=", *names, f"{head}..HEAD", "--", ".")
-    brought = set() if ours is None else differ - split(ours)  # Git before 2.35 cannot tell: everything counts
+    # Git cannot tell in a merge of three or more branches, nor in any before 2.35: then everything counts.
+    several = git_out(root, "rev-list", "--min-parents=3", "--count", f"{head}..HEAD") != "0\n"
+    brought = set() if ours is None or several else differ - split(ours)
     return differ - brought, brought, True
 
 
 def deleted_tests(root: Path, head: str) -> set[str]:
-    """Test files of `head` that are gone, or that were renamed to something that is not a test."""
+    """Test files of `head` that are gone, or that were renamed to something that is not a test, or not of its type."""
     fields = (git_out(root, "diff", "--name-status", "--find-renames", "--diff-filter=DR", "--relative", "-z", head,
                       "HEAD", "--", ".") or "").split("\0")
     gone = set()
     while len(fields) > 1:
         letter, old = fields.pop(0), fields.pop(0)
         new = fields.pop(0) if letter.startswith("R") else None
-        if TEST_FILE.search(old) and not (new and TEST_FILE.search(new)):
+        if TEST_FILE.search(old) and not (new and TEST_FILE.search(new) and Path(new).suffix == Path(old).suffix):
             gone.add(old)
     return gone
 
@@ -559,7 +561,7 @@ def close(root: Path, number: str) -> int:
             tests = sorted(f for f in changed - gone if kind(f) == "test")
             if orders and "reviewer" in last:  # a later reviewer is enough for these
                 later = changed_since(root, last["reviewer"]["range"].rpartition("..")[2])
-                orders &= later[0] if later else orders
+                orders &= later[0] | later[1] if later else orders  # all that it did not see
             where = "" if contained else (f"HEAD does not contain the approved commit {head}, and these files are not as "
                                           "approved (close the task on its branch, before the merge): ")
             if other:

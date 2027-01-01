@@ -32,7 +32,7 @@ merge it works only while nothing else changed. What it cannot see:
 - whether the reports are right, or cover every commit between them;
 - a HANDOFF pasted under the report of another task, or before the first heading;
 - whether a text in `docs/` is read by the application or by an agent;
-- with Git older than 2.35, which files only came in a merge: then they all count.
+- with Git older than 2.35, or after a merge of three or more branches at once, which files only came in a merge: then they all count.
 
 ```bash
 python tooling/check.py          # print CHECK PASS / CHECK FAIL

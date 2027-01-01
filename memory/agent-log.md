@@ -1300,3 +1300,19 @@ summary: 28262d3 adds no private project name, spending amount, secret or person
 artifacts: [<scratch>/reviewrel2/public, <scratch>/reviewrel2/new, <scratch>/reviewrel2/proj, <scratch>/bvn2kfft9.output]
 next_action: Push only `release-0.13.0` by name, never `pilot` or `--all`, and continue with what HL-60 authorises. If you correct the low finding or log this HANDOFF before publishing, rebuild the single commit on 79b1e84 and repeat the search for names and amounts on the new commit.
 ```
+
+### 2027-01-01, spec 0022, reviewer, 23ac97f..ac54664
+
+(Absolute paths shortened to `<scratch>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=6
+summary: Project check passes and the 0022 checks fail on the old code. M1: a later reviewer PASS clears CLAUDE.md, CI or a
+deleted test changed in a side branch that the reviewer never saw, and --close says CAN BE CLOSED without naming them.
+Six low findings, the clearest being files without an extension in docs/ (Makefile, CNAME, scripts) passing as documents.
+artifacts: [tooling/check.py, tooling/test_close.py, tooling/README.md, <scratch>/rev.kStb/zz.py]
+next_action: Fix M1 with a test that fails on the current code, copy the low findings left uncorrected to TECH-DEBT.md under 0022, and send it back to the reviewer.
+```

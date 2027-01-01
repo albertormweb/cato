@@ -465,7 +465,7 @@ def _fail_without_heading(t):
 @pytest.mark.parametrize("damage, named", [
     *(pytest.param(_put(path), path, id=path) for path in (
         "CLAUDE.md", "AGENTS.md", "app/CLAUDE.md", ".github/workflows/deploy.yml", ".github/copilot-instructions.md",
-        "docs/tool.py", "app/prompt.md", ".cursor/rules/x.md")),
+        "docs/tool.py", "docs/Makefile", "app/prompt.md", ".cursor/rules/x.md")),
     pytest.param(_hidden_behind_the_merge, "app/code.py", id="behind the merge"),
     pytest.param(_in_a_side_branch, "app/code.py", id="in a side branch"),
     pytest.param(_inside_the_merge, "app/code.py", id="inside the merge"),
@@ -542,9 +542,10 @@ def test_what_was_settled_still_closes(task, change):
     assert out.returncode == 0, out.stdout
 
 
-def test_a_test_renamed_to_something_that_does_not_run_is_a_deleted_one(task):
+@pytest.mark.parametrize("name", ["app/old.txt", "tests/test_a.py.disabled"])
+def test_a_test_renamed_to_something_that_does_not_run_is_a_deleted_one(task, name):
     _moved_test(task)
-    task.git("mv", "tests/test_b.py", "app/old.txt")
+    task.git("mv", "tests/test_b.py", name)
     task.git("commit", "-qm", "hide")
     out = task.close()
     assert out.returncode == 1 and "tests/test_a.py" in out.stdout
@@ -559,6 +560,60 @@ def test_a_conflict_solved_by_hand_is_looked_at_again(task):
     task.commit("app/code.py", "approved and theirs")
     out = task.close()
     assert out.returncode == 1 and "app/code.py" in out.stdout
+
+
+@pytest.mark.parametrize("path", ["CLAUDE.md", ".github/workflows/d.yml", "tests/test_a.py"])
+def test_a_later_reviewer_does_not_clear_what_it_did_not_see(task, path):
+    """A side branch leaves from the approved commit, the reviewer reads another one, and then they are joined."""
+    _put("tests/test_a.py")(task)
+    task.good_log(head=task.git("rev-parse", "HEAD").strip())
+    main = _branch(task)
+    task.git("checkout", "-qb", "side")
+    if path.startswith("tests"):
+        task.git("rm", "-q", path)
+        task.git("commit", "-qm", "delete")
+    else:
+        _put(path)(task)
+    task.git("checkout", "-q", main)
+    _put("AGENTS.md")(task)
+    head = task.git("rev-parse", "--short=7", "HEAD").strip()
+    log = (task.root / "memory/agent-log.md").read_text(encoding="utf-8")
+    task.commit("memory/agent-log.md", f"{log}### 2026-12-31, spec 0001, reviewer (round 2), {head}..{head}\n\n"
+                + _handoff("reviewer"))
+    assert task.close().returncode == 0
+    task.git("merge", "-q", "--no-ff", "--no-edit", "side")
+    out = task.close()
+    assert out.returncode == 1 and path in out.stdout and "AGENTS.md" not in out.stdout, out.stdout
+
+
+def test_a_test_that_the_main_branch_deleted_is_not_a_deleted_one_of_the_task(task):
+    _put("tests/test_a.py")(task)
+    main = _approved_branch(task)
+    task.git("checkout", "-q", main)
+    task.git("rm", "-q", "tests/test_a.py")
+    task.git("commit", "-qm", "delete")
+    task.git("checkout", "-q", "work")
+    task.git("merge", "-q", "--no-edit", main)
+    assert task.close().returncode == 0
+
+
+def test_a_merge_of_three_branches_cannot_hide_a_change(task):
+    main = _approved_branch(task)
+    for name in ("four", "five"):
+        task.git("checkout", "-qb", name, main)
+        task.commit(f"{name}.md", "x")
+    task.git("checkout", "-q", "work")
+    task.git("merge", "-q", "--no-edit", "four", "five")
+    (task.root / "app/code.py").write_text("not reviewed")
+    task.git("commit", "-qa", "--amend", "--no-edit")
+    out = task.close()
+    assert out.returncode == 1 and "app/code.py" in out.stdout, out.stdout
+
+
+def test_a_comment_alone_is_not_an_acceptance(task):
+    _rejected(task)
+    task.spec("M", "APPROVED (HL-1)", "accepted:   # HL-1 was about something else\n")
+    assert task.close().returncode == 1
 
 
 @pytest.mark.parametrize("note", ["test-only=0", "text-only=0"])
