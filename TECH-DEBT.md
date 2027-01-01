@@ -482,6 +482,10 @@ Both are older than 0.13.2, the totals are right, and none of the author's proje
 - `tooling/check.py`, `kind()`: a report in `benchmarks/` is listed with the orders to agents and the scripts.
 - `.claude/check.json` has no `releases`. The human decided one tag for the three versions (HL-68).
 
+## Spec 0025: installer (reviewer, older than the change, unaccepted)
+
+- `setup.sh` removes a `.gitignore` line `.claude/`, but not `.claude/*`, nor the same line with a CRLF ending. Then the rules of Cato are not committed, and it does not say so. `docs/ADOPT.md` says that it removes a line that ignores all of `.claude/`.
+
 ## Spec 0024: documents (reviewer and auditor, low, unaccepted)
 
 - No test compares the results table of the README with the raw figures in `benchmarks/results/`.

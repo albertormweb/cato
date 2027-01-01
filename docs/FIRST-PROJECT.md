@@ -31,7 +31,7 @@ If the repository is public, or you do not want to share it, keep it out of Git 
 
 ```bash
 cd ~/code/word-counter
-echo "memory/human-ledger.jsonl" >> .gitignore
+printf '\nmemory/human-ledger.jsonl\n' >> .gitignore
 ```
 
 Then nobody else can check your approvals, and the only copy is yours: save one from time to time, and before you remove a worktree where you took decisions.
@@ -52,6 +52,8 @@ the `cp` line above, and afterwards put your copy back:
 cd ~/code/word-counter
 cp ../word-counter-ledger.jsonl memory/human-ledger.jsonl
 ```
+
+On another computer that has the project, `git pull` deletes its file too: make the same copy there first.
 
 Commit the result:
 

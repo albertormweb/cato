@@ -1568,3 +1568,19 @@ summary: CHECK PASS, 740 tests; warnings match the code and the corrected figure
 artifacts: [docs/FIRST-PROJECT.md, docs/ADOPT.md, docs/VALIDATION.md, setup.sh, tooling/test_documents.py, tooling/human_ledger.py]
 next_action: Correct H1 in docs/FIRST-PROJECT.md with a test that changes branch and merges, and send it back to the reviewer (round 2). Copy L1 to L5 to TECH-DEBT.md under 0025, unaccepted, unless corrected. Tell the human about the .gitignore defect of setup.sh and about L2 before publishing.
 ```
+
+### 2027-01-01, spec 0025, reviewer (round 2), abcc410..5881ca3
+
+(Absolute paths shortened to `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=3
+summary: CHECK PASS; test_documents 36 passed. The setup.sh correction holds on ten invented projects and its test fails without it; round 1's H1 is corrected.
+  Blocking: the guide's `echo >> .gitignore` has the same missing-newline defect; in a project already in use it can stop ignoring .env and leave the ledger in Git (reproduced with another file name).
+  Outside the diff: setup.sh does not remove `.claude/` with CRLF, or `.claude/*`, so the flow is not committed.
+artifacts: [<worktree>/docs/FIRST-PROJECT.md, <worktree>/setup.sh, <worktree>/tooling/test_documents.py, <worktree>/CHANGELOG.md]
+next_action: Log this HANDOFF. This is the second reviewer FAIL on 0025, the limit in config.md, so ask the human before a third round. If they agree, correct M1 in docs/FIRST-PROJECT.md with a test that starts from a .gitignore without a final newline. Correct L1 to L3 or copy them to TECH-DEBT.md under 0025, unaccepted, and tell the human about the `.claude/` line of setup.sh.
+```

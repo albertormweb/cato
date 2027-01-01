@@ -93,12 +93,16 @@ def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(invented, committe
     (project / LEDGER).write_text('{"text": "I approve, and this is private"}\n')
     section = _read(ROOT / "docs/FIRST-PROJECT.md").split("\n### What it records of what you write\n")[1]
     ignore, remove, restore, commit = re.findall(r"```bash\n(.*?)```", section, re.S)[:4]
+    (project / ".env").write_text("KEY=invented\n")
+    with (project / ".gitignore").open("a") as file:
+        file.write(".env")  # a project in use, whose last line has no newline
     if committed:
         run("git add -A && git commit -qm x && git branch old", project)
         assert LEDGER in run("git ls-files", project)
     run(ignore)
     run(remove if committed else commit)
-    assert LEDGER not in run("git ls-files", project) and ".gitignore" in run("git ls-files", project)
+    tracked = run("git add -A && git ls-files", project).splitlines()
+    assert LEDGER not in tracked and ".env" not in tracked and ".gitignore" in tracked
     assert "private" in (project / LEDGER).read_text()
 
     run("git checkout -q -b task", project)  # the flow's next step: a branch, more decisions, and the merge
@@ -126,8 +130,7 @@ def test_installing_does_not_stop_ignoring_the_secrets_of_the_project(invented, 
     lines = (project / ".gitignore").read_bytes().split(b"\n")
     assert lines[1].rstrip(b"\r") == b".env" and b"" not in lines[:-1]
     assert (project / ".gitattributes").read_bytes().startswith(b"*.png binary" + (last.encode() or b"\n") + b"*.sh")
-    if last != "\r\n":  # Git itself does not understand that line
-        assert ".env" not in run("git add -A && git ls-files", project).splitlines()
+    assert ".env" not in run("git add -A && git ls-files", project).splitlines()
 
 
 def _block(heading, number=0):
