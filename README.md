@@ -50,7 +50,7 @@ taken up to six rounds of review.
 
 ## Install
 
-You need Claude Code, Python 3.8+, Git and a POSIX shell (Git Bash on Windows).
+You need Claude Code, Python 3.8+, Git and a POSIX shell (Git Bash on Windows, where `python3` may be `python`).
 
 ```bash
 git clone https://github.com/albertormweb/cato.git
@@ -66,7 +66,9 @@ result, open Claude Code there and describe the first task. Step by step: `docs/
 From Cato's folder, after `git pull`. Nothing in your project is replaced without `--apply`, and nothing is committed for you.
 
 ```bash
-./update.sh ~/code/my-project --adopt      # once: records the installed version
+./update.sh ~/code/my-project --adopt      # once: writes .cato-manifest.json, the installed version
+git -C ~/code/my-project add .cato-manifest.json
+git -C ~/code/my-project commit -m "Adopt Cato's manifest"
 ./update.sh ~/code/my-project --update     # preview, and the command that applies it
 ```
 
@@ -85,8 +87,8 @@ Your own changes are kept; where both sides changed a file, it stops and you cho
 In the project, with everything committed:
 
 ```bash
-python tooling/check.py                # your tests
-python tooling/check.py --close 0007   # is the task of spec 0007 complete?
+python3 tooling/check.py                # your tests
+python3 tooling/check.py --close 0007   # is the task of spec 0007 complete?
 ```
 
 `--close` reads the spec, the reports, your recorded decisions and Git, and says what is missing, such as anything that changed after
@@ -107,18 +109,23 @@ attributed": more than half of the main session in the author's projects (`bench
 ## Results
 
 This is **Cato-lite 0.13.3**, and **no benchmark has been run with this version**. These are from December 2026, with earlier ones,
-against plain Claude Code with the same project instructions and with the pass criteria written before the runs:
+against plain Claude Code with the same project instructions. The pass criteria were written before the runs.
 
 | Task | CATO version | Plain Claude Code | With CATO |
 |---|---|---|---|
 | A hidden product decision | 0.6 | 0/3 correct | 3/3 |
 | The same | 0.5 | 0/3 | 2/3 |
-| A technical task | 0.7 | 3/3, and all three could freeze the site | 3/3, and the reviewer caught the freeze each time |
+| A technical task, by the criteria as written | 0.7 | 2/3 | 1/3 |
+| The same, with two errors of the criteria corrected after the runs | 0.7 | 3/3 | 3/3 |
 | A change to a game's draw | 0.7 | 5/5 | 5/5 |
 
-It gave better results where asking decided the outcome, and the same number of correct ones in the rest. In daily use in the
-author's projects, the reviewer has found real defects with every test passing. All of it, with its limits: `docs/VALIDATION.md`. What
-you can check yourself from this repository: `docs/EVIDENCE.md`.
+- **Product decision**: asking decided the outcome. Version 0.6 had one more check, since removed; the current one is built on 0.5.
+- **Technical task**: no measurable difference in correct results, by either reading. All three plain versions could freeze the whole site,
+  and with CATO the reviewer caught that each time. One of the three with CATO stopped at its limit of reviews and waited for the human.
+- **Draw**: no difference.
+
+In daily use in the author's projects, the reviewer has found real defects with every test passing. All of it, with its limits:
+`docs/VALIDATION.md`. What you can check yourself from this repository: `docs/EVIDENCE.md`.
 
 ## Limits
 
@@ -139,4 +146,4 @@ too. For anything else, [open an issue](https://github.com/albertormweb/cato/iss
 templates. The rest is Cato's own development: `specs/`, `memory/`, `benchmarks/` and `PLANNING.md`. Design: `DESIGN.md`. Vocabulary:
 `docs/CONCEPTS.md`. Longer thesis: `docs/POSITIONING.md`. Plan for updates: `docs/ROADMAP-CATO-UPDATES.md`.
 
-Tests: `python -m pytest tooling/ -c tooling/pytest.ini`. Cato the Censor reviewed, approved, and could veto. MIT, see `LICENSE`.
+Tests: `python3 -m pytest tooling/ -c tooling/pytest.ini`. Cato the Censor reviewed, approved, and could veto. MIT, see `LICENSE`.

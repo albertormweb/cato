@@ -69,10 +69,10 @@ def test_the_commands_of_the_readme_run_as_written(tmp_path):
     """On invented projects, in a home of its own. Only the address of the clone changes: this copy's."""
     bin_ = tmp_path / "bin"
     bin_.mkdir()
-    for name in ("python", "python3"):
-        (bin_ / name).write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
-        (bin_ / name).chmod(0o755)
-    env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bin_}:{os.environ['PATH']}", "GIT_CONFIG_GLOBAL": os.devnull}
+    (bin_ / "python3").write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    (bin_ / "python3").chmod(0o755)
+    env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bin_}:{os.environ['PATH']}", "GIT_CONFIG_GLOBAL": os.devnull,
+           **{f"GIT_{who}_{what}": "t@t" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}
     env.pop("CLAUDE_CONFIG_DIR", None)
 
     def run(script, folder, answers="", ok=(0,)):
@@ -81,7 +81,7 @@ def test_the_commands_of_the_readme_run_as_written(tmp_path):
         return out.stdout
 
     def commit(folder):
-        run("git add -A && git -c user.name=t -c user.email=t@t commit -qm x", folder)
+        run("git add -A && git commit -qm x", folder)
 
     source = tmp_path / "github" / "cato"  # the tracked files of this copy, as they are now
     for name in filter(None, run("git ls-files -z", ROOT).split("\0")):
@@ -89,8 +89,11 @@ def test_the_commands_of_the_readme_run_as_written(tmp_path):
             (source / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, source / name)
     run("git init -q", source)
+    now = {name: (source / name).read_bytes() for name in (".framework-version", "tooling/check.py")}
+    (source / ".framework-version").write_text("0.9.9\n")  # first, an older version, to have something to update
+    (source / "tooling/check.py").write_bytes(now["tooling/check.py"] + b"# older\n")
     commit(source)
-    run(f"git tag v{_read(ROOT / '.framework-version').strip()}", source)  # projects.py compares with releases
+    run("git tag v0.9.9", source)
     install = _block("Install").replace("https://github.com/albertormweb/cato.git", str(source))
     run(install, tmp_path, answers="Shop\nPython\npython3 -m unittest\n")
     project, other = tmp_path / "code/my-project", tmp_path / "code/other"
@@ -99,11 +102,17 @@ def test_the_commands_of_the_readme_run_as_written(tmp_path):
     (project / "specs/0007-x.md").write_text("---\nsize: S\nstatus: PENDING_APPROVAL\n---\n")
     commit(project)
 
+    for name, content in now.items():
+        (source / name).write_bytes(content)
+    commit(source)
+    run(f"git tag v{now['.framework-version'].decode().strip()}", source)  # projects.py compares with releases
+
     cato = tmp_path / "cato"
-    first, *_ = _block("Update").splitlines()
-    assert "--adopt" in first and "created .cato-manifest.json" in run(first, cato)
+    run("git pull -q --tags", cato)
+    apply = run(_block("Update"), cato).split("To apply them:")[1].strip().splitlines()[0]
+    run(apply, cato)
+    assert (project / "tooling/check.py").read_bytes() == now["tooling/check.py"]
     commit(project)
-    run(_block("Update"), cato)
     assert "my-project" in run(_block("Update", 1), cato, ok=(0, 1))  # 1: the other one was not adopted
 
     tests, close = _block("Check a task").splitlines()

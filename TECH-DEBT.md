@@ -475,6 +475,10 @@ check every human answer, not only the visible goal (same lesson as C2).
 
 Both are older than 0.13.2, the totals are right, and none of the author's projects is affected. `tooling/README.md` says both.
 
+## Spec 0024: documents (reviewer, low, unaccepted)
+
+- No test compares the results table of the README with the raw figures in `benchmarks/results/`.
+
 ## Spec 0020: `projects.py` (low, unaccepted)
 
 - (reviewer) Ctrl-C while a project is being examined, not written, shows a confusing line for that project. The final line says that it was interrupted, and nothing is lost.

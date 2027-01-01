@@ -1443,3 +1443,19 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/costs.py, <worktree>/tooling/test_costs.py, <worktree>/benchmarks/results/2027-01-01-cost-attribution.md, <scratch>/audit23.ociy]
 next_action: Append this HANDOFF to memory/agent-log.md, commit, run `python tooling/human_ledger.py verify` and then `python tooling/check.py --close 0023`.
 ```
+
+### 2027-01-01, spec 0024, reviewer, 4b883a6..279bec7
+
+(Absolute paths shortened to `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=1 low=5
+summary: CHECK PASS (734 tests); the figures and commands of EVIDENCE.md hold on a clean public clone, except the claims in L4 and L5.
+  Blocking: README gives C2 as 3/3 and 3/3 under criteria "written before the runs"; as registered it was 2/3 plain and 1/3 CATO, and the diff deletes that disclosure.
+  Low: uncommitted manifest stops --update; the test never does a real update; `python` missing on macOS; "word for word" and "any pair of versions" overclaim.
+artifacts: [<worktree>/README.md, <worktree>/docs/EVIDENCE.md, <worktree>/tooling/test_documents.py, <worktree>/benchmarks/results/2026-12-16-v0.7-lite-heldout-c2.md, <worktree>/benchmarks/results/2026-12-16-v0.7-lite-heldout-c2-raw.jsonl]
+next_action: Fix M1 by stating C2's registered results (2/3 and 1/3) beside the corrected ones, and send it back to the reviewer. Copy any low finding left unfixed to TECH-DEBT.md under 0024.
+```

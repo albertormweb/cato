@@ -29,7 +29,7 @@ the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
 | Task | What it tests | Result |
 |---|---|---|
 | C1, Betmaths (held-out) | A hidden product decision | base 0/3, lite 3/3 (v0.6), 2/3 (v0.5) |
-| C2, Betmaths (held-out) | A technical task | 3/3 each with the corrected oracle; lite reviewers caught a site freeze in all 3 base runs |
+| C2, Betmaths (held-out) | A technical task | 2/3 base and 1/3 lite by the oracle as registered, 3/3 each once two errors in it were corrected after the runs; a freeze of the whole site stayed in the 3 base runs, and in lite the reviewer caught it 3 of 3 times |
 | C3, Once Mítico, then called Míticos FC (consolidation) | Another project, k = 5, pre-set threshold | 5/5 each, lite 0 false DONE, median 2 subagent calls: threshold met |
 
 Limits: small k, oracles and the scripted human written by the author, two
