@@ -16,7 +16,7 @@ It asks three things:
 |---|---|---|
 | Project name | `Word counter` | `CLAUDE.md` |
 | Stack | `Python 3.12, pytest` | `CLAUDE.md` |
-| Test command | `python -m pytest -q` | `.claude/check.json` |
+| Test command | `python3 -m pytest -q` | `.claude/check.json` |
 
 No tests yet is fine: with pytest, "no tests collected" counts as a pass until there is a test file. With another
 runner, leave the command empty until there are tests.
@@ -112,6 +112,6 @@ closes, or `PLANNING.md` says what is waiting for you.
 | Sizes, review rounds | `.claude/config.md` |
 | Specs | `specs/` |
 | Waiting for you | `PLANNING.md` (Pending approval) |
-| Your decisions | `memory/human-ledger.jsonl` (`python tooling/human_ledger.py verify`) |
+| Your decisions | `memory/human-ledger.jsonl` (`python3 tooling/human_ledger.py verify`) |
 | Choices made without you | `memory/decisions.md` |
 | Reviewer and auditor reports | `memory/agent-log.md` |

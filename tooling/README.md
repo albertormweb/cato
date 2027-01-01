@@ -36,9 +36,9 @@ merge it works only while nothing else changed. What it cannot see:
 - with Git older than 2.35, or after a merge of three or more branches at once, which files only came in a merge: then they all count.
 
 ```bash
-python tooling/check.py          # print CHECK PASS / CHECK FAIL
-python tooling/check.py --hook   # what the Stop hook runs
-python tooling/check.py --close 0007   # whether the task of spec 0007 can be closed, and what is missing
+python3 tooling/check.py          # print CHECK PASS / CHECK FAIL
+python3 tooling/check.py --hook   # what the Stop hook runs
+python3 tooling/check.py --close 0007   # whether the task of spec 0007 can be closed, and what is missing
 ```
 
 `.claude/check.json`:
@@ -86,9 +86,9 @@ same OS user and the guard matches text:
   only warns, and it does not check the answers to questions.
 
 ```bash
-python tooling/human_ledger.py verify [--transcripts]
-python tooling/human_ledger.py find "131"
-python tooling/human_ledger.py show HL-3
+python3 tooling/human_ledger.py verify [--transcripts]
+python3 tooling/human_ledger.py find "131"
+python3 tooling/human_ledger.py show HL-3
 ```
 
 ## `py.sh` (installed in projects)
@@ -102,8 +102,8 @@ Keeps the portable copies of `AGENTS.md` identical:
 `.cursor/rules/cato.md`, `.clinerules/cato.md`, `.github/copilot-instructions.md`.
 
 ```bash
-python tooling/sync_rules.py          # check; exit 1 if stale
-python tooling/sync_rules.py --fix    # rewrite the copies
+python3 tooling/sync_rules.py          # check; exit 1 if stale
+python3 tooling/sync_rules.py --fix    # rewrite the copies
 ```
 
 ## `project_status.py`, `manifest.py` and `project_update.py` (Cato only)
@@ -148,9 +148,9 @@ the HANDOFF `findings:` line, Cato 0.7.1+). It is how the severity rule is
 measured; it is not installed in projects.
 
 ```bash
-python tooling/stats.py ../my-project          # table
-python tooling/stats.py ../my-project --json
-python tooling/stats.py ../my-project --events  # one JSON line per report, task and later defect
+python3 tooling/stats.py ../my-project          # table
+python3 tooling/stats.py ../my-project --json
+python3 tooling/stats.py ../my-project --events  # one JSON line per report, task and later defect
 ```
 
 `--events` is for other tools: `null` means unknown, `cato` is the version at the commit that was checked, and no text of the reports is included.
@@ -209,7 +209,7 @@ removed in 0.7.1; tag `v0.4-evals` keeps it.
 ## Tests
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini
+python3 -m pytest tooling/ -c tooling/pytest.ini
 ```
 
 Requires `pytest` and a POSIX `sh` (for `py.sh`; skipped without one).

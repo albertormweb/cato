@@ -7,8 +7,8 @@ reaches 2026-12-30.
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 734 passed
-python tooling/sync_rules.py                        # copies match AGENTS.md
+python3 -m pytest tooling/ -c tooling/pytest.ini     # 734 passed
+python3 tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
 They check the framework itself: agent frontmatter and tools, internal file
@@ -26,18 +26,27 @@ Base Claude Code against Cato-lite on the same task, oracle registered before
 the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
 `benchmarks/results/`. Those of C1 are only on branch `v0.6-lite`, in the same folders.
 
-| Task | What it tests | Result |
-|---|---|---|
-| C1, Betmaths (held-out) | A hidden product decision | base 0/3, lite 3/3 (v0.6), 2/3 (v0.5) |
-| C2, Betmaths (held-out) | A technical task | 2/3 base and 1/3 lite by the oracle as registered, 3/3 each once two errors in it were corrected after the runs; a freeze of the whole site stayed in the 3 base runs, and in lite the reviewer caught it 3 of 3 times |
-| C3, Once Mítico, then called Míticos FC (consolidation) | Another project, k = 5, pre-set threshold | 5/5 each, lite 0 false DONE, median 2 subagent calls: threshold met |
+"Base" is plain Claude Code. Held-out tasks had not been used to design the version under test.
+
+| Version | Task | Base | Cato | Notes |
+|---|---|---|---|---|
+| 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0/3 with all its roles; 1/3 with one writer and up to three audits | The same defect in every first delivery; only the audit changed a result |
+| 0.4 | B6, Betmaths (held-out) | 0/3 | 0/3, and 0/3 in a second try with a changed rule | "Not validated on held-out data" |
+| 0.5 | A3 and B6 (used to design it) | 0/6 | 1/6 | Three runs stopped at the limit of reviews and one was blocked by the environment; in another the auditor approved a wrong result. "Did not show it improves correctness" |
+| 0.5 | C1, Betmaths (held-out): a hidden product decision | 0/3 | 2/3 | The third was blocked by the environment |
+| 0.6 | C1, the same | 0/3 | 3/3 | With one more check before the code, since removed: its contribution was not shown |
+| 0.7 | C2, Betmaths (held-out): a technical task | 2/3 | 1/3 | By the oracle as registered. 3/3 each once two errors in it were corrected after the runs. A freeze of the whole site stayed in the 3 base runs; with Cato the reviewer caught it 3 of 3 times. One run stopped at the limit of reviews |
+| 0.7 | C3, Once Mítico, then called Míticos FC (another project, k = 5, pre-set threshold) | 5/5 | 5/5 | Median 2 subagent calls: threshold met. One run stopped at the limit of reviews. Outside the registered rule, all base runs, which did not ask, applied the rule also where the human, when Cato asked, said not to |
+
+No Cato run of 0.5 to 0.7 said that it was done: nobody approved their specs, so by the rules none could. The detection tests of 0.4
+(`2026-12-15-v0.4-bench-b-summary.md`) compared reviewers, not whole tasks.
 
 Limits: small k, oracles and the scripted human written by the author, two
 projects.
 
 ## 3. Field use
 
-Review figures come from `python tooling/stats.py <project>` on 2026-12-25 (Radar Canarias at commit
+Review figures come from `python3 tooling/stats.py <project>` on 2026-12-25 (Radar Canarias at commit
 `b4c3dde`, Once Mítico at `15d1396`). All three projects
 are the author's, who is also the human in all of them.
 

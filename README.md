@@ -115,17 +115,19 @@ against plain Claude Code with the same project instructions. The pass criteria 
 |---|---|---|---|
 | A hidden product decision | 0.6 | 0/3 correct | 3/3 |
 | The same | 0.5 | 0/3 | 2/3 |
+| Two tasks already used to design CATO | 0.5 | 0/6 | 1/6 |
 | A technical task, by the criteria as written | 0.7 | 2/3 | 1/3 |
 | The same, with two errors of the criteria corrected after the runs | 0.7 | 3/3 | 3/3 |
 | A change to a game's draw | 0.7 | 5/5 | 5/5 |
 
-- **Product decision**: asking decided the outcome. Version 0.6 had one more check, since removed; the current one is built on 0.5.
-- **Technical task**: no measurable difference in correct results, by either reading. All three plain versions could freeze the whole site,
-  and with CATO the reviewer caught that each time. One of the three with CATO stopped at its limit of reviews and waited for the human.
-- **Draw**: no difference.
+- **Correct results**: better only in the first task, where asking the human decided the outcome. Version 0.6 had one more check, since
+  removed; the current one is built on 0.5. Version 0.4, with more agents, did not improve them in a new task.
+- **Saying that it is done**: plain Claude Code said so in every one of these runs, also the wrong ones. With CATO none did, and none could: nobody had
+  approved their specs. Five stopped at the limit of reviews, and in two the environment blocked the edits.
+- **Review**: in the technical task, all three plain versions could freeze the whole site. With CATO the reviewer caught that each time.
 
-In daily use in the author's projects, the reviewer has found real defects with every test passing. All of it, with its limits:
-`docs/VALIDATION.md`. What you can check yourself from this repository: `docs/EVIDENCE.md`.
+In daily use in the author's projects, the reviewer has found real defects with every test passing. Every benchmark, run
+by run, and its limits: `docs/VALIDATION.md`. What you can check yourself from this repository: `docs/EVIDENCE.md`.
 
 ## Limits
 
