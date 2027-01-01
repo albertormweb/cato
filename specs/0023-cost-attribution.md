@@ -1,6 +1,6 @@
 ---
 size: L
-status: PENDING_APPROVAL
+status: APPROVED (HL-62)
 ---
 
 # 0023 — A cost goes to a task only when the record supports it

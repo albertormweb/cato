@@ -66,9 +66,9 @@ Asked for by the human on 2027-01-01. Local commits on the branch `stable`; push
 
 | Version | Goal | State |
 |---|---|---|
-| 0.13.1 | What changes after the approval cannot hide from the closing check | `specs/0022-close-after-approval.md`, size M, PENDING_APPROVAL |
-| 0.13.2 | A cost goes to a task only when the record supports it | `specs/0023-cost-attribution.md`, size L, PENDING_APPROVAL |
-| 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, PENDING_APPROVAL |
+| 0.13.1 | What changes after the approval cannot hide from the closing check | `specs/0022-close-after-approval.md`, size M, APPROVED (HL-62) |
+| 0.13.2 | A cost goes to a task only when the record supports it | `specs/0023-cost-attribution.md`, size L, APPROVED (HL-62) |
+| 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, APPROVED (HL-62) |
 
 ## Blocked
 
@@ -79,6 +79,3 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
-| `specs/0022-close-after-approval.md` | PENDING_APPROVAL | 2027-01-01 | 0.13.1 |
-| `specs/0023-cost-attribution.md` | PENDING_APPROVAL | 2027-01-01 | 0.13.2 |
-| `specs/0024-public-evidence.md` | PENDING_APPROVAL | 2027-01-01 | 0.13.3 |

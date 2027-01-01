@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-62)
 ---
 
 # 0022 — What changes after the approval cannot hide from the closing check

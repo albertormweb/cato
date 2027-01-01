@@ -1,13 +1,13 @@
 # Validation
 
 How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2027-01-01, Cato 0.13.0. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
+Date of this page: 2027-01-01, Cato 0.13.1. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
 reaches 2026-12-30.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 610 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 669 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 

@@ -13,10 +13,26 @@ and blocks again only in a new turn that changed something.
 
 `--close` runs the check and then reads the spec, `memory/agent-log.md`, the human ledger and Git: the last reports are complete
 and PASS (or the spec has `accepted: HL-<n>`), the approval cites an entry that exists, on L the text-only and test-only findings are
-counted and copied, and the application has not changed since the last report. Tests that changed since are listed. Exit
-codes: `0` it can be closed, `1` something is missing, `2` wrong use. It does not judge the reports, and does not look at what a merge
-brought. Run it on the branch of the task, before the merge; after a squash merge it works only while nothing else changed.
+counted and copied, and nothing that matters has changed since the last report. Exit codes: `0` it can be closed, `1` something is
+missing, `2` wrong use. What changed after the last report:
 
+| What | Then |
+|---|---|
+| The application, `.claude/`, `tooling/` | the last check of the task's size again: `auditor` on M and L |
+| What gives orders: `CLAUDE.md`, `AGENTS.md` and the like at any level, `.github/` except templates, code inside `docs/`, `specs/` or `memory/`, other `.md` files inside the application (a prompt, for example); a deleted test file | a later `reviewer` PASS |
+| Another change in a test | it is listed |
+| Text and images in `docs/`, `specs/` and `memory/`, `.md` files in the root, any `README` or `CHANGELOG` | nothing |
+
+It counts what was done on top of the approved commit, also in a side branch, inside a merge or in a conflict solved by hand. What a
+merge brings from elsewhere is only listed.
+
+Run it on the task's branch, before the merge. Later, in the main branch, it also finds what other tasks changed on top, and after a squash
+merge it works only while nothing else changed. What it cannot see:
+
+- whether the reports are right, or cover every commit between them;
+- a HANDOFF pasted under the report of another task, or before the first heading;
+- whether a text in `docs/` is read by the application or by an agent;
+- with Git older than 2.35, which files only came in a merge: then they all count.
 
 ```bash
 python tooling/check.py          # print CHECK PASS / CHECK FAIL

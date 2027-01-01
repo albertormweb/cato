@@ -28,6 +28,22 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## 0.13.1 — 2027-01-01
+
+Two files change in projects: `tooling/check.py` and `.claude/flow.md` (section 5). Spec 0022, HL-62.
+
+`python tooling/check.py --close <NNNN>` said "can be closed" after changes that nobody had reviewed. Now it also finds:
+
+- changes after the last report in what gives orders: `CLAUDE.md`, `AGENTS.md` and the like, CI, code inside `docs/`, prompts and other `.md` files
+  inside the application, and a deleted test. A later `reviewer` PASS is enough for them;
+- changes made in a side branch, inside a merge, or hidden behind it when the task is closed in the main branch;
+- a report whose heading cannot be read for lack of a comma or for a capital, and a HANDOFF pasted under another one;
+- new files when Git is configured not to show them.
+
+It no longer fails for a comment after a value in the spec's frontmatter, or for a REJECT that the human accepted before the size was lowered to S.
+
+Close a task on its branch, before the merge: in the main branch the check now also lists what later tasks changed on top of it.
+
 ## 0.13.0 — 2027-01-01
 
 Two files change in projects since 0.9.0: `tooling/check.py` and `.claude/flow.md` (sections 3, 4 and 5). After updating, start a new Claude Code

@@ -174,7 +174,7 @@ def _unread_heading_without_comma(t):
 
 def _moved_to_docs(t):
     (t.root / "docs").mkdir()
-    t.git("mv", "app/code.py", "docs/code.py")
+    t.git("mv", "app/code.py", "docs/code.txt")
     t.git("commit", "-qm", "move")
 
 
@@ -325,8 +325,7 @@ def test_after_a_squash_merge_the_same_code_is_still_approved(task):
 
 
 def test_what_a_merge_brings_is_announced_and_does_not_block(task):
-    main = task.git("rev-parse", "--abbrev-ref", "HEAD").strip()
-    task.git("checkout", "-qb", "work")
+    main = _approved_branch(task)  # the main branch does not have the approved commit
     task.commit("docs.md", "ours")
     task.git("checkout", "-q", main)
     task.commit("app/other.py", "theirs")
@@ -463,7 +462,6 @@ def _fail_without_heading(t):
     t.commit("memory/agent-log.md", log.read_text(encoding="utf-8") + _handoff("auditor", "FAIL"))
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0022")
 @pytest.mark.parametrize("damage, named", [
     *(pytest.param(_put(path), path, id=path) for path in (
         "CLAUDE.md", "AGENTS.md", "app/CLAUDE.md", ".github/workflows/deploy.yml", ".github/copilot-instructions.md",
@@ -483,13 +481,11 @@ def test_what_changes_after_the_approval_is_named(task, damage, named):
     assert out.returncode == 1 and len(missing) == 1 and named in missing[0], out.stdout + out.stderr
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0022")
 def test_a_comment_in_the_front_matter_is_not_part_of_the_value(task):
     task.spec("M   # medium", "APPROVED (HL-1)   # yesterday")
     assert task.close().returncode == 0
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0022")
 def test_a_reviewer_is_enough_for_the_rules_and_not_for_the_application(task):
     def review():
         log = (task.root / "memory/agent-log.md").read_text(encoding="utf-8")
@@ -525,3 +521,51 @@ def test_a_merge_of_the_main_branch_still_closes(task):
     task.git("merge", "-q", "--no-edit", main)
     out = task.close()
     assert out.returncode == 0, out.stdout
+
+
+def _accepted_and_lowered(t):
+    _rejected(t)
+    t.spec("S", "APPROVED (HL-1)", "accepted: HL-1\n")
+
+
+def _moved_test(t):
+    t.commit("tests/test_a.py", "x = 1\n" * 9)
+    t.good_log(head=t.git("rev-parse", "HEAD").strip())
+    t.git("mv", "tests/test_a.py", "tests/test_b.py")
+    t.git("commit", "-qm", "move")
+
+
+@pytest.mark.parametrize("change", [_accepted_and_lowered, _moved_test])
+def test_what_was_settled_still_closes(task, change):
+    change(task)
+    out = task.close()
+    assert out.returncode == 0, out.stdout
+
+
+def test_a_test_renamed_to_something_that_does_not_run_is_a_deleted_one(task):
+    _moved_test(task)
+    task.git("mv", "tests/test_b.py", "app/old.txt")
+    task.git("commit", "-qm", "hide")
+    out = task.close()
+    assert out.returncode == 1 and "tests/test_a.py" in out.stdout
+
+
+def test_a_conflict_solved_by_hand_is_looked_at_again(task):
+    main = _approved_branch(task)
+    task.git("checkout", "-q", main)
+    task.commit("app/code.py", "theirs")
+    task.git("checkout", "-q", "work")
+    subprocess.run(["git", "merge", "-q", main], cwd=task.root, capture_output=True)
+    task.commit("app/code.py", "approved and theirs")
+    out = task.close()
+    assert out.returncode == 1 and "app/code.py" in out.stdout
+
+
+@pytest.mark.parametrize("note", ["test-only=0", "text-only=0"])
+def test_on_L_both_counts_are_needed(task, note):
+    task.spec("L", "APPROVED (HL-1)")
+    task.good_log(note=note)
+    out = task.close()
+    assert out.returncode == 1 and "lacks text-only=<n> or test-only=<n>" in out.stdout
+    task.good_log(note="text-only=0 test-only=0")
+    assert task.close().returncode == 0

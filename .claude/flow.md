@@ -103,6 +103,9 @@ it compares the record with this list and says what is missing. It reads whether
 there and still current, not whether they are right. If the human accepted a REJECT, write
 `accepted: HL-<n>` in the spec's frontmatter.
 
+Run it on the task's branch, before the merge. Finish `CLAUDE.md`, `AGENTS.md`, CI, scripts and prompts
+before the last check: if they change after it, a `reviewer` has to see them.
+
 Otherwise the task ends as `pending_human`, with the missing items listed in
 `PLANNING.md`. Never report `pending_human` as done.
 

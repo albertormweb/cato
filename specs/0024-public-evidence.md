@@ -1,6 +1,6 @@
 ---
 size: M
-status: PENDING_APPROVAL
+status: APPROVED (HL-62)
 ---
 
 # 0024 — A stranger can understand, try and check Cato from the repository alone
