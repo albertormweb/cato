@@ -28,6 +28,15 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## 0.13.3 — 2027-01-01
+
+Nothing changes in projects, except the version number. Spec 0024, HL-62.
+
+- `README.md` is shorter and says how to install, update, check a task, see costs and take part in the pilot. The results of each earlier version are apart, and it
+  says that the current one has no benchmark.
+- New `docs/EVIDENCE.md`: what a stranger can check from a clean clone and with which commands, what rests on the author's word, and what nobody can check any more.
+- `tooling/test_documents.py` runs the commands of the README, and checks the links, the paths and the options that the documents name.
+
 ## 0.13.2 — 2027-01-01
 
 Nothing changes in projects, except the version number. Spec 0023, HL-62.

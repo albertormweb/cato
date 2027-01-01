@@ -1,13 +1,13 @@
 # Validation
 
-How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2027-01-01, Cato 0.13.2. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
+How Cato-lite is checked, and what each check does and does not show. What a stranger can repeat: `docs/EVIDENCE.md`.
+Date of this page: 2027-01-01, Cato 0.13.3. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
 reaches 2026-12-30.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 729 passed
+python -m pytest tooling/ -c tooling/pytest.ini     # 734 passed
 python tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -16,7 +16,7 @@ references, tunable numbers only in `config.md`, severity defined once and used
 by both checkers, the ledger's chain, guard and hooks, `check.py`
 (known failures, scratch directories, pytest with no tests, a command that
 cannot start), `py.sh` on a machine without `python3`, `stats.py` on a sample
-agent log, and `update.sh` on synthetic projects.
+agent log, `update.sh` on synthetic projects, and the commands of the README as written.
 
 They do not show that an agent follows the flow.
 
@@ -133,7 +133,8 @@ nothing about Cato.
 
 - Results on projects the author did not write, or with another human.
 - Cost: `tooling/costs.py` measures tokens, time and the API equivalent in the author's projects, where `reviewer` and `auditor` were a third. What the same work costs without
-  Cato is not known.
+  Cato is not known, and only part of the cost can be tied to a task (`benchmarks/results/2027-01-01-cost-attribution.md`).
+- The closing check of 0.13.1 in use: its rules were tried on the past of six projects, where they would have asked for one more review in 4 of 102 tasks.
 - The severity rule over a longer time. On S and M it was judged on 2026-12-25 and stays.
   Betmaths baseline before the rule: 9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
   auditor REJECT. Under it, 11 specs (0010–0020, ten of size M): 14 rounds, one FAIL,

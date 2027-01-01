@@ -89,8 +89,9 @@ After the code, without you asking:
   fails. After three blocks in a row it stops blocking until the check passes, so a
   turn that ended is not proof: run `python tooling/check.py` if in doubt.
 
-Their reports are copied verbatim to `memory/agent-log.md`. The spec closes, or
-`PLANNING.md` says what is waiting for you.
+Their reports are copied verbatim to `memory/agent-log.md`. Before saying that it is done, the agent
+runs `python tooling/check.py --close 0001`, which says what the record lacks; you can run it too. The spec
+closes, or `PLANNING.md` says what is waiting for you.
 
 ## 5. Day to day
 

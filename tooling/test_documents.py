@@ -1,6 +1,11 @@
 """The public documents agree with the repository (spec 0024)."""
 
+import json
+import os
 import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -42,7 +47,6 @@ def test_every_script_in_a_code_block_exists_and_takes_those_options(path):
     assert wrong == []
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0024")
 def test_the_readme_answers_what_a_new_user_asks():
     text = _read(README)
     needed = ("```mermaid", "./update.sh", "tooling/projects.py", "check.py --close", "tooling/costs.py", "pilot/README.md",
@@ -50,7 +54,65 @@ def test_the_readme_answers_what_a_new_user_asks():
     assert [n for n in needed if n not in text] == [] and len(text.splitlines()) < 171  # the length of 0.13.0
 
 
-@pytest.mark.xfail(strict=True, reason="spec 0024")
 def test_the_evidence_page_says_what_can_and_cannot_be_checked():
     text = _read(ROOT / "docs/EVIDENCE.md").lower()
     assert all(n in text for n in ("git clone", "cannot be checked", "v0.9.0", "private"))
+
+
+def _block(heading, number=0):
+    section = _read(README).split(f"\n## {heading}\n")[1].split("\n## ")[0]
+    return re.findall(r"```bash\n(.*?)```", section, re.S)[number]
+
+
+@pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
+def test_the_commands_of_the_readme_run_as_written(tmp_path):
+    """On invented projects, in a home of its own. Only the address of the clone changes: this copy's."""
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    for name in ("python", "python3"):
+        (bin_ / name).write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+        (bin_ / name).chmod(0o755)
+    env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bin_}:{os.environ['PATH']}", "GIT_CONFIG_GLOBAL": os.devnull}
+    env.pop("CLAUDE_CONFIG_DIR", None)
+
+    def run(script, folder, answers="", ok=(0,)):
+        out = subprocess.run(["bash", "-ec", script], cwd=folder, env=env, input=answers, capture_output=True, text=True)
+        assert out.returncode in ok, out.stdout + out.stderr
+        return out.stdout
+
+    def commit(folder):
+        run("git add -A && git -c user.name=t -c user.email=t@t commit -qm x", folder)
+
+    source = tmp_path / "github" / "cato"  # the tracked files of this copy, as they are now
+    for name in filter(None, run("git ls-files -z", ROOT).split("\0")):
+        if (ROOT / name).is_file():
+            (source / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / name, source / name)
+    run("git init -q", source)
+    commit(source)
+    run(f"git tag v{_read(ROOT / '.framework-version').strip()}", source)  # projects.py compares with releases
+    install = _block("Install").replace("https://github.com/albertormweb/cato.git", str(source))
+    run(install, tmp_path, answers="Shop\nPython\npython3 -m unittest\n")
+    project, other = tmp_path / "code/my-project", tmp_path / "code/other"
+    run(f"cato/setup.sh {other} --name O --stack S --check ''", tmp_path)
+    (project / "test_a.py").write_text("import unittest\n\nclass A(unittest.TestCase):\n    def test_a(self):\n        pass\n")
+    (project / "specs/0007-x.md").write_text("---\nsize: S\nstatus: PENDING_APPROVAL\n---\n")
+    commit(project)
+
+    cato = tmp_path / "cato"
+    first, *_ = _block("Update").splitlines()
+    assert "--adopt" in first and "created .cato-manifest.json" in run(first, cato)
+    commit(project)
+    run(_block("Update"), cato)
+    assert "my-project" in run(_block("Update", 1), cato, ok=(0, 1))  # 1: the other one was not adopted
+
+    tests, close = _block("Check a task").splitlines()
+    assert "CHECK PASS" in run(tests, project)
+    assert "no reviewer report" in run(close, project, ok=(1,))
+
+    transcript = tmp_path / ".claude/projects/x/s.jsonl"
+    transcript.parent.mkdir(parents=True)
+    transcript.write_text(json.dumps({
+        "type": "assistant", "cwd": str(project), "timestamp": "2026-12-20T10:00:00Z",
+        "message": {"id": "a", "model": "claude-opus-5-6", "content": [], "usage": {"output_tokens": 1000}}}) + "\n")
+    assert "main" in run(_block("See what it costs"), cato)
