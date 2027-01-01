@@ -96,6 +96,8 @@ cp "$SRC/.framework-version" "$TARGET/.framework-version"
 add_lines() {
     local file=$1; shift
     touch "$file"
+    # Without a final newline, the first line added would join the last one, and `.env` would stop being ignored.
+    [ -z "$(tail -c 1 "$file")" ] || printf '\n' >> "$file"
     for line in "$@"; do grep -qxF -- "$line" "$file" || printf '%s\n' "$line" >> "$file"; done
 }
 add_lines "$TARGET/.gitattributes" "*.sh text eol=lf" "*.jsonl text eol=lf"
@@ -125,6 +127,8 @@ Cato-lite installed in $TARGET.
 
 Next:
   1. Commit it on a branch:   git checkout -b cato-lite && git add -A && git commit -m "Adopt cato-lite"
+     Before that: memory/human-ledger.jsonl will hold your messages to the agent. To keep it out of Git,
+     read "What it records of what you write" in Cato's docs/FIRST-PROJECT.md.
 EOF
 if [ -n "$CHECK" ]; then
     cat <<EOF

@@ -7,7 +7,7 @@ reaches 2026-12-30.
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python3 -m pytest tooling/ -c tooling/pytest.ini     # 740 passed
+python3 -m pytest tooling/ -c tooling/pytest.ini     # 743 passed
 python3 tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
@@ -32,7 +32,7 @@ them (`benchmarks/PROTOCOL-v0.4.md`, Amendment 3b). For that reason:
 - "Base", the arm without Cato, could not launch subagents, and plain Claude Code can.
 - The limits on the tools of each role were only instructions.
 - That session knew the oracles. It was told to add nothing to the messages, and it chose by hand which scripted answer fitted each question.
-- On A3, by the plan, the main session was Sonnet in base and Opus with Cato, and the role that wrote the code was Sonnet in both. The later protocols and raw files do not name the model.
+- On A3, by the plan, the main session was Sonnet in base and Opus with Cato, and the role that wrote the code was Sonnet in both. The later protocols and raw files do not name the model; the report of C3 says that its reviewers and auditors were Opus.
 
 | Version | Task | Base | Cato | Notes |
 |---|---|---|---|---|

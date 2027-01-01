@@ -68,12 +68,13 @@ LEDGER = "memory/human-ledger.jsonl"
 def test_each_guide_says_what_is_recorded_before_it_is_committed(name, before):
     text = _read(ROOT / name)
     warning = [p for p in text[:text.index(before)].split("\n\n") if LEDGER in p]
-    assert any("messages" in p and "answers" in p and "Git" in p for p in warning)
+    assert any(re.search(rf"(?i)cato saves in `{re.escape(LEDGER)}`, whole, your messages .*answers", p, re.S) for p in warning)
+    assert "out of Git" in text[:text.index(before)]
 
 
-@pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
-@pytest.mark.parametrize("committed", [False, True])
-def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(tmp_path, committed):
+@pytest.fixture
+def invented(tmp_path):
+    """An installer and a shell in a home of their own."""
     project = tmp_path / "code/word-counter"
     env = {**os.environ, "HOME": str(tmp_path), "GIT_CONFIG_GLOBAL": os.devnull,
            **{f"GIT_{who}_{what}": "t@t" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}
@@ -81,19 +82,52 @@ def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(tmp_path, committe
     def run(script, folder=tmp_path):
         return subprocess.run(["bash", "-ec", script], cwd=folder, env=env, check=True, capture_output=True, text=True).stdout
 
-    run(f"'{ROOT}/setup.sh' '{project}' --name W --stack S --check ''")
+    return project, run, f"'{ROOT}/setup.sh' '{project}' --name W --stack S --check ''"
+
+
+@pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
+@pytest.mark.parametrize("committed", [False, True])
+def test_the_commands_of_the_guide_keep_the_ledger_out_of_git(invented, committed):
+    project, run, install = invented
+    assert LEDGER in run(install)
     (project / LEDGER).write_text('{"text": "I approve, and this is private"}\n')
     section = _read(ROOT / "docs/FIRST-PROJECT.md").split("\n### What it records of what you write\n")[1]
-    ignore, remove, commit = re.findall(r"```bash\n(.*?)```", section, re.S)[:3]
+    ignore, remove, restore, commit = re.findall(r"```bash\n(.*?)```", section, re.S)[:4]
     if committed:
-        run("git add -A && git commit -qm x", project)
+        run("git add -A && git commit -qm x && git branch old", project)
         assert LEDGER in run("git ls-files", project)
     run(ignore)
     run(remove if committed else commit)
     assert LEDGER not in run("git ls-files", project) and ".gitignore" in run("git ls-files", project)
     assert "private" in (project / LEDGER).read_text()
-    (project / LEDGER).write_text("more\n")
+
+    run("git checkout -q -b task", project)  # the flow's next step: a branch, more decisions, and the merge
+    (project / LEDGER).write_text("private and more\n")
     assert LEDGER not in run("git status --porcelain", project)
+    run("git commit -q --allow-empty -m y && git checkout -q - && git merge -q --no-ff task -m z", project)
+    assert (project / LEDGER).read_text() == "private and more\n"
+    if committed:
+        run(next(line for line in remove.splitlines() if line.startswith("cp ")), project)
+        run("git checkout -q old && git checkout -q -", project)
+        assert not (project / LEDGER).exists()  # what the guide warns about
+        run(restore)
+        assert (project / LEDGER).read_text() == "private and more\n"
+
+
+@pytest.mark.skipif(shutil.which("git") is None or os.name == "nt", reason="needs git and a POSIX shell")
+@pytest.mark.parametrize("last", ["\n", "", "\r\n"])
+def test_installing_does_not_stop_ignoring_the_secrets_of_the_project(invented, last):
+    project, run, install = invented
+    project.mkdir(parents=True)
+    (project / ".gitignore").write_bytes(b"node_modules/\n.env" + last.encode())
+    (project / ".gitattributes").write_bytes(b"*.png binary" + last.encode())
+    (project / ".env").write_text("KEY=invented\n")
+    run(install)
+    lines = (project / ".gitignore").read_bytes().split(b"\n")
+    assert lines[1].rstrip(b"\r") == b".env" and b"" not in lines[:-1]
+    assert (project / ".gitattributes").read_bytes().startswith(b"*.png binary" + (last.encode() or b"\n") + b"*.sh")
+    if last != "\r\n":  # Git itself does not understand that line
+        assert ".env" not in run("git add -A && git ls-files", project).splitlines()
 
 
 def _block(heading, number=0):

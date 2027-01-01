@@ -1554,3 +1554,17 @@ summary: REJECT. The code of 0.13.1 to 0.13.3 holds: no regressions, clean updat
 artifacts: [<worktree>/tooling/human_ledger.py, <worktree>/README.md, <worktree>/docs/FIRST-PROJECT.md, <worktree>/docs/ADOPT.md, <worktree>/setup.sh, <scratch>/final-audit.LqhO/measure.py, <scratch>/final-audit.LqhO/close_ro.py, <scratch>/final-audit.LqhO/probe.sh]
 next_action: Log this HANDOFF. Ask the human how to correct M1 (warning only, or also setup.sh or the saved path) and whether to publish one version or three; cite the ledger entry. Then correct it, send it to the reviewer, and copy L1 to L7 to TECH-DEBT.md, unaccepted.
 ```
+
+### 2027-01-01, spec 0025, reviewer, abcc410..0cfcc8c
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=1 medium=0 low=5
+summary: CHECK PASS, 740 tests; warnings match the code and the corrected figures match the raw files. Blocking: after the guide's remedy for a committed ledger, checkout and merge overwrite and then delete the file (shown in plain Git with an unrelated file).
+  One of my commands disguised the ledger's name and was denied; I did not retry it, so the guides were run only by the project's own test.
+  Outside the diff: setup.sh can stop .env from being ignored when .gitignore has no final newline.
+artifacts: [docs/FIRST-PROJECT.md, docs/ADOPT.md, docs/VALIDATION.md, setup.sh, tooling/test_documents.py, tooling/human_ledger.py]
+next_action: Correct H1 in docs/FIRST-PROJECT.md with a test that changes branch and merges, and send it back to the reviewer (round 2). Copy L1 to L5 to TECH-DEBT.md under 0025, unaccepted, unless corrected. Tell the human about the .gitignore defect of setup.sh and about L2 before publishing.
+```

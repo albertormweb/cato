@@ -30,7 +30,10 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 
 ## 0.13.3 — 2027-01-01
 
-Nothing changes in projects, except the version number. Spec 0024, HL-62.
+Nothing changes in projects already installed, except the version number. Spec 0024, HL-62.
+
+- **Correction in `setup.sh`**: if the `.gitignore` of the project had no newline at the end, its last line stopped working, and if it was `.env`, the recommended
+  `git add -A` would commit it. If you installed Cato in an existing project, look at that line: `grep -n '.\*\*/.claude/settings' .gitignore` must print nothing. Spec 0025, HL-69.
 
 - `README.md` is shorter and says how to install, update, check a task, see costs and take part in the pilot. The results of each earlier version are apart, and it
   says that the current one has no benchmark.

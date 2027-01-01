@@ -1,6 +1,6 @@
 ---
 size: M
-status: APPROVED (HL-68)
+status: APPROVED (HL-68, HL-69)
 ---
 
 # 0025 — Say what the ledger records before people commit it
@@ -23,6 +23,9 @@ example in the question of `setup.sh`, and their tests. It goes in 0.13.3, which
 
 Out: what the ledger records, `.claude/`, and `.gitignore` by default in `setup.sh`.
 
+Added in HL-69, after the first review: `setup.sh` joined its first line of `.gitignore` to the last one of the project when that had no newline, so `.env` could stop being
+ignored; and its last message says where to read about the ledger.
+
 ## Premises
 
 | Claim | What the code shows | |
@@ -44,3 +47,5 @@ In `tooling/test_documents.py`:
   invites to use a project of one's own.
 - In an invented project installed with `setup.sh`, the commands of `docs/FIRST-PROJECT.md`, as written, leave the ledger out of the commit, and also take it
   out of a project that had already committed it, without deleting it.
+- After taking it out, a branch and its merge keep the file, and the copy of the guide brings it back after visiting a branch that had it.
+- In an invented project whose `.gitignore` ends in `.env`, with and without a newline, `.env` is not in Git after installing and `git add -A`.

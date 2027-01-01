@@ -27,19 +27,30 @@ Before the first commit, know that Cato saves in `memory/human-ledger.jsonl`, wh
 and its questions with your answers, next to the path of the conversation on your computer, which has your user name. If that file is in Git, whoever can read the repository can read
 it. The reports in `memory/agent-log.md` can also have paths of your computer.
 
-If the repository is public, or you do not want to share it, keep it out of Git before you commit. Cato works the same on your computer, but nobody else can check your approvals:
+If the repository is public, or you do not want to share it, keep it out of Git before you commit. Type these commands yourself: Cato does not let the agent touch that file.
 
 ```bash
 cd ~/code/word-counter
 echo "memory/human-ledger.jsonl" >> .gitignore
 ```
 
-If it was already committed, run that and then this, which does not delete your file. The commits already made still have it:
+Then nobody else can check your approvals, and the only copy is yours: save one from time to time, and before you remove a worktree where you took decisions.
+
+If it was already committed, run that line and then these, in your main branch and with no other branch pending:
 
 ```bash
 cd ~/code/word-counter
+cp memory/human-ledger.jsonl ../word-counter-ledger.jsonl
 git rm --cached memory/human-ledger.jsonl
 git add .gitignore && git commit -m "Keep the ledger out of Git"
+```
+
+The commits already made still have it, and **going to one of them, or to a branch that has it, replaces your file, and coming back deletes it**, without a warning. Before you do that, repeat
+the `cp` line above, and afterwards put your copy back:
+
+```bash
+cd ~/code/word-counter
+cp ../word-counter-ledger.jsonl memory/human-ledger.jsonl
 ```
 
 Commit the result:
