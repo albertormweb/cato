@@ -81,3 +81,4 @@ Artifacts waiting on a human decision. Only the human moves an entry from
 
 | Artifact | Status | Waiting since | What it blocks |
 |---|---|---|---|
+| `specs/0027-safety-scan.md`, semgrep's results in the shape of a finding, size L | PENDING_APPROVAL | 2027-01-02 | `tooling/safety.py`. D8 asks for an exception to the freeze after 0.13.3 |
