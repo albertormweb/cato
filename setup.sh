@@ -8,7 +8,7 @@
 #                                              (--check "" when there are no tests yet)
 #
 # Refuses a target that already has its own Claude setup (.claude/settings.json, agents,
-# skills, commands) or tooling/check.py. A .claude/settings.local.json alone is kept.
+# skills, commands), tooling/check.py or tooling/safety.py. A .claude/settings.local.json alone is kept.
 set -euo pipefail
 
 SRC=$(cd "$(dirname "$0")" && pwd)
@@ -34,10 +34,10 @@ TARGET=$(cd "$TARGET" && pwd)
 [ "$TARGET" != "$SRC" ] || { echo "the target must be another directory, not the Cato repository" >&2; exit 2; }
 # A .claude/ with only local settings (settings.local.json) is fine; anything else is
 # someone's existing setup, which this script must not overwrite.
-for p in .claude/settings.json .claude/agents .claude/skills .claude/commands .claude/flow.md tooling/check.py; do
+for p in .claude/settings.json .claude/agents .claude/skills .claude/commands .claude/flow.md tooling/check.py tooling/safety.py; do
     if [ -e "$TARGET/$p" ]; then
         echo "$TARGET already has $p." >&2
-        echo "Move the project's own Claude setup aside first (see docs/ADOPT.md)." >&2
+        echo "Move or rename what the project has there first (see docs/ADOPT.md)." >&2
         exit 1
     fi
 done
@@ -58,7 +58,7 @@ import shutil, sys
 shutil.copytree(sys.argv[1], sys.argv[2], dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns("settings.local.json", ".check-state.json"))
 PY
-cp "$SRC/tooling/check.py" "$SRC/tooling/human_ledger.py" "$SRC/tooling/py.sh" "$TARGET/tooling/"
+cp "$SRC/tooling/check.py" "$SRC/tooling/human_ledger.py" "$SRC/tooling/py.sh" "$SRC/tooling/safety.py" "$TARGET/tooling/"
 cp "$SRC/specs/TEMPLATE.md" "$TARGET/specs/TEMPLATE.md"
 cp "$SRC/memory/adr/0000-template.md" "$TARGET/memory/adr/0000-template.md"
 

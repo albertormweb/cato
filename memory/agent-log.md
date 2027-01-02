@@ -1694,3 +1694,145 @@ summary: CHECK PASS, 745 tests collected. The cause is right: on the tree of 168
 artifacts: [<worktree>/tooling/conftest.py, <worktree>/tooling/test_documents.py, <worktree>/CHANGELOG.md, <scratch>/]
 next_action: Log this HANDOFF, update the 0026 row in PLANNING.md, commit, and run `python tooling/check.py --close 0026`. List the four low findings of TECH-DEBT.md under spec 0026 in the closing message.
 ```
+
+### 2027-01-02, spec 0027, reviewer, 0ca0910..40ada88
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=6
+summary: Check passes, but secrets in the source reach the report through semgrep's messages, and a local-rule scan still contacts Semgrep (D4, HL-75).
+Low: unreadable files, .semgrepignore and a baseline variable give a COMPLETE that hides code; tracebacks; two test gaps.
+text-only=0 test-only=1
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <worktree>/tooling/README.md, <scratch>/rev_check.txt]
+next_action: Fix findings 1 to 7 with tests that fail first, correct test-only finding 8, and send it back to the reviewer. Tell the human about the semgrep files written in their home.
+```
+
+Test-only finding, word for word:
+
+- **8. LOW, test-only: the "leaves nothing but its report" test does not check bytecode. `tooling/test_safety.py`, `test_it_only_writes_the_report_and_git_does_not_see_it`.** **Wrong version that passes:** replacing `sys.dont_write_bytecode = True` (`safety.py:29`) with `pass` leaves all 10 tests green, also with `PYTHONDONTWRITEBYTECODE` unset. **Cause:** the sample project is a Python one, so `setup.sh` ignores `__pycache__/`. **The product is right:** in a project without that ignore line, the wrong version leaves `?? tooling/__pycache__/` and the real one leaves nothing. **Correction:** use a project whose check is not Python, and unset that variable in the test.
+
+### 2027-01-02, spec 0027, reviewer (round 2), 0ca0910..afa3156
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=3
+summary: Check passes; round 1's findings are gone except part of 4: the report still says "nothing else" was left out when submodules, links or uncovered languages were not scanned.
+Also three skip reasons are misspelled against semgrep's own names, and the removal of the earlier report is untested.
+text-only=0 test-only=1
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <worktree>/tooling/README.md, <scratch>/r2check.log, <scratch>/r2/]
+next_action: Log this HANDOFF with finding 3 copied word for word. This is the second reviewer FAIL, the limit in config.md, so ask the human before another round. Then fix 1 and 2 with tests that fail first, and correct test-only 3.
+```
+
+Test-only finding, word for word:
+
+- **3. LOW, test-only. Nothing tests that the earlier report is removed before the scan.** **Where:** `tooling/safety.py`, `report.unlink(missing_ok=True)` in `main`; tests in `tooling/test_safety.py`. **Wrong version that passes:** replace that call with `pass`, and the whole of `test_safety.py` stays green. Every failure tested ends by overwriting the report, so the promise "if this run is cut, nobody reads the one before" is not covered. **The product is right;** only a test is missing. **Correction needed:** for example, an invented semgrep that checks, while it runs, that `_audit/safety.md` does not exist, or a run killed halfway.
+
+### 2027-01-02, spec 0027, reviewer (round 3), 0ca0910..1840e4a
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=1
+summary: CHECK PASS; the three findings of round 2 are gone, each confirmed with a wrong version or real semgrep. The new submodule list crashes the tool (traceback, empty report) on a name that is not UTF-8, and a line break in a name splits the report.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/r3check.txt, <scratch>/r3/]
+next_action: Log this HANDOFF, fix finding 1 (safety.py:138-141 and :183) with a test that fails first, and send it back for round 4, the last one that HL-76 allows. Or ask the human to accept it in the ledger.
+```
+
+### 2027-01-02, spec 0027, reviewer (round 4), 0ca0910..71a7939
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=1
+summary: CHECK PASS; the round 3 finding is gone, confirmed with real semgrep and wrong versions. An `_audit/` that cannot be written and has no report yet gives a traceback and exit 1 instead of the message and exit 2 (not new in 71a7939).
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/r4/check.txt, <scratch>/r4/mut.py]
+next_action: Log this HANDOFF. The limit of HL-76 is reached, so ask the human: accept finding 1 (safety.py:191) in the ledger, or allow the correction with a test that fails first and one more reviewer round. The auditor does not run until then.
+```
+
+### 2027-01-02, spec 0027, reviewer (round 5), 0ca0910..bc733ac
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=0
+summary: CHECK PASS; test_safety.py 30 passed, 0 skipped with real semgrep. The round 4 finding is gone on Python 3.9 and 3.12, and seven wrong versions all fail the tests.
+No new defects from the corrections.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/check-r5.log, <scratch>/r5/mut.py]
+next_action: Log this HANDOFF and run the auditor on spec 0027. Its task must copy, word for word from the log, the test-only findings of round 1 (finding 8) and round 2 (finding 3), grouped by HANDOFF.
+```
+
+### 2027-01-02, spec 0027, auditor, 0ca0910..964263c
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: FAIL
+findings: high=0 medium=0 low=2
+summary: The problem is solved: with real semgrep the report lists real holes and hides nothing it should say. One low blocks: `setup.sh` overwrites a project's own `tooling/safety.py` without a word.
+The other low is text-only. Both earlier test-only findings are corrected. Ledger hash chain not verified (the task allowed only Read).
+text-only=1 test-only=0
+artifacts: [<worktree>/setup.sh, <worktree>/tooling/safety.py, <worktree>/DESIGN.md, <scratch>/audit-check.txt, <scratch>/audit1/]
+next_action: Log this HANDOFF with finding 2 copied word for word. For finding 1, correct it with a test that fails first, or ask the human to accept it in the ledger. Neither the spec nor the ledger says what `setup.sh` should do there, so if refusing is not clearly decided, ask. Correct finding 2, then send it to the `reviewer` and the `auditor` again. HL-77 allowed two more reviewer rounds and one is used.
+```
+
+Text-only finding, word for word:
+
+- **2. LOW, text-only, does not block: `DESIGN.md` does not know the new script.** Lines 8-10 say that Cato is "two small Python scripts that enforce what instructions cannot (`tooling/check.py`, `tooling/human_ledger.py`)". The "Pieces" table also has no row for `tooling/safety.py`, although it is now installed in every project. Decision 1 there says that every piece has a benchmark or field result behind it. The new row should say that this one has none, and that it is an exception (HL-75).
+
+### 2027-01-02, spec 0027, reviewer (round 6), 0ca0910..5aa21bc
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: CHECK PASS; test_safety.py 31 passed, 0 skipped with real semgrep. The HL-78 check fails on 88775b1, passes on 5aa21bc and fails on six wrong versions of setup.sh.
+One low, text-only: the header comment of setup.sh (line 11) does not name tooling/safety.py among what it refuses.
+text-only=1 test-only=0
+artifacts: [<worktree>/setup.sh, <worktree>/tooling/test_safety.py, <scratch>/r6check.txt, <scratch>/r6/mut.py]
+next_action: Log this HANDOFF with finding 1 copied word for word below it. Correct line 11 of setup.sh (wording only, no other reviewer round needed), then run the auditor. Its task must copy, word for word from the log and grouped by HANDOFF, every text-only and test-only finding of this spec: reviewer round 1 (finding 8), round 2 (finding 3), the auditor's finding 2 and this finding 1.
+```
+
+Text-only finding, word for word:
+
+- **1. LOW, text-only, does not block: `setup.sh:10-11`, the header comment does not know the new refusal.** It says "Refuses a target that already has its own Claude setup (.claude/settings.json, agents, skills, commands) or tooling/check.py." Since 5aa21bc the script also refuses a target with `tooling/safety.py` (line 37), and `docs/ADOPT.md:21-22` already says so. Reproduction: read line 11 next to line 37. Correction: name `tooling/safety.py` in line 11. It is text-only because line 11 is only a comment: `--help` prints lines 2 to 10 (`sed -n '2,10p'`, line 26), so users never see it and no code or test has to change. Keep the correction in line 11.
+
+### 2027-01-02, spec 0027, auditor (round 2), 0ca0910..f2130f4
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=0
+summary: APPROVE. The spec's problem is gone: a real scan gives a checkable list of severity, `path:line`, description and rule. The `setup.sh` defect of the last audit is corrected as HL-78 decides.
+CHECK PASS at f2130f4; `test_safety.py` 31 passed with real semgrep 1.190.0. All four earlier text-only and test-only findings are corrected.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/setup.sh, <worktree>/tooling/test_safety.py, <scratch>/aud2.doii/]
+next_action: Log this HANDOFF, update `PLANNING.md`, commit, and run `python tooling/check.py --close 0027`. Publishing it and running it in Radar Canarias still need their own approval.
+```

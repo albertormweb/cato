@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install tooling dependencies
-        run: pip install pytest
+        run: pip install pytest semgrep==1.190.0  # semgrep: the real scan in test_safety.py
 
       - name: Check portable ruleset copies are in sync
         run: python tooling/sync_rules.py
