@@ -14,7 +14,7 @@ git checkout -b cato-lite
 ```
 
 `setup.sh` copies the framework files (`.claude/`, `tooling/check.py`,
-`tooling/human_ledger.py`, `tooling/py.sh`, `specs/TEMPLATE.md`), writes `CLAUDE.md`
+`tooling/human_ledger.py`, `tooling/py.sh`, `tooling/safety.py`, `specs/TEMPLATE.md`), writes `CLAUDE.md`
 with the project's previous one appended under `## Project details`, creates
 `memory/`, `PLANNING.md` and `TECH-DEBT.md` if missing, adds the `.gitattributes` and
 `.gitignore` lines, and removes a `.gitignore` line that ignores all of `.claude/`.

@@ -47,7 +47,8 @@ TEMPLATE = "memory/adr/0000-template.md"
 FRAMEWORK = (".claude/agents/auditor.md", ".claude/agents/reviewer.md", ".claude/flow.md",
              ".claude/minimalism-ladder.md", ".claude/rules-hard.md", ".claude/settings.json",
              ".claude/skills/.gitkeep", ".claude/skills/README.md", "specs/TEMPLATE.md",
-             "tooling/check.py", "tooling/human_ledger.py", "tooling/py.sh")
+             "tooling/check.py", "tooling/human_ledger.py", "tooling/py.sh",
+             "tooling/safety.py")
 LEFT_OUT = (".claude/commands/post-audit.md",)  # in 0.7's .claude/, skipped by its setup.sh
 
 LISTED = (".claude", ".claude/agents", ".claude/commands", ".claude/skills", "tooling")

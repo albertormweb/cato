@@ -1,7 +1,7 @@
 # Tooling
 
-Scripts that enforce what instructions cannot. `setup.sh` copies the first three
-into every project; the rest maintain or measure from this repository.
+Scripts that enforce what instructions cannot. `setup.sh` copies those marked
+"installed in projects" into every project; the rest maintain or measure from this repository.
 
 ## `check.py` (installed in projects)
 
@@ -95,6 +95,26 @@ python3 tooling/human_ledger.py show HL-3
 
 Runs a hook script with the first working Python 3 (`python3`, then `python`),
 because many Windows machines have only `python` or a `python3` stub.
+
+## `safety.py` (installed in projects)
+
+Runs semgrep over the source of the project and writes `_audit/safety.md`, which Git ignores: one row per result with its severity,
+`path:line`, description and the semgrep rule, for the `reviewer` and the `auditor` of a security task. The flow does not call it: the
+request of that task names the report. The severity is semgrep's with Cato's names, not a judgment: CRITICAL, HIGH and ERROR are high,
+MEDIUM and WARNING medium, LOW and INFO low.
+
+```bash
+python3 tooling/safety.py                       # the rules of p/owasp-top-ten
+python3 tooling/safety.py --config rules.yml    # others; it can be repeated
+```
+
+Semgrep is installed apart: `brew install semgrep` or `pipx install semgrep`. It reads the source and never runs the project. The rules
+of its registry (`p/...`) are downloaded in each scan; with a local file there is no download. No usage data is sent. A result hidden
+with `# nosemgrep` is shown too.
+
+Exit codes: `0` the scan ended, with results or without them; `2` it could not run, or some file could not be analysed whole: the
+report says INCOMPLETE and which. No results does not mean no holes: semgrep leaves out `tests/`, `vendor/`, files over 1 MB and what
+Git or `.semgrepignore` ignores, and its free rules see only some kinds of defects. Contract: `specs/0027-safety-scan.md`.
 
 ## `sync_rules.py`
 

@@ -17,7 +17,7 @@ Without one, by hand:
 
 1. Copy the framework files that changed: `.claude/flow.md`, `.claude/rules-hard.md`,
    `.claude/minimalism-ladder.md`, `.claude/agents/`, `.claude/settings.json`,
-   `tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh`, `specs/TEMPLATE.md`.
+   `tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh`, `tooling/safety.py`, `specs/TEMPLATE.md`.
 2. Merge `.claude/config.md` by hand (`--update` does it since 0.13.0): keep the project's "Critical areas" and any
    tuned values, take the new sections.
 3. Never overwrite project content: `CLAUDE.md` below the imports, `.claude/check.json`,
@@ -27,6 +27,15 @@ Without one, by hand:
 
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
+
+## 0.14.0 — 2027-01-02
+
+New: `tooling/safety.py`, which `--update` adds to every project. Nobody has to run it, and the flow does not change. Spec 0027, HL-75.
+
+- `python3 tooling/safety.py` runs semgrep over the source and writes `_audit/safety.md`: severity, `path:line`, description and semgrep's rule of each result, for the `reviewer` and the
+  `auditor` of a security task. Name the report in the request of that task. The severity is semgrep's, not a judgment.
+- Semgrep has to be installed apart. It never runs the project. By default it downloads the rules `p/owasp-top-ten` in each scan; `--config` uses others, also from a file.
+- If your project already has another `tooling/safety.py`, the update stops and you choose (`--keep tooling/safety.py`).
 
 ## 0.13.3 — 2027-01-01
 

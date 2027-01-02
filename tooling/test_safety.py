@@ -27,8 +27,7 @@ RULE = '''rules:
     message: The query is built with text of the user
     pattern: $CURSOR.execute(f"...")
 '''
-pytestmark = [pytest.mark.skipif(shutil.which("bash") is None or os.name == "nt", reason="needs a POSIX shell"),
-              pytest.mark.xfail(strict=True, reason="spec 0027: tooling/safety.py does not exist yet")]
+pytestmark = pytest.mark.skipif(shutil.which("bash") is None or os.name == "nt", reason="needs a POSIX shell")
 
 
 @pytest.fixture
@@ -118,6 +117,16 @@ def test_other_rules_replace_the_default_ones(app, invented):
     assert "a.yml" in args and "b.yml" in args and "owasp" not in args
 
 
+def test_from_a_folder_of_the_project_it_scans_the_whole_project(app, invented):
+    answer, asked = invented
+    (app / "app/rules.yml").write_text(RULE)
+    out = subprocess.run([sys.executable, "../" + TOOL, "--config", "rules.yml"], cwd=app / "app", capture_output=True,
+                         text=True, env={**os.environ, "PATH": answer()})
+    assert out.returncode == 0, out.stderr
+    assert (app / REPORT).is_file() and not (app / "app/_audit").exists()
+    assert str((app / "app/rules.yml").resolve()) in asked()
+
+
 @pytest.mark.parametrize("problem", ["unknown severity", "file not analysed", "semgrep fails", "no semgrep"])
 def test_an_incomplete_scan_does_not_leave_a_clean_report(app, invented, problem):
     answer, _ = invented
@@ -142,7 +151,7 @@ def test_it_only_writes_the_report_and_git_does_not_see_it(app, invented):
     answer, _ = invented
     assert _scan(app, path=answer([_result("ERROR", 2)])).returncode == 0
     assert (app / REPORT).is_file()
-    assert _git(app, "status", "--porcelain", "--", ":!tooling/__pycache__") == ""
+    assert _git(app, "status", "--porcelain") == ""
 
 
 def test_an_update_gives_it_to_a_project_that_did_not_have_it(cato, project):  # noqa: F811

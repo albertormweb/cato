@@ -1,6 +1,6 @@
 ---
 size: L
-status: PENDING_APPROVAL
+status: APPROVED (HL-75)
 ---
 
 # 0027 — `tooling/safety.py`: semgrep's results in the shape of a finding
@@ -20,7 +20,7 @@ witness. It decides nothing: who writes the severity of a finding in a HANDOFF i
 
 ## Premises
 
-Read on 2027-01-02 at 0ca0910. Semgrep is not installed on this computer: what is said of it comes from its documentation (docs.semgrep.dev: `cli-reference`, `json-and-sarif`,
+Read on 2027-01-02 at 0ca0910. When this was approved semgrep was not installed: what is said of it comes from its documentation (docs.semgrep.dev: `cli-reference`, `json-and-sarif`,
 `writing-rules/rule-syntax`, `metrics`, `ignoring-files-folders-code`; and `semgrep_output_v1.atd` in its repository), not from a run.
 
 | Claim | What the code or the documentation shows | |
@@ -36,7 +36,7 @@ Read on 2027-01-02 at 0ca0910. Semgrep is not installed on this computer: what i
 | A comment in the code cannot hide a result | `# nosemgrep` hides it, and the writer writes the code | false: D6 |
 | Features can be added now | `PLANNING.md:64-65`: after 0.13.3 they are frozen until people outside the project have tried it | false: D8 |
 
-Not confirmed, to be seen in the first real run: whether the rule id of a local file carries its folder in front, and semgrep on Windows.
+Seen after the approval, with semgrep 1.190.0: the rule id of a local file carries its folder in front (`rules.sub.fstr`), and a file with a syntax error gives exit code 0 and an entry in `errors`. Not confirmed: semgrep on Windows.
 
 ## Open decisions
 

@@ -113,7 +113,7 @@ reference, and a third of the tasks were more than 10% off (`benchmarks/results/
 
 ## Results
 
-This is **Cato-lite 0.13.3**, and **no benchmark has been run with this version, nor in Claude Code as you would use it**. In December 2026 the author
+This is **Cato-lite 0.14.0**, and **no benchmark has been run with this version, nor in Claude Code as you would use it**. In December 2026 the author
 compared earlier versions with an agent without CATO. The agents were subagents of the author's session, which passed the messages between them and
 imitated the hooks. The answers of the human were a script. The pass criteria were written before the runs.
 
@@ -152,8 +152,8 @@ too. For anything else, [open an issue](https://github.com/albertormweb/cato/iss
 
 ## This repository
 
-`setup.sh` installs `CLAUDE.md`, `.claude/`, three scripts (`tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh`) and
-templates. The rest is Cato's own development: `specs/`, `memory/`, `benchmarks/` and `PLANNING.md`. Design: `DESIGN.md`. Vocabulary:
+`setup.sh` installs `CLAUDE.md`, `.claude/`, four scripts (`tooling/check.py`, `tooling/human_ledger.py`, `tooling/py.sh`,
+`tooling/safety.py`) and templates. The rest is Cato's own development: `specs/`, `memory/`, `benchmarks/` and `PLANNING.md`. Design: `DESIGN.md`. Vocabulary:
 `docs/CONCEPTS.md`. Longer thesis: `docs/POSITIONING.md`. Plan for updates: `docs/ROADMAP-CATO-UPDATES.md`.
 
 Tests: `python3 -m pytest tooling/ -c tooling/pytest.ini`. Cato the Censor reviewed, approved, and could veto. MIT, see `LICENSE`.
