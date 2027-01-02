@@ -1780,3 +1780,23 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/check-r5.log, <scratch>/r5/mut.py]
 next_action: Log this HANDOFF and run the auditor on spec 0027. Its task must copy, word for word from the log, the test-only findings of round 1 (finding 8) and round 2 (finding 3), grouped by HANDOFF.
 ```
+
+### 2027-01-02, spec 0027, auditor, 0ca0910..964263c
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: FAIL
+findings: high=0 medium=0 low=2
+summary: The problem is solved: with real semgrep the report lists real holes and hides nothing it should say. One low blocks: `setup.sh` overwrites a project's own `tooling/safety.py` without a word.
+The other low is text-only. Both earlier test-only findings are corrected. Ledger hash chain not verified (the task allowed only Read).
+text-only=1 test-only=0
+artifacts: [<worktree>/setup.sh, <worktree>/tooling/safety.py, <worktree>/DESIGN.md, <scratch>/audit-check.txt, <scratch>/audit1/]
+next_action: Log this HANDOFF with finding 2 copied word for word. For finding 1, correct it with a test that fails first, or ask the human to accept it in the ledger. Neither the spec nor the ledger says what `setup.sh` should do there, so if refusing is not clearly decided, ask. Correct finding 2, then send it to the `reviewer` and the `auditor` again. HL-77 allowed two more reviewer rounds and one is used.
+```
+
+Text-only finding, word for word:
+
+- **2. LOW, text-only, does not block: `DESIGN.md` does not know the new script.** Lines 8-10 say that Cato is "two small Python scripts that enforce what instructions cannot (`tooling/check.py`, `tooling/human_ledger.py`)". The "Pieces" table also has no row for `tooling/safety.py`, although it is now installed in every project. Decision 1 there says that every piece has a benchmark or field result behind it. The new row should say that this one has none, and that it is an exception (HL-75).

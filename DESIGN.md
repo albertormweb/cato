@@ -8,7 +8,8 @@ How Cato-lite is built and why each piece is there. The flow itself is
 Markdown instructions that Claude Code reads (`CLAUDE.md`, `.claude/`), two small
 Python scripts that enforce what instructions cannot (`tooling/check.py`,
 `tooling/human_ledger.py`), and Claude Code hooks that run them
-(`.claude/settings.json`, through `tooling/py.sh`). No service, no package, no
+(`.claude/settings.json`, through `tooling/py.sh`). A third script,
+`tooling/safety.py`, enforces nothing: it runs a scanner if someone asks. No service, no package, no
 runtime of its own. `AGENTS.md` carries the same rules for other agent hosts,
 without the hooks.
 
@@ -31,11 +32,12 @@ without the hooks.
 | `setup.sh` | repository root | Installs only the framework files, in new or existing projects |
 | `update.sh` | Cato only, run against a project | Reports what Cato controls there, records the installed version and updates it, keeping the project's changes (`specs/0007-update-project.md`) |
 | `tooling/stats.py` | Cato only, run against a project | Review rounds and findings by severity per task, read from the agent log: how the severity rule is measured |
+| Security scan | `tooling/safety.py` | Gives the checkers of a security task semgrep's results in the shape of a finding. No benchmark or field result yet: an exception to decision 1 that the human asked for (`specs/0027-safety-scan.md`, HL-75) |
 
 ## Decisions
 
-1. **Keep only what changed outcomes.** Every piece above has a benchmark or
-   field result behind it; pieces without one were removed in v0.5
+1. **Keep only what changed outcomes.** Every piece above, except the
+   security scan, has a benchmark or field result behind it; pieces without one were removed in v0.5
    (`CHANGELOG.md`). The v0.6 acceptance gate was measured and dropped.
 2. **Limits in code where possible.** The project check and the ledger are
    scripts run by hooks, not promises in prose. The rest (sizing, asking
