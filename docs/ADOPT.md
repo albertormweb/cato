@@ -26,6 +26,9 @@ If the project had its own subagents or skills in `.claude/`, move them aside fi
 and keep what they knew in `CLAUDE.md` or `docs/`. Betmaths lost its deploy
 procedure by deleting its old skills.
 
+**Before you commit**: Cato saves in `memory/human-ledger.jsonl`, whole, your messages with words such as "approve" or "accept" and your answers to the agent, next to a path with your user name.
+In a public repository, or if you do not want to share them, keep that file out of Git: `docs/FIRST-PROJECT.md`, "What it records of what you write".
+
 After committing, record the installed version from Cato's folder, so that later versions can be
 applied with `--update` (`tooling/README.md`):
 
@@ -48,7 +51,7 @@ and keep the containers up while you work.
 
 If the project publishes versions, add `releases` to the same file (`docs/FIRST-PROJECT.md`). Keep the
 number in one file, and make the others read it. Changes already published since the last tag show up in
-`python tooling/check.py` until a version covers them. Paths that are not the application, such as deployment
+`python3 tooling/check.py` until a version covers them. Paths that are not the application, such as deployment
 scripts, go in `"not_application": ["scripts/deploy"]`; patterns work too (`"*/fixtures/*"`).
 
 ## Before the first session
@@ -57,7 +60,7 @@ scripts, go in `"not_application": ["scripts/deploy"]`; patterns work too (`"*/f
   to `.claude/settings.local.json` before running `setup.sh`.
 - Plugins that bring their own process (for example `superpowers`) still load. They
   did not conflict with the flow in Betmaths, but they are not part of it.
-- Check that `python tooling/human_ledger.py verify` prints `OK 0 entries`.
+- Check that `python3 tooling/human_ledger.py verify` prints `OK 0 entries`.
 
 ## Parallel work: one worktree per extra writer
 

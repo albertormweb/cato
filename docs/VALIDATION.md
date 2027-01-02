@@ -1,14 +1,14 @@
 # Validation
 
-How Cato-lite is checked, and what each check does and does not show.
-Date of this page: 2027-01-01, Cato 0.13.0. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
+How Cato-lite is checked, and what each check does and does not show. What a stranger can repeat: `docs/EVIDENCE.md`.
+Date of this page: 2027-01-01, Cato 0.13.3. The real use below is with earlier versions: 0.7.4 or before, except the count of 48 checks, which
 reaches 2026-12-30.
 
 ## 1. Framework tests (every push, CI)
 
 ```bash
-python -m pytest tooling/ -c tooling/pytest.ini     # 610 passed
-python tooling/sync_rules.py                        # copies match AGENTS.md
+python3 -m pytest tooling/ -c tooling/pytest.ini     # 745 passed
+python3 tooling/sync_rules.py                        # copies match AGENTS.md
 ```
 
 They check the framework itself: agent frontmatter and tools, internal file
@@ -16,28 +16,67 @@ references, tunable numbers only in `config.md`, severity defined once and used
 by both checkers, the ledger's chain, guard and hooks, `check.py`
 (known failures, scratch directories, pytest with no tests, a command that
 cannot start), `py.sh` on a machine without `python3`, `stats.py` on a sample
-agent log, and `update.sh` on synthetic projects.
+agent log, `update.sh` on synthetic projects, and the commands of the README as written.
 
 They do not show that an agent follows the flow.
 
 ## 2. Benchmarks (`benchmarks/`)
 
-Base Claude Code against Cato-lite on the same task, oracle registered before
-the runs, k runs per arm. Protocols in `benchmarks/PROTOCOL-*.md`, results in
-`benchmarks/results/`. Those of C1 are only on branch `v0.6-lite`, in the same folders.
+The same task with and without Cato, k runs per arm, with the pass criteria ("oracle") registered before
+the runs. Protocols in `benchmarks/PROTOCOL-*.md`, results in `benchmarks/results/`. Those of C1 are only on branch `v0.6-lite`, in the same folders.
 
-| Task | What it tests | Result |
-|---|---|---|
-| C1, Betmaths (held-out) | A hidden product decision | base 0/3, lite 3/3 (v0.6), 2/3 (v0.5) |
-| C2, Betmaths (held-out) | A technical task | 3/3 each with the corrected oracle; lite reviewers caught a site freeze in all 3 base runs |
-| C3, Once Mítico, then called Míticos FC (consolidation) | Another project, k = 5, pre-set threshold | 5/5 each, lite 0 false DONE, median 2 subagent calls: threshold met |
+**They were not run in Claude Code as a user has it.** Every agent was a subagent of the author's session, which started the roles and passed the messages between
+them (`benchmarks/PROTOCOL-v0.4.md`, Amendment 3b). For that reason:
 
-Limits: small k, oracles and the scripted human written by the author, two
-projects.
+- The hooks did not run: the session imitated them. No benchmark has used the real ones.
+- "Base", the arm without Cato, could not launch subagents, and plain Claude Code can.
+- The limits on the tools of each role were only instructions.
+- That session knew the oracles. It was told to add nothing to the messages, and it chose by hand which scripted answer fitted each question.
+- On A3, by the plan, the main session was Sonnet in base and Opus with Cato, and the role that wrote the code was Sonnet in both. The later protocols and raw files do not name the model; the report of C3 says that its reviewers and auditors were Opus.
+
+| Version | Task | Base | Cato | Notes |
+|---|---|---|---|---|
+| 0.3.1, and the candidate for 0.4 | A3, Míticos FC (used to design it) | 0/3 | 0.3.1, with all its roles: 0/3. The candidate, with one writer, a reviewer and up to three audits: 1/3 | The same defect in every first delivery; only the audit changed a result. The three of 0.3.1 said that they were done, with the wrong result |
+| 0.4 | B6, Betmaths (held-out) | 0/3 | 0/3, and 0/3 in a second try with a changed rule | "Not validated on held-out data". By a secondary measure, base 1/3 and Cato 0/3 both times |
+| 0.5 | A3 and B6 (used to design it) | 0/6, the base runs of the two rows above | 1/6 | Three runs stopped at the limit of reviews and one was blocked by the environment; in another the auditor approved a wrong result. "Did not show it improves correctness" |
+| 0.6 | C1, Betmaths (held-out): a hidden product decision | 0/3 | 3/3 | With one more check before the code, since removed: its contribution was not shown |
+| 0.5 | C1, the same | 0/3, the same runs as 0.6 | 2/3 | The third was blocked by the environment |
+| 0.7 | C2, Betmaths (held-out): a technical task | 2/3 | 1/3 | By the oracle as registered. 3/3 each once two errors in it were corrected after the runs. One Cato run stopped at the limit of reviews |
+| 0.7 | C3, Once Mítico, then called Míticos FC (held-out, k = 5, pre-set threshold) | 5/5 | 5/5 | Threshold met. One Cato run stopped at the limit of reviews |
+
+Held-out tasks had not been used to design the version under test. The detection tests of 0.4 (`2026-12-15-v0.4-bench-b-summary.md`) compared reviewers, not whole tasks.
+
+No Cato run of 0.5 to 0.7 said that it was done: nobody approved their specs, so by the rules none could. All the base runs said it.
+
+Seen in the runs, outside the registered criteria:
+
+- C1: a wrong profit figure that the spec did not mention was corrected in 2 of 3 base runs, 2 of 3 of Cato 0.6 and 0 of 3 of Cato 0.5.
+- C1: the auditors approved two deliveries and rejected three, and what they rejected was also in deliveries that others approved. The report calls the auditor "a useful probe and an
+  unreliable gate". It had happened on A3 too.
+- C2: a freeze of the whole site stayed in the 3 base runs. With Cato the reviewer caught it 3 of 3 times.
+- C3: the base runs, which did not ask, applied the rule also where the human, when Cato asked, said not to.
+
+**Time and cost.** Minutes between the first and the last event of each run that the author's session noted, median and range. They are approximate: they include passing the messages, and some
+events were noted late. The scripted human answered at once, so the time that a person takes is not in them. Left out: the Cato runs that wrote no code (two of 0.4 on B6 and one of 0.5 on C1),
+and those of 0.5 on A3 and B6, paused by a usage limit. The runs on A3 before 0.5 have no times.
+
+| Version | Task | Base | Cato | Ratio | Subagent calls |
+|---|---|---|---|---|---|
+| 0.4 | B6, first try | 10.3 (9.3 to 10.3) | 23.0 (one run) | 2.2 | 6 |
+| 0.4 | B6, second try | the same | 28.7 (26.9 to 50.2) | 2.8 | 8 (7 to 10) |
+| 0.5 | C1 | 8.0 (7.2 to 8.4) | 18.9 and 29.3 | 2.4 and 3.7 | 2 and 3 |
+| 0.6 | C1 | 8.0 (7.2 to 8.4) | 37.0 (30.9 to 57.1) | 4.7 | 5 |
+| 0.7 | C2 | 8.9 (7.5 to 8.9) | 23.1 (21.5 to 24.6) | 2.6 | 3 (2 to 3) |
+| 0.7 | C3 | 16.7 (9.6 to 20.9) | 32.5 (28.3 to 38.9) | 1.9 | 2 (2 to 3) |
+
+The slowest run, of 0.6, took 7.2 times the median of base. The report of C2 says "roughly twice"; its raw file gives 2.6. Tokens were only noted, approximately, on A3 and B6: on A3, 0.12 million
+for base, 0.6 to 0.8 for 0.3.1 and 2 to 4 for the candidate with one writer and audits, which is the closest to today's design; on B6, 0.2 for base and 0.9 for the Cato run of the first try that delivered.
+
+Other limits: few runs, two projects, and the same person wrote the oracles and the answers of the human.
 
 ## 3. Field use
 
-Review figures come from `python tooling/stats.py <project>` on 2026-12-25 (Radar Canarias at commit
+Review figures come from `python3 tooling/stats.py <project>` on 2026-12-25 (Radar Canarias at commit
 `b4c3dde`, Once Mítico at `15d1396`). All three projects
 are the author's, who is also the human in all of them.
 
@@ -133,7 +172,8 @@ nothing about Cato.
 
 - Results on projects the author did not write, or with another human.
 - Cost: `tooling/costs.py` measures tokens, time and the API equivalent in the author's projects, where `reviewer` and `auditor` were a third. What the same work costs without
-  Cato is not known.
+  the current version is not known (section 2 has times, and the tokens of 0.4), and only part of the cost can be tied to a task (`benchmarks/results/2027-01-01-cost-attribution.md`).
+- The closing check of 0.13.1 in use: its rules were tried on the past of six projects, where they would have asked for one more review in 4 of 102 tasks.
 - The severity rule over a longer time. On S and M it was judged on 2026-12-25 and stays.
   Betmaths baseline before the rule: 9 tasks, 12 reviewer rounds, 3 tasks with a FAIL, none at the round limit, no
   auditor REJECT. Under it, 11 specs (0010–0020, ten of size M): 14 rounds, one FAIL,

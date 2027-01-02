@@ -28,6 +28,52 @@ Without one, by hand:
 Projects that adopted v0.4 or earlier start again with `setup.sh` on a branch,
 after moving their `.claude/` aside (`docs/ADOPT.md`).
 
+## 0.13.3 — 2027-01-01
+
+Nothing changes in projects already installed, except the version number. Spec 0024, HL-62.
+
+- **Correction in `setup.sh`**: if the `.gitignore` of the project had no newline at the end, its last line was joined to the first one of Cato and both stopped working. If the last
+  one was `.env`, the recommended `git add -A` would commit it, and also `.claude/settings.local.json`, which is personal and can hold keys. If you installed Cato in an existing project, run
+  `git check-ignore --no-index .env .claude/settings.local.json` there: it must print both, and the same for any other private file. If one is missing, add its line at the end of
+  `.gitignore`: `.env` and `**/.claude/settings.local.json`, each on a line of its own. Then run these two, also with any other private file:
+  `git log --all --full-history --format= --name-only -- .env .claude/settings.local.json` prints those that were committed at some time: change their passwords and keys if they were ever pushed.
+  `git ls-files .env .claude/settings.local.json` prints those that are still in Git. Before you take one out, copy it outside the project on every computer and server that has it, because
+  Git deletes it there when it gets the change, and here when you visit an older branch. Specs 0025 (HL-69) and 0026.
+- `README.md` is shorter and says how to install, update, check a task, see costs and take part in the pilot. The results of each earlier version are apart, and it
+  says that the current one has no benchmark.
+- New `docs/EVIDENCE.md`: what a stranger can check from a clean clone and with which commands, what rests on the author's word, and what nobody can check any more.
+- The guides say what the ledger of decisions saves of what you write, and how to keep it out of Git. If you already committed it in a public repository, see
+  `docs/FIRST-PROJECT.md`. Spec 0025, HL-68.
+- `tooling/test_documents.py` runs the commands of the README, and checks the links, the paths and the options that the documents name.
+
+## 0.13.2 — 2027-01-01
+
+Nothing changes in projects, except the version number. Spec 0023, HL-62.
+
+`tooling/costs.py` splits the cost by task only where the record supports it, and leaves the rest as "not attributed". In the author's history, of the cost that has
+a reference, the part on the wrong task goes from 3.8% to 0.2% in the checks and from 41% to 3.5% in the main session, and the part of the main session that has a task goes from 79% to 39%. The totals are the same. The figures, the
+references and what they do not show: `benchmarks/results/2027-01-01-cost-attribution.md`.
+
+- A check of several specs has a line of its own, such as `0034+0035`.
+- A spec whose file name has an accent is no longer lost.
+- `~/.cato/usage.db` keeps its format and every answer. The task of the saved ones is corrected while their transcripts exist. Make a copy first if you want to compare.
+
+## 0.13.1 — 2027-01-01
+
+Two files change in projects: `tooling/check.py` and `.claude/flow.md` (section 5). Spec 0022, HL-62.
+
+`python tooling/check.py --close <NNNN>` said "can be closed" after changes that nobody had reviewed. Now it also finds:
+
+- changes after the last report in what gives orders: `CLAUDE.md`, `AGENTS.md` and the like, CI, code inside `docs/`, prompts and other `.md` files
+  inside the application, and a deleted test. A later `reviewer` PASS is enough for them;
+- changes made in a side branch that left after the approval, inside a merge, or hidden behind it when the task is closed in the main branch;
+- a report whose heading cannot be read for lack of a comma or for a capital, and a HANDOFF pasted under another one;
+- new files when Git is configured not to show them.
+
+It no longer fails for a comment after a value in the spec's frontmatter, or for a REJECT that the human accepted before the size was lowered to S.
+
+Close a task on its branch, before the merge: in the main branch the check now also lists what later tasks changed on top of it.
+
 ## 0.13.0 — 2027-01-01
 
 Two files change in projects since 0.9.0: `tooling/check.py` and `.claude/flow.md` (sections 3, 4 and 5). After updating, start a new Claude Code

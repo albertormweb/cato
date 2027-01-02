@@ -47,7 +47,7 @@ import os
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 MAX_BLOCKS = 3
 TAIL = 3000
@@ -340,7 +340,7 @@ HEADING = re.compile(
 # A defect found after the task was closed (spec 0018).
 DEFECT = re.compile(r"^###\s+(?P<date>\d{4}-\d\d-\d\d),\s+(?P<subject>specs?\s+\d{4}(?:(?:,|\s+and)\s+\d{4})*),\s+"
                     r"defect\s+\((?P<severity>high|medium|low)\),\s+(?P<commit>\S+)\s*$")
-DATED = re.compile(r"^#{2,4}\s+(\d{4}-\d\d-\d\d|specs?\s+\d{4})\b")
+DATED = re.compile(r"^#{2,4}\s+(\d{4}-\d\d-\d\d|specs?\s+\d{4})\b", re.I)
 FINDINGS = re.compile(r"^findings:\s*high=(\d+)\s+medium=(\d+)\s+low=(\d+)\s*$")
 STATUS = re.compile(r"^status:\s*(PASS|FAIL|BLOCKED)\b")
 AGENT = re.compile(r"^agent:\s*(\w+)")
@@ -386,29 +386,70 @@ def read_reports(text: str) -> tuple[list[dict], list[str]]:
 
 def front_matter(spec: Path) -> dict[str, str]:
     front = re.match(r"---\r?\n(.*?)\n---", spec.read_text(encoding="utf-8-sig", errors="replace"), re.S)
-    return dict(re.findall(r"^(\w+):[ \t]*(.*?)[ \t\r]*$", front[1] if front else "", re.M))
+    return {k: v.strip() for k, v in re.findall(r"^(\w+):(.*?)(?:[ \t]+#.*)?[ \t\r]*$", front[1] if front else "", re.M)}
 
 
-def is_document(path: str) -> bool:
-    """What can change after the approval. Stricter than NOT_APPLICATION: the rules in .claude/ and
-    the scripts in tooling/ decide what "approved" means, so they count."""
-    return path.split("/")[0] in ("docs", "specs", "memory", ".github") or path in (
-        ".gitignore", ".gitattributes", ".framework-version", ".cato-manifest.json") or (
-        path.endswith(".md") and not path.startswith(".claude/"))
+# Documents that give orders to agents, and what a document in docs/, specs/ or memory/ is made of.
+ORDERS = ("claude.md", "claude.local.md", "agents.md", "gemini.md", "skill.md", "copilot-instructions.md")
+READ = (".md", ".txt", ".rst", ".adoc", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".pdf", ".csv", ".jsonl")
 
 
-def changed_since(root: Path, head: str) -> tuple[list[str], bool] | None:
-    """(files whose content is not the one at `head`, whether HEAD contains it), or None if `head` is
-    not a commit here. Within the branch, what merges brought does not count."""
+def kind(path: str) -> str:
+    """What a change after the approval means (spec 0022): "document" can change; "test" is listed; "orders" (it
+    changes what agents, the deployment or a script do) needs a later reviewer; "application", the last check of
+    the task's size. The rules in .claude/ and the scripts in tooling/ decide what "approved" means: application."""
+    file = PurePosixPath(path)
+    top, name, suffix = file.parts[0], file.name.lower(), file.suffix.lower()
+    if top == ".claude":
+        return "application"
+    if name in ORDERS:
+        return "orders"
+    if top == ".github":
+        template = "ISSUE_TEMPLATE" in file.parts or (suffix == ".md" and len(file.parts) == 2)
+        return "document" if template else "orders"
+    if top in ("docs", "specs", "memory"):
+        return "document" if suffix in READ else "orders"
+    if path in (".gitignore", ".gitattributes", ".framework-version", ".cato-manifest.json"):
+        return "document"
+    if TEST_FILE.search(path):
+        return "test"
+    if suffix == ".md":
+        return "document" if len(file.parts) == 1 or file.stem.lower() in ("readme", "changelog") else "orders"
+    return "application"
+
+
+def split(names: str | None) -> set[str]:
+    return {f.strip("\n") for f in (names or "").split("\0")} - {""}
+
+
+def changed_since(root: Path, head: str) -> tuple[set[str], set[str], bool] | None:
+    """(files whose content is not the one at `head`, those that only a merge brought, whether HEAD contains
+    `head`), or None if `head` is not a commit here. What was done on top of `head` counts, also in a side branch
+    or inside a merge; what a merge brings from elsewhere, joined by Git alone, does not."""
     if not re.fullmatch(r"[0-9a-f]{7,40}", head) or git_out(root, "cat-file", "-e", f"{head}^{{commit}}") is None:
         return None
     names = ("--name-only", "--no-renames", "--relative", "-z")
-    differ = {f for f in (git_out(root, "diff", *names, head, "HEAD", "--", ".") or "").split("\0") if f}
-    contained = git_out(root, "merge-base", "--is-ancestor", head, "HEAD") is not None
-    if contained:
-        ours = git_out(root, "log", "--first-parent", "--no-merges", "--format=", *names, f"{head}..HEAD", "--", ".")
-        differ &= {f.strip("\n") for f in (ours or "").split("\0")}
-    return sorted(differ), contained
+    differ = split(git_out(root, "diff", *names, head, "HEAD", "--", "."))
+    if git_out(root, "merge-base", "--is-ancestor", head, "HEAD") is None:
+        return differ, set(), False
+    ours = git_out(root, "log", "--no-show-signature", "--ancestry-path", "--remerge-diff", "--format=", *names, f"{head}..HEAD", "--", ".")
+    # Git cannot tell in a merge of three or more branches, nor in any before 2.35: then everything counts.
+    several = git_out(root, "rev-list", "--min-parents=3", "--count", f"{head}..HEAD") != "0\n"
+    brought = set() if ours is None or several else differ - split(ours)
+    return differ - brought, brought, True
+
+
+def deleted_tests(root: Path, head: str) -> set[str]:
+    """Test files of `head` that are gone, or that were renamed to something that is not a test, or not of its type."""
+    fields = (git_out(root, "diff", "--name-status", "--find-renames", "--diff-filter=DR", "--relative", "-z", head,
+                      "HEAD", "--", ".") or "").split("\0")
+    gone = set()
+    while len(fields) > 1:
+        letter, old = fields.pop(0), fields.pop(0)
+        new = fields.pop(0) if letter.startswith("R") else None
+        if TEST_FILE.search(old) and not (new and TEST_FILE.search(new) and Path(new).suffix == Path(old).suffix):
+            gone.add(old)
+    return gone
 
 
 def find_entry(root: Path, entry: str) -> tuple[Path | None, str]:
@@ -453,8 +494,8 @@ def close(root: Path, number: str) -> int:
     elif not passed:
         missing.append("the project check fails:\n" + out)
     ledger_file = (git_out(root, "rev-parse", "--show-prefix") or "").strip() + "memory/human-ledger.jsonl"
-    changed = [entry[3:] for entry in (git_out(root, "status", "--porcelain", "--no-renames", "-z", "--", ".") or "")
-               .split("\0") if entry and entry[3:] != ledger_file]  # the hooks write that one at any time
+    changed = [entry[3:] for entry in (git_out(root, "status", "--porcelain", "--untracked-files=normal", "--no-renames", "-z", "--",
+                                               ".") or "").split("\0") if entry and entry[3:] != ledger_file]  # the hooks write that one at any time
     if changed:
         missing.append(f"there are {len(changed)} files to commit, such as {changed[0]}")
 
@@ -462,7 +503,9 @@ def close(root: Path, number: str) -> int:
     reports, unread = read_reports(log.read_text(encoding="utf-8", errors="replace") if log.exists() else "")
     reports = [r for r in reports if number in r["key"].split("+")]
     missing += [f"a report of the log cannot be read, its heading is not as flow.md says: {h}"
-                for h in unread if re.search(rf"\b{number}\b", h.rpartition(",")[0] or h)]
+                for h in unread if re.search(rf"\b{number}\b", re.sub(r"\S+\.\.\S+", "", h))]  # not in its commits
+    missing += [f"there are two HANDOFF under the heading of the {r['role']} report {r['range']}: each needs its own"
+                for r in reports if sum(line.startswith("## HANDOFF") for line in r["body"]) > 1]
     last = {r["role"]: r for r in reports}
     accepted = re.search(r"\bHL-\d+\b", fields.get("accepted", ""))
     for role in ("reviewer", "auditor") if audited else ("reviewer",):
@@ -478,7 +521,8 @@ def close(root: Path, number: str) -> int:
             missing.append(f"the last {role} report is {report['status']}"
                            + (", and no `accepted: HL-<n>` in the spec" if role == "auditor" else ""))
 
-    if not audited and "auditor" in last and last["auditor"]["status"] != "PASS":
+    if not audited and "auditor" in last and last["auditor"]["status"] != "PASS" and not (
+            last["auditor"]["status"] == "FAIL" and accepted):
         missing.append("the auditor did not approve this task, although its size is now S")
 
     approved = re.fullmatch(r"APPROVED \((.*HL-\d+.*)\)", fields.get("status", ""))
@@ -510,23 +554,27 @@ def close(root: Path, number: str) -> int:
         if since is None:
             missing.append(f"the last {final['role']} report must name a commit of this repository, not {head!r}")
         else:
-            files = [f for f in since[0] if not is_document(f)]
-            tests = [f for f in files if TEST_FILE.search(f)]
-            other = [f for f in files if f not in tests]
-            if other and since[1]:
-                missing.append(f"changed after the last {final['role']} report, so it has to be reviewed again: "
-                               + ", ".join(other))
-            elif other:
-                missing.append(f"HEAD does not contain the approved commit {head}, and these files are not as approved "
-                               "(close the task on its branch, before the merge): " + ", ".join(other))
+            changed, brought, contained = since
+            gone = deleted_tests(root, head) & changed
+            other = sorted(f for f in changed if kind(f) == "application")
+            orders = {f for f in changed if kind(f) == "orders"} | gone
+            tests = sorted(f for f in changed - gone if kind(f) == "test")
+            if orders and "reviewer" in last:  # a later reviewer is enough for these
+                later = changed_since(root, last["reviewer"]["range"].rpartition("..")[2])
+                orders &= later[0] | later[1] if later else orders  # all that it did not see
+            where = "" if contained else (f"HEAD does not contain the approved commit {head}, and these files are not as "
+                                          "approved (close the task on its branch, before the merge): ")
+            if other:
+                missing.append((where or f"changed after the last {final['role']} report, so it has to be reviewed "
+                                "again: ") + ", ".join(other))
+            if orders:
+                missing.append((where or "changed after the last report, so a reviewer has to see it (orders to agents, "
+                                "the deployment, a script, a deleted test): ") + ", ".join(sorted(orders)))
             if tests:
                 notes.append("tests changed after the last report, not checked again: " + ", ".join(tests))
-            if since[1] and git_out(root, "rev-list", "--merges", "--count", f"{head}..HEAD") != "0\n":
-                brought = [f for f in (git_out(root, "diff", "--name-only", "--no-renames", "--relative", "-z", head,
-                                               "HEAD", "--", ".") or "").split("\0")
-                           if f and f not in since[0] and not is_document(f)]
+            if contained and git_out(root, "rev-list", "--merges", "--count", f"{head}..HEAD") != "0\n":
                 notes.append("there are merges after the last report; what they brought was not looked at: "
-                             + (", ".join(brought) or "only documents"))
+                             + (", ".join(sorted(f for f in brought if kind(f) != "document")) or "only documents"))
 
     print(f"Closing check of {specs[0].name}, size {size or '?'}")
     for note in notes:

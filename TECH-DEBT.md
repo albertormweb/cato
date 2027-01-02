@@ -83,18 +83,18 @@ human check against `TECH-DEBT.md`.
 
 ### Spec 0017, low findings (reviewer, unaccepted)
 
-- What a merge brings after the last report does not block: `--close` names the files and leaves it to the reader. In the opposite case, after
-  another change landed in the main branch, a squash merge can be told that a file "is not as approved" when it only is newer. Closing on the
-  task's branch, before the merge, avoids both; `flow.md` does not say so, only `tooling/README.md`.
-- A report pasted in the log with no heading at all is taken as part of the one above it.
-- A badly formed heading that has no range (`### 2026-12-31, spec 0001 auditor`), a capital S or another order is ignored in silence, so a FAIL under it does not
-  stop the closing. None of the real logs has one.
-- The tests do not notice if only the text-only findings of an L task are counted, not the test-only ones.
-- A task lowered to S after a REJECT that the human accepted cannot be closed: a false alarm.
-- With `status.showUntrackedFiles=no` in the user's Git, a new file that was never committed goes unseen.
-- (auditor) A change to `CLAUDE.md` or `.github/` after the approval counts as a document and is not mentioned, although the first loads the rules and a workflow can deploy.
-  It happened in 5 of 71 past tasks.
-- (auditor) A comment after `size:` or `status:` in the frontmatter gives a false refusal, and no test fixes the message "changed after the last report".
+Corrected in 0.13.1 (spec 0022), except what `tooling/README.md` lists under "What it cannot see".
+
+### Spec 0022, low findings (reviewer, unaccepted)
+
+- A dated note in the log that names the spec, such as `### 2026-12-31, note about spec 0001`, is taken as a report that cannot be read, and blocks the closing. It errs on the safe side.
+- (round 2) A test renamed to another name inside `tests/` that the test command does not collect, such as `tests/old_a.py`, is listed with both names and does not block.
+- No test covers the fallback for a Git older than 2.35, where every change counts.
+- (auditor) A side branch that left before the approved commit and is merged after it closes with only a note, which names its files: Git cannot tell it from the main branch. One case in 70 merged
+  tasks, covered by a later report.
+- (auditor) A FAIL is ignored in silence if it is pasted without its `## HANDOFF` line, as `### HANDOFF`, or under a dated heading without the four digits of the spec.
+- (auditor) If `git diff` itself fails, for example by a broken `diff.orderFile`, the check takes it as "nothing changed". 0.13.0 did too.
+- (auditor) A deleted test passes as a moved one if another with half of its lines is added. Both are listed.
 
 ### Spec 0018, low findings (reviewer, unaccepted)
 
@@ -456,20 +456,54 @@ check every human answer, not only the visible goal (same lesson as C2).
 
 - (reviewer, round 3) A token count that is not a whole number can stop the reports or spoil the total for good. Claude Code is not known to write one.
 - A store that can only be read, or another program's SQLite file, ends in a traceback. Nothing is lost.
-- An answer saved while it was being written keeps the spec it had then: at most the one in progress in each session.
+- An answer saved while it was being written has the spec it had then until `costs.py` runs again with its transcript still there (corrected so since 0.13.2).
 - Asked for a worktree alone, answers whose spec was named in the main folder come out as "not attributed". Ask for the project.
 - The folder has to be written with the same capitals, and the history of a project that was moved or renamed cannot be asked for.
-- (reviewer, round 4) A committed spec whose file name has an accent or an ñ loses its task: its cost comes out as "not attributed". None of the 107 real names has one.
-- A spec named by its number without the file's name is taken as this project's, even with the path of another project before it. The second audit (medium)
-  measured about 7% of Cato's cost on the wrong task, the worst 0001 (64% of its cost), 0005 (61%) and 0017 (37%), and three checks. None in the other five projects. Accepted in HL-58.
+- The cost on the wrong task, accepted in HL-58, and the names with an accent: corrected in 0.13.2 (spec 0023), with what is left measured there.
 - (auditor, round 2) A check that was resumed shows as one, with the time between its rounds: 24 of 348.
 - A text of tens of thousands of characters without a space or a quote takes seconds to read. No real transcript has one.
-- A folder that cannot be examined leaves out its whole transcript, not only the task. It is said.
 - Tests: going up from a deleted worktree, a project in a subfolder, a renamed spec, comparing the repositories, and two files with the same number in one text.
 - (auditor) "Cost per confirmed defect" is always "unknown": the entries of defects that `flow.md` asks for since spec 0018 are not read yet. There are none today.
 - `--by size` only knows the specs of the branch that is checked out: 10% of the cost came out as "unknown".
 - Tests: the filter of the questions by project, saving the same question twice, the price of the cache read of Sonnet and Fable, Haiku's limit, the numbers of the runs with two
   projects, and the Cato version of a project in a subfolder of its repository.
+
+## Spec 0023: `costs.py` by task (reviewer, accepted by the human in HL-65)
+
+- With a project inside another, asking only for the outer one adds the specs of the inner one to those with the same number. Asked for both, the split is right.
+- A spec file of another project is taken as this one's if both have a file with exactly the same name.
+
+Both are older than 0.13.2, the totals are right, and none of the author's projects is affected. `tooling/README.md` says both.
+
+## Final audit of 0.13.1 to 0.13.3 (auditor, low, unaccepted)
+
+- `--close` refuses a task already closed if a later task on the same branch changed other code, also when its own auditor approved it (0022 at 548be38). `tooling/README.md`
+  says to close each task before the next one; the tool does not tell them apart.
+- `tooling/check.py`, `kind()`: a report in `benchmarks/` is listed with the orders to agents and the scripts.
+- `.claude/check.json` has no `releases`. The human decided one tag for the three versions (HL-68).
+
+## Spec 0026: repair of old installs (reviewer, low, unaccepted)
+
+- A global ignore file of the person hides the damage: `git check-ignore` prints the file although the `.gitignore` of the project is still broken, and a colleague without that file can commit
+  theirs. `git check-ignore -v` shows where the rule comes from.
+- Until 0.13.0, `setup.sh` joined the last line of `.gitattributes` too, and the changelog does not say it. With a filter of git-crypt in that line, the reviewer expects the file to be
+  committed without encryption (by reading; git-crypt was not run).
+- The `git log` of the entry misses a file that first entered Git inside a merge commit and is still tracked; `git ls-files` shows it, but the advice to change passwords hangs on the
+  first. Adding `-m` corrects it.
+- The test of the entry passes with `--branches` in place of `--all`, which would miss files only under a tag or in a stash.
+
+## Spec 0025: installer (reviewer, older than the change, unaccepted)
+
+- `setup.sh` removes a `.gitignore` line `.claude/`, but not `.claude/*`, nor the same line with a CRLF ending. Then the rules of Cato are not committed, and it does not say so. `docs/ADOPT.md` says that it removes a line that ignores all of `.claude/`.
+- From the reviewer's round 4, in `docs/FIRST-PROJECT.md`, "What it records of what you write": the way out when Git refuses does not work if the change is staged
+  (`git checkout HEAD -- <file>` should; not run); nothing is said about the conflict of `git pull` when the other computer had committed its own changes to the ledger, and resolving it with `git add`
+  puts the file back in Git; and the copy has one fixed name, so repeating the `cp` line on an old branch overwrites the good copy.
+- The spec says that the copy brings the ledger back after visiting a branch that had it. `tooling/test_documents.py` only checks that the file disappears; the reviewer restored it by hand.
+
+## Spec 0024: documents (reviewer and auditor, low, unaccepted)
+
+- No test compares the results table of the README with the raw figures in `benchmarks/results/`.
+- The rules in `.claude/` still write `python tooling/...`, which a Mac without more does not have. Agents find `python3`; changing them needs approval.
 
 ## Spec 0020: `projects.py` (low, unaccepted)
 

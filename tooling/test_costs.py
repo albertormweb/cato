@@ -6,6 +6,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -43,7 +44,7 @@ class Home:
         task = {"type": "user", "cwd": str(self.project), "timestamp": "2026-12-20T10:03:00.000Z",
                 "message": {"role": "user", "content": "Review spec 0001. SECRET"}}
         _write(agent, [task, _line(self.project, "d", "10:05", output_tokens=M)])
-        agent.with_suffix(".meta.json").write_text(json.dumps({"agentType": "reviewer"}))
+        agent.with_suffix(".meta.json").write_text(json.dumps({"agentType": "reviewer", "description": "Review spec 0001"}))
         _write(self.transcripts / "y" / "s3.jsonl", [_line(tmp / "another", "z", "10:00", output_tokens=M)])
 
     def run(self, *args):
@@ -166,7 +167,7 @@ def test_runs_show_what_each_check_took(home):
     agent = home.transcripts / "x" / "s1" / "subagents" / "agent-2.jsonl"
     _write(agent, [{"type": "user", "cwd": str(home.project), "message": {"content": "Second review of spec 0001"}},
                    _line(home.project, "e", "11:00", output_tokens=M), _line(home.project, "f", "11:09", output_tokens=M)])
-    agent.with_suffix(".meta.json").write_text(json.dumps({"agentType": "reviewer"}))
+    agent.with_suffix(".meta.json").write_text(json.dumps({"agentType": "reviewer", "description": "Review spec 0001"}))
     runs = home.report("run")
     assert set(runs) == {"main session", "0001 reviewer 1", "0001 reviewer 2"}
     assert (runs["0001 reviewer 2"]["minutes"], runs["0001 reviewer 2"]["basis"]) == (9, "measured")
@@ -253,20 +254,18 @@ def test_what_was_asked_before_does_not_change_a_later_report(home, tmp_path, or
     assert {r["name"]: r["answers"] for r in json.loads(out.stdout)["rows"]} == {"0001": 5, "not attributed": 1}
 
 
-def test_the_main_session_goes_to_the_last_spec_named_and_a_check_to_the_first(home):
-    for name in ("0002-b", "0003-c", "0004-d", "0005-e", "0006-f"):
-        (home.project / "specs" / f"{name}.md").write_text("a spec")
+def test_the_last_spec_of_a_call_counts_and_a_check_without_a_label_is_known_by_its_only_file(home):
+    for name in ("0003-c", "0004-d", "0005-e"):
+        _spec(home, f"{name}.md")
     _write(home.transcripts / "x" / "t2.jsonl", [
-        _line(home.project, "s1", "19:00", content=_names("specs/0002-b.md"), output_tokens=M),
-        _line(home.project, "s2", "19:01", output_tokens=M),
         _line(home.project, "s3", "19:02", content=_names("specs/0003-c.md specs/0004-d.md"), output_tokens=M),
         _line(home.project, "s4", "19:03", output_tokens=M), _line(home.project, "s5", "19:04", output_tokens=M)])
-    agent = home.transcripts / "x" / "t2" / "subagents" / "agent-9.jsonl"
-    _write(agent, [{"type": "user", "cwd": str(home.project), "message": {"content": "Audit spec 0005, after spec 0006"}},
-                   {"type": "user", "cwd": str(home.project), "message": {"content": "spec 0007"}},
-                   _line(home.project, "s6", "19:05", output_tokens=M)])
-    tasks = {k: v["answers"] for k, v in home.report("task").items()}
-    assert tasks == {"0001": 3, "not attributed": 1, "0002": 2, "0004": 3, "0005": 1}
+    for run, text in (("agent-8", "Audit spec 0005"), ("agent-9", "Audit specs/0005-e.md, after spec 0003")):
+        _write(home.transcripts / "x" / "t2" / "subagents" / f"{run}.jsonl", [
+            {"type": "user", "cwd": str(home.project), "message": {"content": text}},
+            {"type": "user", "cwd": str(home.project), "message": {"content": "specs/0004-d.md"}},
+            _line(home.project, f"s{run}", "19:05", output_tokens=M)])
+    assert _tasks(home) == {"0001": 3, "not attributed": 2, "0004": 3, "0005": 1}
     assert "unknown agent" in home.report("agent")  # it has no .meta.json
 
 
@@ -376,7 +375,7 @@ def test_without_specs_of_its_own_the_path_tells_whose_it_is(home, tmp_path):
     _write(home.transcripts / "x" / "t8.jsonl", [
         _line(home.project, "q1", "20:00", content=_names(f"{tmp_path}/library/specs/0003-x.md"), output_tokens=M),
         _line(home.project, "q2", "20:01", content=_names(f"{home.project}/specs/0005-x.md"), output_tokens=M)])
-    assert {k: v["answers"] for k, v in home.report("task").items()} == {"0001": 3, "not attributed": 2, "0005": 1}
+    assert {k: v["answers"] for k, v in home.report("task").items()} == {"0001": 2, "not attributed": 3, "0005": 1}  # no spec 0001 confirms the label
 
 
 def test_the_specs_of_other_branches_and_the_new_ones_are_the_projects_too(home):
@@ -387,7 +386,308 @@ def test_the_specs_of_other_branches_and_the_new_ones_are_the_projects_too(home)
     git("git add -A && git commit -qm second && git checkout -q -")
     (home.project / "specs" / "0003-new.md").write_text("not committed yet")
     texts = ("specs/0002-branch.md", "specs/0003-new.md", "spec 0009")
-    _write(home.transcripts / "x" / "t9.jsonl", [
-        _line(home.project, f"n{i}", f"20:0{i}", content=_names(text), output_tokens=M) for i, text in enumerate(texts)])
+    for i, text in enumerate(texts):
+        _write(home.transcripts / "x" / f"t9{i}.jsonl", [
+            _line(home.project, f"n{i}", f"20:0{i}", content=_names(text), output_tokens=M)])
     assert {k: v["answers"] for k, v in home.report("task").items()} == {
         "0001": 3, "0002": 1, "0003": 1, "not attributed": 2}
+
+
+# --- a cost goes to a task only when the record supports it (spec 0023) ---------------
+
+def _spec(home, name, text="a spec"):
+    (home.project / "specs" / name).write_text(text, encoding="utf-8")
+
+
+def _check(home, label, text, mid="k1", run="agent-k"):
+    agent = home.transcripts / "x" / "s1" / "subagents" / f"{run}.jsonl"
+    _write(agent, [{"type": "user", "cwd": str(home.project), "message": {"content": text}},
+                   _line(home.project, mid, "10:30", output_tokens=M)])
+    agent.with_suffix(".meta.json").write_text(json.dumps({"agentType": "reviewer", "description": label}))
+
+
+def _tasks(home):
+    return {k: v["answers"] for k, v in home.report("task").items()}
+
+
+def _session(home, *steps, name="u1"):
+    """(time, what it names or None) for each answer of one session."""
+    _write(home.transcripts / "x" / f"{name}.jsonl", [
+        _line(home.project, f"{name}-{i}", when, content=_names(named) if named else (), output_tokens=M)
+        for i, (when, named) in enumerate(steps)])
+
+
+def test_a_check_of_two_specs_has_a_line_of_its_own(home):
+    _spec(home, "0002-b.md")
+    _check(home, "Audit 0001 and 0002", "Audit specs/0001-a.md and specs/0002-b.md")
+    assert _tasks(home)["0001+0002"] == 1
+
+
+@pytest.mark.parametrize("text", ["Review the release. spec 0001 came before", "See specs/0001-a.md and specs/0002-b.md"])
+def test_a_check_that_only_mentions_specs_is_not_charged_to_one(home, text):
+    _spec(home, "0002-b.md")
+    before = _tasks(home)
+    _check(home, "Review the release", text)
+    after = _tasks(home)
+    assert after["not attributed"] == before["not attributed"] + 1 and after["0001"] == before["0001"]
+
+
+def test_the_label_says_the_spec_that_the_request_names_later(home):
+    _spec(home, "0002-b.md")
+    _check(home, "Review spec 0002", "After specs/0001-a.md, review specs/0002-b.md")
+    assert _tasks(home)["0002"] == 1
+
+
+def test_a_label_about_another_projects_spec_is_not_this_ones(home):
+    _check(home, "Review spec 0001", "In ../library, review specs/0001-other.md")
+    assert _tasks(home) == {"0001": 3, "not attributed": 2}
+
+
+def test_the_work_between_two_tasks_is_not_charged_to_the_one_that_ended(home):
+    _spec(home, "0002-b.md")
+    one, two = "specs/0001-a.md", "specs/0002-b.md"
+    _session(home, ("11:00", one), ("11:05", None), ("11:10", one), ("11:15", None), ("11:20", two), ("11:25", None))
+    assert _tasks(home) == {"0001": 5, "0002": 2, "not attributed": 3}
+
+
+def test_an_old_mention_does_not_hold(home):
+    one = "specs/0001-a.md"
+    _session(home, ("11:00", one), ("11:30", None), ("12:01", one), ("12:30", None), ("13:02", None))
+    # 11:00 and 11:30 sit between two mentions 61 minutes apart; 13:02 is 61 minutes after the last one.
+    assert _tasks(home) == {"0001": 5, "not attributed": 4}
+
+
+def test_the_folder_before_a_bare_number_tells_whose_it_is(home, tmp_path):
+    for folder in (home.project, tmp_path / "library"):
+        (folder / "specs").mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
+    _session(home, ("11:00", "../library/specs/0001*.md"), ("11:01", None))
+    assert _tasks(home) == {"0001": 3, "not attributed": 3}
+
+
+@pytest.mark.parametrize("committed", [True, False])
+@pytest.mark.parametrize("form", ["NFC", "NFD"])
+def test_a_spec_with_an_accent_in_its_name_is_the_projects(home, form, committed):
+    if committed:
+        _spec(home, "0003-añadir.md")
+    subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs", shell=True, cwd=home.project, check=True)
+    _spec(home, "0003-añadir.md")
+    _session(home, ("11:00", unicodedata.normalize(form, "specs/0003-añadir.md")), ("11:01", None))
+    assert _tasks(home).get("0003") == 2
+
+
+def _sql(home, text):
+    db = sqlite3.connect(home.store)
+    with db:
+        rows = db.execute(text).fetchall()
+    db.close()
+    return rows
+
+
+def test_what_was_saved_with_the_old_rule_is_corrected_while_its_transcript_exists(home):
+    total = home.report("project")
+    _sql(home, "UPDATE answers SET spec = '0009'")
+    assert _tasks(home) == {"0001": 3, "not attributed": 1}
+    assert home.report("project") == total
+
+
+def test_what_was_saved_keeps_its_task_when_the_transcript_is_gone(home):
+    before = home.report("task")
+    shutil.rmtree(home.transcripts)
+    assert home.report("task") == before
+
+
+def test_the_format_of_the_store_is_the_one_of_0_13_0(home):
+    home.run()
+    columns = [row[1] for row in _sql(home, "PRAGMA table_info(answers)")]
+    assert columns == ["id", "folder", "run", "agent", "spec", "spec_folder", "model", "speed", "at", "input",
+                       "cache_write_5m", "cache_write_1h", "cache_read", "output"]
+    assert _sql(home, "PRAGMA user_version") == [(1,)]
+
+
+def test_a_number_alone_counts_once_the_session_named_its_file(home):
+    _session(home, ("11:00", "spec 0001"), ("11:01", None))
+    assert _tasks(home) == {"0001": 3, "not attributed": 3}
+    _session(home, ("12:00", "specs/0001-a.md"), ("12:01", "spec 0001"), ("12:02", None), name="u2")
+    assert _tasks(home) == {"0001": 6, "not attributed": 3}
+
+
+def test_the_size_of_a_check_of_two_specs(home):
+    _spec(home, "0002-b.md", "---\nsize: M\n---\n")
+    _spec(home, "0003-c.md", "---\nsize: L\n---\n")
+    _check(home, "Audit 0001 and 0002", "x")
+    _check(home, "Audit 0002, 0003", "x", mid="k2", run="agent-l")
+    assert {k: v["answers"] for k, v in home.report("size").items()} == {"M": 4, "several": 1, "not attributed": 1}
+
+
+def test_work_that_goes_on_in_a_worktree_is_the_same_task(home):
+    subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs && git worktree add -q .worktrees/w",
+                   shell=True, cwd=home.project, check=True)
+    work = home.project / ".worktrees" / "w"
+    _write(home.transcripts / "x" / "u3.jsonl", [
+        _line(home.project, "w1", "11:00", content=_names("specs/0001-a.md"), output_tokens=M),
+        _line(work, "w2", "11:10", output_tokens=M),
+        _line(work, "w3", "11:20", content=_names("specs/0001-a.md"), output_tokens=M)])
+    assert _tasks(home) == {"0001": 6, "not attributed": 1}
+
+
+def test_a_mention_holds_for_an_hour(home):
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:30", None), ("12:00", "specs/0001-a.md"), ("13:00", None))
+    assert _tasks(home) == {"0001": 7, "not attributed": 1}
+
+
+def test_a_check_that_also_names_another_projects_file_is_not_charged_by_its_files(home):
+    _check(home, "Compare both", "Read specs/0001-a.md and ../library/specs/0007-other.md")
+    assert _tasks(home) == {"0001": 3, "not attributed": 2}
+
+
+def _library(home, tmp_path):
+    """Another project, with a spec of its own with the same number."""
+    library = tmp_path / "library"
+    (library / "specs").mkdir(parents=True)
+    (library / "specs" / "0001-z.md").write_text("a spec")
+    for folder in (home.project, library):
+        subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs", shell=True, cwd=folder, check=True)
+    return library
+
+
+def test_the_same_number_in_two_projects_is_two_specs(home, tmp_path):
+    library = _library(home, tmp_path)
+    _write(home.transcripts / "x" / "v1.jsonl", [
+        _line(home.project, "v1", "11:00", content=_names("specs/0001-a.md"), output_tokens=M),
+        _line(home.project, "v2", "11:05", output_tokens=M),
+        _line(library, "v3", "11:10", content=_names("spec 0001"), output_tokens=M),  # its file was not named yet
+        _line(library, "v4", "11:11", content=_names("specs/0001-z.md"), output_tokens=M)])
+    assert _tasks(home) == {"0001": 3, "not attributed": 3}
+    rows = json.loads(home.run(str(library), "--by", "task", "--json").stdout)["rows"]
+    assert {r["name"]: r["answers"] for r in rows if r["name"].startswith("library")} == {
+        "library 0001": 1, "library not attributed": 1}
+
+
+def test_work_between_the_same_number_of_two_projects_has_no_task(home, tmp_path):
+    library = _library(home, tmp_path)
+    _write(home.transcripts / "x" / "v5.jsonl", [
+        _line(home.project, "v5", "11:00", content=_names("specs/0001-a.md"), output_tokens=M),
+        _line(home.project, "v6", "11:05", output_tokens=M),
+        _line(library, "v7", "11:10", content=_names("specs/0001-z.md"), output_tokens=M)])
+    assert _tasks(home) == {"0001": 3, "not attributed": 3}
+
+
+def test_the_folder_before_a_number_counts_more_than_what_was_named_before(home, tmp_path):
+    _library(home, tmp_path)
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", "specs/0001-a.md"), ("11:02", "../library/specs/0001*.md"),
+             ("11:03", None))
+    assert _tasks(home) == {"0001": 4, "not attributed": 4}
+
+
+def test_a_spec_with_an_accent_that_only_the_history_has(home):
+    _spec(home, "0003-añadir.md")
+    subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs && git rm -q specs/0003* && "
+                   f"git {ME} commit -qm gone", shell=True, cwd=home.project, check=True)
+    _session(home, ("11:00", "specs/0003-añadir.md"), ("11:01", None))
+    assert _tasks(home).get("0003") == 2
+
+
+def test_a_copy_in_a_resumed_session_does_not_change_the_task_of_the_first(home):
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", None), name="u1")
+    _write(home.transcripts / "x" / "u2.jsonl", [_line(home.project, "u1-1", "11:01", output_tokens=M)])
+    for _ in range(2):
+        assert _tasks(home) == {"0001": 5, "not attributed": 1}
+
+
+@pytest.mark.parametrize("path", ["/" + "x" * 300, "{tmp}/closed/in", "\ud800", "~nobody-has-this-name", "$SOMEWHERE"])
+def test_a_folder_that_cannot_be_examined_loses_the_task_and_not_the_answers(home, tmp_path, path):
+    _library(home, tmp_path)  # with Git, or the other folder is not even looked at
+    (tmp_path / "closed").mkdir()
+    (tmp_path / "closed").chmod(0)
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", "specs/0001-a.md"),
+             ("11:02", path.format(tmp=tmp_path) + "/specs/0001"), ("11:03", None))
+    try:
+        out = home.run("--by", "task", "--json")
+    finally:
+        (tmp_path / "closed").chmod(0o700)
+    assert {r["name"]: r["answers"] for r in json.loads(out.stdout)["rows"]} == {"0001": 4, "not attributed": 4}
+    assert "could not be read" not in out.stderr
+
+
+@pytest.mark.parametrize("content", [(), _names("specs/0001-a.md"), _names("../in/specs/0001")])
+@pytest.mark.parametrize("name", ["closed/in", "x" * 300, "loop"])
+def test_a_session_that_enters_a_folder_that_cannot_be_examined_keeps_the_others_answers(home, tmp_path, name, content):
+    (tmp_path / "closed").mkdir()
+    (tmp_path / "closed").chmod(0)
+    (tmp_path / "loop").symlink_to(tmp_path / "loop")
+    look = [{"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": "cat notes.txt"}}]
+    _write(home.transcripts / "x" / "w4.jsonl", [
+        _line(home.project, "f1", "11:00", output_tokens=M),
+        _line(tmp_path / name, "f2", "11:01", content=content or look, output_tokens=M),
+        _line(home.project, "f3", "11:02", output_tokens=M)])
+    try:
+        out = home.run("--json")
+    finally:
+        (tmp_path / "closed").chmod(0o700)
+    assert json.loads(out.stdout)["rows"][0]["answers"] == 6 and "could not be read" not in out.stderr
+
+
+@pytest.mark.parametrize("git", ["both", "one", ""])
+@pytest.mark.parametrize("here, named", [(".", "inner/specs/0001*.md"), ("inner", "../specs/0001*.md")])
+def test_a_project_inside_another_has_its_own_specs(home, git, here, named):
+    """Without Git in any of the two, a folder inside another one is taken as the same project."""
+    inner = home.project / "inner"
+    (inner / "specs").mkdir(parents=True)
+    (inner / "specs" / "0001-z.md").write_text("a spec")
+    for folder in {"both": (inner, home.project), "one": (inner,), "": ()}[git]:
+        subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
+    own = "specs/0001-a.md" if here == "." else "specs/0001-z.md"
+    _write(home.transcripts / "x" / "w5.jsonl", [
+        _line(home.project / here, f"g{i}", f"11:0{i}", content=_names(text), output_tokens=M)
+        for i, text in enumerate((own, own, named, "spec 0001"))])
+    out = home.run(str(inner), "--by", "task", "--json")
+    rows = {r["name"]: r["answers"] for r in json.loads(out.stdout)["rows"]}
+    name = "shop" if here == "." else "inner"
+    before = 3 if here == "." else 0
+    assert rows[f"{name} 0001"] == before + (1 if git else 4)
+
+
+def test_a_folder_under_home_is_another_project(home, tmp_path, monkeypatch):
+    _library(home, tmp_path)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", "~/library/specs/0001*.md"), ("11:02", None))
+    _session(home, ("12:00", "specs/0001-a.md"), ("12:01", "~/shop/specs/0001*.md"), ("12:02", None), name="u2")
+    assert _tasks(home) == {"0001": 6, "not attributed": 4}
+
+
+@pytest.mark.parametrize("other", ["../library/specs/0001*.md", "../library/specs/0001-z.md"])
+def test_a_number_alone_is_the_last_one_that_was_named(home, tmp_path, other):
+    _library(home, tmp_path)
+    _session(home, ("11:00", "specs/0001-a.md"), ("11:01", other), ("11:02", "spec 0001"), ("11:03", None))
+    assert _tasks(home) == {"0001": 3, "not attributed": 5}
+
+
+def test_a_number_alone_in_a_worktree_after_its_file_in_the_main_folder(home):
+    subprocess.run(f"git init -q && git add -A && git {ME} commit -qm specs && git worktree add -q .worktrees/w",
+                   shell=True, cwd=home.project, check=True)
+    _write(home.transcripts / "x" / "w1.jsonl", [
+        _line(home.project, "w1", "11:00", content=_names("specs/0001-a.md"), output_tokens=M),
+        _line(home.project / ".worktrees" / "w", "w2", "11:10", content=_names("spec 0001"), output_tokens=M)])
+    assert _tasks(home) == {"0001": 5, "not attributed": 1}
+
+
+def test_a_label_that_repeats_its_number_is_one_spec(home):
+    _check(home, "Spec 0001: second review of 0001", "x")
+    assert _tasks(home) == {"0001": 4, "not attributed": 1}
+
+
+def test_a_mention_without_a_date_says_nothing(home):
+    lines = [_line(home.project, f"d{i}", "11:00", content=_names("specs/0001-a.md"), output_tokens=M) for i in range(2)]
+    for line in lines:
+        line["timestamp"] = "soon"
+    _write(home.transcripts / "x" / "w2.jsonl", lines)
+    assert _tasks(home) == {"0001": 3, "not attributed": 3}
+
+
+def test_an_answer_that_names_its_spec_in_its_second_line(home):
+    _write(home.transcripts / "x" / "w3.jsonl", [
+        _line(home.project, "e1", "11:00", output_tokens=M),
+        _line(home.project, "e1", "11:00", content=_names("specs/0001-a.md"), output_tokens=M)])
+    assert _tasks(home) == {"0001": 4, "not attributed": 1}

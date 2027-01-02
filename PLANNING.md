@@ -59,6 +59,19 @@ are only on the author's computer, in the local branch `pilot`.
 | 0.12.0 | Several projects: registry, selective and batch updates (phase 6 of `docs/ROADMAP-CATO-UPDATES.md`) | 0.9.1 | `specs/0020-several-projects.md`, size M, APPROVED (HL-54): reviewer PASS on round 2, auditor APPROVE, closed on 2027-01-01 |
 | 0.13.0 | Ready for someone else to install and evaluate; the pilot itself needs real people | all | `specs/0021-pilot-kit.md`, size M, APPROVED (HL-54): auditor REJECT, corrected, APPROVE in a second audit (HL-59), closed on 2027-01-01. Then, people: only the human can look for them |
 
+### Stabilisation, 0.13.1 to 0.13.3
+
+Asked for by the human on 2027-01-01. Local commits on the branch `stable`; push, merge, release and real projects need their own approval. After
+0.13.3 the features are frozen until people outside the project have tried it.
+
+| Version | Goal | State |
+|---|---|---|
+| 0.13.1 | What changes after the approval cannot hide from the closing check | `specs/0022-close-after-approval.md`, size M, APPROVED (HL-62): reviewer PASS on round 3, auditor APPROVE, closed on 2027-01-01 |
+| 0.13.2 | A cost goes to a task only when the record supports it | `specs/0023-cost-attribution.md`, size L, APPROVED (HL-62): reviewer PASS on round 4 (HL-64), two limits accepted (HL-65), auditor APPROVE, closed on 2027-01-01 |
+| 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, APPROVED (HL-62): reviewer PASS on round 5 (HL-66, HL-67), auditor APPROVE, closed on 2027-01-01 |
+| 0.13.3 | Say what is recorded, after the final audit of the three (REJECT) | `specs/0025-say-what-is-recorded.md`, size M, APPROVED (HL-68, HL-69): reviewer PASS on round 4 (HL-70), auditor APPROVE, closed on 2027-01-01. When publishing is approved, one tag for the three: `v0.13.3` |
+| 0.13.3 | The changelog also repairs `.claude/settings.local.json` | `specs/0026-repair-both-files.md`, size S: reviewer PASS on round 4 (HL-71), after the closing check found a test that failed at random |
+
 ## Blocked
 
 ## Pending approval

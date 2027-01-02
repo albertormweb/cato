@@ -16,10 +16,32 @@ It asks three things:
 |---|---|---|
 | Project name | `Word counter` | `CLAUDE.md` |
 | Stack | `Python 3.12, pytest` | `CLAUDE.md` |
-| Test command | `python -m pytest -q` | `.claude/check.json` |
+| Test command | `python3 -m pytest -q` | `.claude/check.json` |
 
 No tests yet is fine: with pytest, "no tests collected" counts as a pass until there is a test file. With another
 runner, leave the command empty until there are tests.
+
+### What it records of what you write
+
+Before the first commit, know that Cato saves in `memory/human-ledger.jsonl`, whole, your messages to the agent that have a word such as "approve", "accept" or "reject",
+and its questions with your answers, next to the path of the conversation on your computer, which has your user name. If that file is in Git, whoever can read the repository can read
+it. The reports in `memory/agent-log.md` can also have paths of your computer.
+
+If the repository is public, or you do not want to share it, keep it out of Git before you commit. Type these commands yourself: Cato does not let the agent touch that file.
+
+```bash
+cd ~/code/word-counter
+cp memory/human-ledger.jsonl ../word-counter-ledger.jsonl
+printf '\nmemory/human-ledger.jsonl\n' >> .gitignore
+git rm --cached -f --ignore-unmatch memory/human-ledger.jsonl
+```
+
+Your file stays where it is, and the next commit goes without it. From then on nobody else can check your approvals, and the only copy is yours: save one from time to time, and
+before you remove a worktree where you took decisions.
+
+If it had already been committed, do it in your main branch, with no other branch pending. The commits already made still have it, and **Git can replace or delete your file without a warning**
+when you visit one of them, or a branch that has it, and when another computer gets the change with `git pull`. Copy it outside the project first, on each computer, and put the copy back afterwards. If Git
+refuses because the file has changes, do not commit it: once you have the copy, `git checkout -- memory/human-ledger.jsonl` lets you go on.
 
 Commit the result:
 
@@ -87,10 +109,11 @@ After the code, without you asking:
 - `auditor` (M/L only) checks the goal itself, on seeded or real data.
 - The Stop hook runs the project check at the end of a turn and blocks while it
   fails. After three blocks in a row it stops blocking until the check passes, so a
-  turn that ended is not proof: run `python tooling/check.py` if in doubt.
+  turn that ended is not proof: run `python3 tooling/check.py` if in doubt.
 
-Their reports are copied verbatim to `memory/agent-log.md`. The spec closes, or
-`PLANNING.md` says what is waiting for you.
+Their reports are copied verbatim to `memory/agent-log.md`. Before saying that it is done, the agent
+runs `python3 tooling/check.py --close 0001`, which says what the record lacks; you can run it too. The spec
+closes, or `PLANNING.md` says what is waiting for you.
 
 ## 5. Day to day
 
@@ -111,6 +134,6 @@ Their reports are copied verbatim to `memory/agent-log.md`. The spec closes, or
 | Sizes, review rounds | `.claude/config.md` |
 | Specs | `specs/` |
 | Waiting for you | `PLANNING.md` (Pending approval) |
-| Your decisions | `memory/human-ledger.jsonl` (`python tooling/human_ledger.py verify`) |
+| Your decisions | `memory/human-ledger.jsonl` (`python3 tooling/human_ledger.py verify`) |
 | Choices made without you | `memory/decisions.md` |
 | Reviewer and auditor reports | `memory/agent-log.md` |

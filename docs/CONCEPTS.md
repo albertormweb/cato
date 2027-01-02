@@ -50,7 +50,7 @@ the ledger entry that records the approval.
 `memory/human-ledger.jsonl`. Hooks record the human's decision messages and
 answers there, hash-chained, and a guard blocks ordinary attempts by an agent to
 write it. A decision counts as the human's only if it has an `HL-n`.
-`python tooling/human_ledger.py verify` finds edits that break the chain, not a
+`python3 tooling/human_ledger.py verify` finds edits that break the chain, not a
 well-formed false entry: the ledger protects against mistakes, not against
 deliberate forgery (`tooling/README.md`).
 
