@@ -1820,3 +1820,19 @@ next_action: Log this HANDOFF with finding 1 copied word for word below it. Corr
 Text-only finding, word for word:
 
 - **1. LOW, text-only, does not block: `setup.sh:10-11`, the header comment does not know the new refusal.** It says "Refuses a target that already has its own Claude setup (.claude/settings.json, agents, skills, commands) or tooling/check.py." Since 5aa21bc the script also refuses a target with `tooling/safety.py` (line 37), and `docs/ADOPT.md:21-22` already says so. Reproduction: read line 11 next to line 37. Correction: name `tooling/safety.py` in line 11. It is text-only because line 11 is only a comment: `--help` prints lines 2 to 10 (`sed -n '2,10p'`, line 26), so users never see it and no code or test has to change. Keep the correction in line 11.
+
+### 2027-01-02, spec 0027, auditor (round 2), 0ca0910..f2130f4
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: auditor
+status: PASS
+findings: high=0 medium=0 low=0
+summary: APPROVE. The spec's problem is gone: a real scan gives a checkable list of severity, `path:line`, description and rule. The `setup.sh` defect of the last audit is corrected as HL-78 decides.
+CHECK PASS at f2130f4; `test_safety.py` 31 passed with real semgrep 1.190.0. All four earlier text-only and test-only findings are corrected.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/setup.sh, <worktree>/tooling/test_safety.py, <scratch>/aud2.doii/]
+next_action: Log this HANDOFF, update `PLANNING.md`, commit, and run `python tooling/check.py --close 0027`. Publishing it and running it in Radar Canarias still need their own approval.
+```
