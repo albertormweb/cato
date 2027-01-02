@@ -1764,3 +1764,19 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/r4/check.txt, <scratch>/r4/mut.py]
 next_action: Log this HANDOFF. The limit of HL-76 is reached, so ask the human: accept finding 1 (safety.py:191) in the ledger, or allow the correction with a test that fails first and one more reviewer round. The auditor does not run until then.
 ```
+
+### 2027-01-02, spec 0027, reviewer (round 5), 0ca0910..bc733ac
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=0
+summary: CHECK PASS; test_safety.py 30 passed, 0 skipped with real semgrep. The round 4 finding is gone on Python 3.9 and 3.12, and seven wrong versions all fail the tests.
+No new defects from the corrections.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/check-r5.log, <scratch>/r5/mut.py]
+next_action: Log this HANDOFF and run the auditor on spec 0027. Its task must copy, word for word from the log, the test-only findings of round 1 (finding 8) and round 2 (finding 3), grouped by HANDOFF.
+```
