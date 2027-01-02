@@ -8,7 +8,7 @@
 #                                              (--check "" when there are no tests yet)
 #
 # Refuses a target that already has its own Claude setup (.claude/settings.json, agents,
-# skills, commands) or tooling/check.py. A .claude/settings.local.json alone is kept.
+# skills, commands), tooling/check.py or tooling/safety.py. A .claude/settings.local.json alone is kept.
 set -euo pipefail
 
 SRC=$(cd "$(dirname "$0")" && pwd)

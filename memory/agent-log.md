@@ -1800,3 +1800,23 @@ next_action: Log this HANDOFF with finding 2 copied word for word. For finding 1
 Text-only finding, word for word:
 
 - **2. LOW, text-only, does not block: `DESIGN.md` does not know the new script.** Lines 8-10 say that Cato is "two small Python scripts that enforce what instructions cannot (`tooling/check.py`, `tooling/human_ledger.py`)". The "Pieces" table also has no row for `tooling/safety.py`, although it is now installed in every project. Decision 1 there says that every piece has a benchmark or field result behind it. The new row should say that this one has none, and that it is an exception (HL-75).
+
+### 2027-01-02, spec 0027, reviewer (round 6), 0ca0910..5aa21bc
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: PASS
+findings: high=0 medium=0 low=1
+summary: CHECK PASS; test_safety.py 31 passed, 0 skipped with real semgrep. The HL-78 check fails on 88775b1, passes on 5aa21bc and fails on six wrong versions of setup.sh.
+One low, text-only: the header comment of setup.sh (line 11) does not name tooling/safety.py among what it refuses.
+text-only=1 test-only=0
+artifacts: [<worktree>/setup.sh, <worktree>/tooling/test_safety.py, <scratch>/r6check.txt, <scratch>/r6/mut.py]
+next_action: Log this HANDOFF with finding 1 copied word for word below it. Correct line 11 of setup.sh (wording only, no other reviewer round needed), then run the auditor. Its task must copy, word for word from the log and grouped by HANDOFF, every text-only and test-only finding of this spec: reviewer round 1 (finding 8), round 2 (finding 3), the auditor's finding 2 and this finding 1.
+```
+
+Text-only finding, word for word:
+
+- **1. LOW, text-only, does not block: `setup.sh:10-11`, the header comment does not know the new refusal.** It says "Refuses a target that already has its own Claude setup (.claude/settings.json, agents, skills, commands) or tooling/check.py." Since 5aa21bc the script also refuses a target with `tooling/safety.py` (line 37), and `docs/ADOPT.md:21-22` already says so. Reproduction: read line 11 next to line 37. Correction: name `tooling/safety.py` in line 11. It is text-only because line 11 is only a comment: `--help` prints lines 2 to 10 (`sed -n '2,10p'`, line 26), so users never see it and no code or test has to change. Keep the correction in line 11.
