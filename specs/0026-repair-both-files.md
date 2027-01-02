@@ -17,7 +17,8 @@ Who follows the entry leaves both files ignored, and learns whether one of them 
 
 ## Scope
 
-In: the entry of 0.13.3 in `CHANGELOG.md`, and its test. Out: the other findings of spec 0025 in `TECH-DEBT.md`.
+In: the entry of 0.13.3 in `CHANGELOG.md`, and its test. Added on 2027-01-02, because the closing check of this task failed for it: `tooling/conftest.py` turns off
+the maintenance of Git in the background, which made `test_the_commands_of_the_readme_run_as_written` fail at random. Out: the other findings of spec 0025 in `TECH-DEBT.md`.
 
 ## Acceptance checks
 
