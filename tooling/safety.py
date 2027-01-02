@@ -171,11 +171,23 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report.parent.mkdir(exist_ok=True)
         report.unlink(missing_ok=True)  # if this run is cut, nobody reads the one before
+        text, said, wrong = run(root, configs)
+        try:
+            report.write_text(text, encoding="utf-8", errors="backslashreplace")  # a name that is not UTF-8
+        except OSError:
+            report.unlink(missing_ok=True)  # half a report can say COMPLETE
+            raise
     except OSError as exc:
         print(f"SAFETY SCAN not done: the report cannot be written: {exc}", file=sys.stderr)
         return 2
+    print(f"{said}. Report: {REPORT.as_posix()}")
+    for line in wrong:
+        print(line, file=sys.stderr)
+    return 2 if wrong else 0
 
-    answer, found, chosen = {}, [], {}
+
+def run(root: Path, configs: list[str]) -> tuple[str, str, list[str]]:
+    """The report, its summary in one line, and what was not analysed."""
     try:
         answer, texts = scan(root, configs)
         found = findings(answer, texts)
@@ -183,18 +195,14 @@ def main(argv: list[str] | None = None) -> int:
         wrong = problems(answer) + failed
         if not answer["paths"]["scanned"]:
             wrong.append("semgrep: it found no file to scan")
+        state = "INCOMPLETE" if wrong else "COMPLETE"
+        count = " ".join(f"{s}={sum(f[0] == s for f in found)}" for s in ORDER)
+        return render(root, configs, state, answer, found, chosen, wrong), f"SAFETY SCAN {state}: {count}", wrong
     except Failed as exc:
-        answer, wrong = {}, [str(exc)]
+        wrong = [str(exc)]
     except (AttributeError, LookupError, OSError, TypeError, ValueError) as exc:
-        answer, wrong = {}, [f"semgrep answered in a form that this tool does not know ({type(exc).__name__})"]
-    state = "INCOMPLETE" if wrong else "COMPLETE"
-    report.write_text(render(root, configs, state, answer, found, chosen, wrong), encoding="utf-8",
-                      errors="backslashreplace")  # a name that is not UTF-8
-    count = " ".join(f"{s}={sum(f[0] == s for f in found)}" for s in ORDER)
-    print(f"SAFETY SCAN {state}" + (f": {count}" if answer else "") + f". Report: {REPORT.as_posix()}")
-    for line in wrong:
-        print(line, file=sys.stderr)
-    return 2 if wrong else 0
+        wrong = [f"semgrep answered in a form that this tool does not know ({type(exc).__name__})"]
+    return render(root, configs, "INCOMPLETE", {}, [], {}, wrong), "SAFETY SCAN INCOMPLETE", wrong
 
 
 if __name__ == "__main__":

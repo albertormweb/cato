@@ -173,7 +173,7 @@ def test_from_a_folder_of_the_project_it_scans_the_whole_project(app, invented):
 
 
 @pytest.mark.parametrize("problem", ["unknown severity", "file not analysed", "semgrep fails", "no semgrep", "nothing scanned",
-                                     "file left out by a failure", "another format", "a list", "no errors key"])
+                                     "file left out by a failure", "another format", "a list", "no errors key", "a number of files"])
 def test_an_incomplete_scan_does_not_leave_a_clean_report(app, invented, problem):
     answer, *_ = invented
     assert _scan(app, path=answer()).returncode == 0
@@ -186,6 +186,7 @@ def test_an_incomplete_scan_does_not_leave_a_clean_report(app, invented, problem
             "nothing scanned": lambda: answer(scanned=()),
             "file left out by a failure": lambda: answer(skipped=[{"path": "app/bad.py", "reason": "a_new_failure"}]),
             "another format": lambda: answer([{"check_id": "x", "path": "app/bad.py"}]),
+            "a number of files": lambda: answer(output='{"results": [], "errors": [], "paths": {"scanned": 5}}'),
             "a list": lambda: answer(output="[]"),
             "no errors key": lambda: answer(output='{"results": [], "errors": null}')}[problem]()
     if problem == "no semgrep" and shutil.which("semgrep", path=path):
@@ -249,11 +250,22 @@ def test_a_real_scan_does_not_say_that_it_saw_everything(app, tmp_path, real):
     assert "Semgrep does not list all that it leaves out" in report and "links" in report and "language" in report
 
 
-def test_a_report_that_cannot_be_written_is_said(app, invented):
+@pytest.mark.parametrize("problem", ["a file with its name", "a folder without permission", "a full disk"])
+def test_a_report_that_cannot_be_written_is_said(app, invented, problem):
     answer, *_ = invented
-    (app / "_audit").write_text("")
-    out = _scan(app, path=answer())
-    assert out.returncode == 2 and "_audit" in out.stderr and "Traceback" not in out.stderr
+    path, limit = answer(), ""
+    if problem == "a file with its name":
+        (app / "_audit").write_text("")
+    elif problem == "a folder without permission":
+        if os.geteuid() == 0:
+            pytest.skip("the administrator can write in every folder")
+        (app / "_audit").mkdir(mode=0o555)
+    else:  # no file can have more than 512 bytes: the report does not fit, and its first line says COMPLETE
+        limit = "import resource; resource.setrlimit(resource.RLIMIT_FSIZE, (512, 512)); "
+    code = f"{limit}import runpy, sys; sys.path.insert(0, 'tooling'); sys.argv = ['safety.py']; runpy.run_path({TOOL!r}, run_name='__main__')"
+    out = subprocess.run([sys.executable, "-c", code], cwd=app, capture_output=True, text=True, env={**os.environ, "PATH": path})
+    assert out.returncode == 2 and "cannot be written" in out.stderr and "Traceback" not in out.stderr
+    assert "COMPLETE" not in out.stdout and not (app / REPORT).exists()
 
 
 def test_a_strange_name_of_a_submodule_does_not_stop_the_report(app, invented):
