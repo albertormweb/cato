@@ -33,7 +33,8 @@ after moving their `.claude/` aside (`docs/ADOPT.md`).
 New: `tooling/safety.py`, which `--update` adds to every project. Nobody has to run it, and the flow does not change. Spec 0027, HL-75.
 
 - `python3 tooling/safety.py` runs semgrep over the source and writes `_audit/safety.md`: severity, `path:line`, description and semgrep's rule of each result, for the `reviewer` and the
-  `auditor` of a security task. Name the report in the request of that task. The severity is semgrep's, not a judgment.
+  `auditor` of a security task. Name the report in the request of that task. The severity is semgrep's, not a judgment. The code
+  of a result is not copied, because it can have a password.
 - Semgrep has to be installed apart. It never runs the project. By default it downloads the rules `p/owasp-top-ten` in each scan; `--config` uses others, also from a file.
 - If your project already has another `tooling/safety.py`, the update stops and you choose (`--keep tooling/safety.py`).
 

@@ -27,6 +27,8 @@ RULE = '''rules:
     message: The query is built with text of the user
     pattern: $CURSOR.execute(f"...")
 '''
+SECRET = "hunter2invented"
+TEXT = "a | b\n  c"  # the description of the rule, without the code that it found
 pytestmark = pytest.mark.skipif(shutil.which("bash") is None or os.name == "nt", reason="needs a POSIX shell")
 
 
@@ -55,33 +57,44 @@ def _rows(project):  # noqa: F811
 
 @pytest.fixture
 def invented(tmp_path):
-    """A `semgrep` that writes down its arguments and gives a fixed answer. Returns its PATH and the arguments."""
+    """A `semgrep` that writes down how it was called and gives a fixed answer. Returns its PATH, the arguments and its variables."""
     folder, asked = tmp_path / "bin", tmp_path / "asked.json"
     folder.mkdir()
 
-    def answer(results=(), errors=(), code=0):
-        output = json.dumps({"version": "1.0.0", "results": list(results), "errors": list(errors),
-                             "paths": {"scanned": ["app/bad.py", "app/good.py"]}})
+    def answer(results=(), errors=(), code=0, skipped=(), scanned=("app/bad.py", "app/good.py"), output=None):
+        rules = [{"id": r["check_id"], "fullDescription": {"text": TEXT}} for r in results if "check_id" in r]
+        output = output or json.dumps({"version": "1.0.0", "results": list(results), "errors": list(errors),
+                                       "paths": {"scanned": list(scanned), "skipped": list(skipped)}})
+        sarif = json.dumps({"runs": [{"tool": {"driver": {"rules": rules}}}]})
         (folder / "semgrep").write_text(
-            f"#!{sys.executable}\nimport json, sys\n"
-            f"if '--version' in sys.argv:\n    print('1.0.0')\n    sys.exit()\n"
-            f"open({str(asked)!r}, 'w').write(json.dumps(sys.argv[1:]))\n"
+            f"#!{sys.executable}\nimport json, os, sys\n"
+            f"ours = {{k: v for k, v in os.environ.items() if k.startswith('SEMGREP')}}\n"
+            f"open({str(asked)!r}, 'w').write(json.dumps([sys.argv[1:], ours]))\n"
+            f"for arg in sys.argv:\n    if arg.startswith('--sarif-output='):\n"
+            f"        open(arg.split('=', 1)[1], 'w').write({sarif!r})\n"
             f"print({output!r})\nsys.exit({code})\n")
         (folder / "semgrep").chmod(0o755)
         return f"{folder}:{os.environ['PATH']}"
 
-    return answer, lambda: json.loads(asked.read_text())
+    return answer, lambda: json.loads(asked.read_text())[0], lambda: json.loads(asked.read_text())[1]
 
 
-def _result(severity, line, message="text"):
+def _result(severity, line):
     return {"check_id": f"rules.{severity.lower()}", "path": "app/bad.py", "start": {"line": line, "col": 1, "offset": 0},
-            "end": {"line": line, "col": 2, "offset": 1}, "extra": {"severity": severity, "message": message, "lines": "SOURCE"}}
+            "end": {"line": line, "col": 2, "offset": 1},
+            "extra": {"severity": severity, "message": f"a {SECRET} b", "lines": SECRET}}
 
 
-def test_a_real_scan_flags_the_hole_and_not_the_clean_file(app, tmp_path):
+@pytest.fixture
+def real(tmp_path, monkeypatch):
+    """The real semgrep, with a home of its own: it keeps files there."""
     if shutil.which("semgrep") is None:
         assert not os.environ.get("CI"), "CI has to install semgrep"
-        pytest.skip("semgrep is not installed: this is the only test that uses the real one")
+        pytest.skip("semgrep is not installed: only the tests with the real one need it")
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+
+def test_a_real_scan_flags_the_hole_and_not_the_clean_file(app, tmp_path, real):
     rule = tmp_path / "rule.yml"
     rule.write_text(RULE)
     out = _scan(app, "--config", str(rule))
@@ -92,10 +105,41 @@ def test_a_real_scan_flags_the_hole_and_not_the_clean_file(app, tmp_path):
     assert "good.py" not in row
 
 
+def test_a_real_scan_copies_no_secret_of_the_code(app, tmp_path, real):
+    """Semgrep puts the code that it finds in the message of a result and of a syntax error."""
+    (app / "app/key.py").write_text(f'password = "{SECRET}"\n')
+    (app / "app/broken.py").write_text(f'password = "{SECRET}" oops oops\n')
+    rule = tmp_path / "rule.yml"
+    rule.write_text("""rules:
+  - {id: key, languages: [python], severity: HIGH, message: The password $VALUE is in the code, pattern: password = $VALUE}
+""")
+    out = _scan(app, "--config", str(rule))
+    assert out.returncode == 2
+    report = (app / REPORT).read_text()
+    assert "app/key.py:1" in report and "The password $VALUE is in the code" in report and "app/broken.py:1" in report
+    assert SECRET not in report + out.stdout + out.stderr
+
+
+def test_a_real_scan_says_what_it_could_not_read_and_what_was_left_out(app, tmp_path, real):
+    if os.geteuid() == 0:
+        pytest.skip("the administrator can read every file")
+    (app / "app/hidden.py").write_text(VULNERABLE)
+    (app / ".semgrepignore").write_text("app/hidden.py\n")
+    rule = tmp_path / "rule.yml"
+    rule.write_text(RULE)
+    assert _scan(app, "--config", str(rule)).returncode == 0
+    report = (app / REPORT).read_text()
+    assert "app/hidden.py" in report and "the project has its own `.semgrepignore`" in report
+    (app / "app/bad.py").chmod(0)
+    out = _scan(app, "--config", str(rule))
+    (app / "app/bad.py").chmod(0o644)
+    assert out.returncode == 2 and "app/bad.py" in out.stderr and "app/bad.py" in (app / REPORT).read_text()
+
+
 def test_each_severity_of_semgrep_has_one_of_cato(app, invented):
-    answer, asked = invented
+    answer, asked, _ = invented
     names = {"INFO": "low", "LOW": "low", "WARNING": "medium", "MEDIUM": "medium", "ERROR": "high", "HIGH": "high", "CRITICAL": "high"}
-    out = _scan(app, path=answer([_result(name, n, "a | b\n  c") for n, name in enumerate(names, 1)]))
+    out = _scan(app, path=answer([_result(name, n) for n, name in enumerate(names, 1)]))
     assert out.returncode == 0, out.stderr
     rows = _rows(app)
     assert len(rows) == len(names)  # one row each, whatever the description has
@@ -104,21 +148,22 @@ def test_each_severity_of_semgrep_has_one_of_cato(app, invented):
         assert severity in row and f"rules.{name.lower()}" in row
     order = [next(s for s in ("high", "medium", "low") if s in r.split("|")[1]) for r in rows]
     assert order == ["high"] * 3 + ["medium"] * 2 + ["low"] * 2
-    assert "SOURCE" not in (app / REPORT).read_text()  # a line of code can have a password
+    assert all(r"a \| b c" in row for row in rows)
+    assert SECRET not in (app / REPORT).read_text()  # a line of code can have a password
     args = " ".join(asked())
-    assert "p/owasp-top-ten" in args and "--metrics=off" in args and "--disable-nosem" in args
+    assert "p/owasp-top-ten" in args and "--metrics=off" in args and "--disable-nosem" in args and "--disable-version-check" in args
     assert "--allow-local-builds" not in args
 
 
 def test_other_rules_replace_the_default_ones(app, invented):
-    answer, asked = invented
+    answer, asked, _ = invented
     assert _scan(app, "--config", "a.yml", "--config", "b.yml", path=answer()).returncode == 0
     args = " ".join(asked())
     assert "a.yml" in args and "b.yml" in args and "owasp" not in args
 
 
 def test_from_a_folder_of_the_project_it_scans_the_whole_project(app, invented):
-    answer, asked = invented
+    answer, asked, _ = invented
     (app / "app/rules.yml").write_text(RULE)
     out = subprocess.run([sys.executable, "../" + TOOL, "--config", "rules.yml"], cwd=app / "app", capture_output=True,
                          text=True, env={**os.environ, "PATH": answer()})
@@ -127,31 +172,56 @@ def test_from_a_folder_of_the_project_it_scans_the_whole_project(app, invented):
     assert str((app / "app/rules.yml").resolve()) in asked()
 
 
-@pytest.mark.parametrize("problem", ["unknown severity", "file not analysed", "semgrep fails", "no semgrep"])
+@pytest.mark.parametrize("problem", ["unknown severity", "file not analysed", "semgrep fails", "no semgrep", "nothing scanned",
+                                     "file left out by a failure", "another format", "a list", "no errors key"])
 def test_an_incomplete_scan_does_not_leave_a_clean_report(app, invented, problem):
-    answer, _ = invented
+    answer, *_ = invented
     assert _scan(app, path=answer()).returncode == 0
     clean = (app / REPORT).read_text()
     path = {"unknown severity": lambda: answer([_result("SURPRISE", 1)]),
             "file not analysed": lambda: answer(errors=[{"code": 3, "level": "warn", "type": "Syntax error",
                                                          "message": "cannot parse", "path": "app/bad.py"}]),
             "semgrep fails": lambda: answer(code=7),
-            "no semgrep": lambda: "/usr/bin:/bin"}[problem]()
+            "no semgrep": lambda: "/usr/bin:/bin",
+            "nothing scanned": lambda: answer(scanned=()),
+            "file left out by a failure": lambda: answer(skipped=[{"path": "app/bad.py", "reason": "a_new_failure"}]),
+            "another format": lambda: answer([{"check_id": "x", "path": "app/bad.py"}]),
+            "a list": lambda: answer(output="[]"),
+            "no errors key": lambda: answer(output='{"results": [], "errors": null}')}[problem]()
     if problem == "no semgrep" and shutil.which("semgrep", path=path):
         pytest.skip("semgrep is in a folder of the system")
     out = _scan(app, path=path)
     assert out.returncode == 2
-    said = {"unknown severity": "SURPRISE", "file not analysed": "app/bad.py", "semgrep fails": "7", "no semgrep": "semgrep"}[problem]
+    said = {"unknown severity": "SURPRISE", "file not analysed": "app/bad.py", "semgrep fails": "7", "no semgrep": "semgrep",
+            "nothing scanned": "no file", "file left out by a failure": "app/bad.py"}.get(problem, "form")
     assert said in out.stdout + out.stderr
     after = (app / REPORT).read_text()
     assert after != clean and said in after
 
 
-def test_it_only_writes_the_report_and_git_does_not_see_it(app, invented):
-    answer, _ = invented
+def test_it_only_writes_the_report_and_git_does_not_see_it(app, invented, monkeypatch):
+    answer, *_ = invented
+    ignored = app / ".gitignore"  # a project that is not in Python does not ignore them
+    ignored.write_text("".join(x for x in ignored.read_text().splitlines(True) if "__pycache__" not in x))
+    _git(app, "commit", "-qam", "ignore")
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)
     assert _scan(app, path=answer([_result("ERROR", 2)])).returncode == 0
     assert (app / REPORT).is_file()
     assert _git(app, "status", "--porcelain") == ""
+
+
+def test_the_variables_of_semgrep_do_not_change_the_scan(app, invented, monkeypatch):
+    answer, _, variables = invented
+    monkeypatch.setenv("SEMGREP_BASELINE_COMMIT", "HEAD")  # it would hide every result that was there before
+    assert _scan(app, path=answer()).returncode == 0
+    assert variables() == {}
+
+
+def test_a_report_that_cannot_be_written_is_said(app, invented):
+    answer, *_ = invented
+    (app / "_audit").write_text("")
+    out = _scan(app, path=answer())
+    assert out.returncode == 2 and "_audit" in out.stderr and "Traceback" not in out.stderr
 
 
 def test_an_update_gives_it_to_a_project_that_did_not_have_it(cato, project):  # noqa: F811

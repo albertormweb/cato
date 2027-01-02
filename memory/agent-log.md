@@ -1694,3 +1694,23 @@ summary: CHECK PASS, 745 tests collected. The cause is right: on the tree of 168
 artifacts: [<worktree>/tooling/conftest.py, <worktree>/tooling/test_documents.py, <worktree>/CHANGELOG.md, <scratch>/]
 next_action: Log this HANDOFF, update the 0026 row in PLANNING.md, commit, and run `python tooling/check.py --close 0026`. List the four low findings of TECH-DEBT.md under spec 0026 in the closing message.
 ```
+
+### 2027-01-02, spec 0027, reviewer, 0ca0910..40ada88
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=2 low=6
+summary: Check passes, but secrets in the source reach the report through semgrep's messages, and a local-rule scan still contacts Semgrep (D4, HL-75).
+Low: unreadable files, .semgrepignore and a baseline variable give a COMPLETE that hides code; tracebacks; two test gaps.
+text-only=0 test-only=1
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <worktree>/tooling/README.md, <scratch>/rev_check.txt]
+next_action: Fix findings 1 to 7 with tests that fail first, correct test-only finding 8, and send it back to the reviewer. Tell the human about the semgrep files written in their home.
+```
+
+Test-only finding, word for word:
+
+- **8. LOW, test-only: the "leaves nothing but its report" test does not check bytecode. `tooling/test_safety.py`, `test_it_only_writes_the_report_and_git_does_not_see_it`.** **Wrong version that passes:** replacing `sys.dont_write_bytecode = True` (`safety.py:29`) with `pass` leaves all 10 tests green, also with `PYTHONDONTWRITEBYTECODE` unset. **Cause:** the sample project is a Python one, so `setup.sh` ignores `__pycache__/`. **The product is right:** in a project without that ignore line, the wrong version leaves `?? tooling/__pycache__/` and the real one leaves nothing. **Correction:** use a project whose check is not Python, and unset that variable in the test.

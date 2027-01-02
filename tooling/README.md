@@ -109,12 +109,13 @@ python3 tooling/safety.py --config rules.yml    # others; it can be repeated
 ```
 
 Semgrep is installed apart: `brew install semgrep` or `pipx install semgrep`. It reads the source and never runs the project. The rules
-of its registry (`p/...`) are downloaded in each scan; with a local file there is no download. No usage data is sent. A result hidden
-with `# nosemgrep` is shown too.
+of its registry (`p/...`) are downloaded in each scan; with a local file there is no download. No usage data is sent, and semgrep does not look for
+a newer version. A result hidden with `# nosemgrep` is shown too, and the `SEMGREP_*` variables are not used. The report does not copy the code of
+a result, which can be a password: the description is the text of the rule, with names such as `$VALUE`.
 
 Exit codes: `0` the scan ended, with results or without them; `2` it could not run, or some file could not be analysed whole: the
 report says INCOMPLETE and which. No results does not mean no holes: semgrep leaves out `tests/`, `vendor/`, files over 1 MB and what
-Git or `.semgrepignore` ignores, and its free rules see only some kinds of defects. Contract: `specs/0027-safety-scan.md`.
+Git ignores, or what the project's own `.semgrepignore` says; the report lists the files that Git does not ignore. Its free rules see only some kinds of defects. Contract: `specs/0027-safety-scan.md`.
 
 ## `sync_rules.py`
 

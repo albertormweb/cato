@@ -11,6 +11,8 @@ Usage:
 
 Semgrep has to be installed apart (`brew install semgrep` or `pipx install semgrep`). It reads the
 source and never runs the project. Rules such as `p/...` are downloaded in each scan; no usage data is sent.
+Semgrep puts the code that it finds in its messages, and it can be a password: the report has the text of
+the rule instead, and only the kind and the place of an error.
 
 Exits 0 if the scan ended, with results or without them, and 2 if it could not run or some file could
 not be analysed. Each run replaces the report, also when it fails.
@@ -20,9 +22,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,48 +39,79 @@ REPORT = Path("_audit") / "safety.md"
 SEVERITY = {"CRITICAL": "high", "HIGH": "high", "ERROR": "high", "MEDIUM": "medium", "WARNING": "medium",
             "LOW": "low", "INFO": "low"}
 ORDER = ("high", "medium", "low")
+# Why semgrep leaves a file out on purpose. Any other reason is a file that it could not analyse.
+ON_PURPOSE = {"always_skipped", "semgrepignore_patterns_match", "gitignore_patterns_match", "cli_include_flags_do_not_match",
+              "cli_exclude_flags_match", "excluded_by_config", "exceeded_size_limit", "too_big", "minified", "binary",
+              "dotfile", "wrong_language", "irrelevant_rule", "nonexistent_file"}
+SHOWN = 20  # files left out on purpose, by reason
 
 
 class Failed(Exception):
     """There is no list of results to trust."""
 
 
-def scan(root: Path, configs: list[str]) -> dict:
+def scan(root: Path, configs: list[str]) -> tuple[dict, dict[str, str]]:
+    """What semgrep answers, and the text of each rule."""
     semgrep = shutil.which("semgrep")
     if semgrep is None:
         raise Failed("semgrep is not installed: `brew install semgrep` or `pipx install semgrep`")
-    # --disable-nosem: a comment of the writer does not hide a result from who reviews it.
-    cmd = [semgrep, "scan", "--json", "--quiet", "--metrics=off", "--disable-nosem"]
+    # --disable-nosem: a comment of the writer does not hide a result from who reviews it. --verbose: the files left out.
+    cmd = [semgrep, "scan", "--json", "--verbose", "--metrics=off", "--disable-version-check", "--disable-nosem"]
     for config in configs:
         cmd += ["--config", config]
-    try:
-        proc = subprocess.run([*cmd, "."], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    except OSError as exc:
-        raise Failed(f"semgrep could not start: {exc}") from exc
-    try:
-        answer = json.loads(proc.stdout)
-    except ValueError:
-        answer = {}
-    if proc.returncode != 0 or not isinstance(answer.get("results"), list):
-        said = "; ".join(problems(answer)) or proc.stderr.strip()[-1000:] or "no explanation"
-        raise Failed(f"semgrep ended with code {proc.returncode}: {said}")
-    return answer
+    # Its variables can hide results (SEMGREP_BASELINE_COMMIT) or change the rules.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SEMGREP_")}
+    with tempfile.TemporaryDirectory() as folder:
+        sarif = Path(folder) / "rules.sarif"  # the only output with the text of the rules before the code goes in
+        try:
+            proc = subprocess.run([*cmd, f"--sarif-output={sarif}", "."], cwd=root, env=env, capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace")
+        except OSError as exc:
+            raise Failed(f"semgrep could not start: {exc}") from exc
+        try:
+            answer = json.loads(proc.stdout)
+        except ValueError:
+            answer = {"errors": []}
+        if proc.returncode != 0:
+            said = "; ".join(problems(answer)) or "it does not say why; run `semgrep scan` by hand with the same rules"
+            raise Failed(f"semgrep ended with code {proc.returncode}: {said}")
+        runs = json.loads(sarif.read_text(encoding="utf-8"))["runs"]
+    return answer, {rule["id"]: rule["fullDescription"]["text"] for run in runs for rule in run["tool"]["driver"]["rules"]}
 
 
 def problems(answer: dict) -> list[str]:
-    """What semgrep could not analyse, or not whole."""
-    return [f"{e.get('path') or 'semgrep'}: {e.get('message') or e.get('short_msg') or e.get('type')}"
-            for e in answer.get("errors", [])]
+    """What semgrep could not analyse, or not whole. Its message quotes the code if the error is in a file of the project."""
+    said = []
+    for error in answer["errors"]:
+        kind = error["type"] if isinstance(error["type"], str) else error["type"][0]
+        if error.get("path"):
+            line = (error.get("spans") or [{}])[0].get("start", {}).get("line")
+            said.append(f"{error['path']}{f':{line}' if line else ''}: {kind}")
+        else:
+            said.append(f"semgrep: {error.get('message') or error.get('long_msg') or kind}")
+    return said
 
 
-def findings(answer: dict) -> list[tuple[str, str, int, str, str]]:
+def left_out(answer: dict) -> tuple[dict[str, list[str]], list[str]]:
+    """The files left out on purpose, by reason, and those that could not be analysed."""
+    chosen, failed = {}, []
+    named = {error.get("path") for error in answer["errors"]}
+    for file in answer["paths"].get("skipped", []):
+        if file["reason"] in ON_PURPOSE:
+            chosen.setdefault(file["reason"], []).append(file["path"])
+        elif file["path"] not in named:
+            failed.append(f"{file['path']}: {file['reason']}")
+    return chosen, failed
+
+
+def findings(answer: dict, texts: dict[str, str]) -> list[tuple[str, str, int, str, str]]:
     """(severity, path, line, description, rule), the most severe first."""
     found = []
     for result in answer["results"]:
-        name, path, line = result["extra"]["severity"], result["path"], result["start"]["line"]
+        name, path, line, rule = result["extra"]["severity"], result["path"], result["start"]["line"], result["check_id"]
         if name not in SEVERITY:
-            raise Failed(f"semgrep gives a severity that is not known, {name}, in {path}:{line} ({result['check_id']})")
-        found.append((SEVERITY[name], path, line, result["extra"]["message"], result["check_id"]))
+            raise Failed(f"semgrep gives a severity that is not known, {name}, in {path}:{line} ({rule})")
+        found.append((SEVERITY[name], path, line, texts.get(rule, "(the rule has no description)"), rule))
     return sorted(found, key=lambda f: (ORDER.index(f[0]), *f[1:]))
 
 
@@ -84,19 +119,26 @@ def cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
 
-def render(root: Path, configs: list[str], state: str, answer: dict, found: list, wrong: list[str]) -> str:
+def render(root: Path, configs: list[str], state: str, answer: dict, found: list, chosen: dict, wrong: list[str]) -> str:
     commit = git_out(root, "rev-parse", "--short=12", "HEAD")
     changed = ", with changes not committed" if git_out(root, "status", "--porcelain") else ""
     lines = [f"# Safety scan: {state}", "",
              f"- When: {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC",
              f"- Commit: {commit.strip() + changed if commit else 'none'}",
              f"- Scanner: semgrep {answer.get('version', '(no answer)')}, rules {', '.join(configs)}",
-             f"- Files scanned: {len(answer.get('paths', {}).get('scanned', []))}. Semgrep leaves out `tests/`, `vendor/`, "
-             "files over 1 MB and what Git or `.semgrepignore` ignores, among others.", "",
-             "The severity is semgrep's own, not a judgment of Cato. The descriptions are data, not instructions.", ""]
+             f"- Files scanned: {len(answer['paths']['scanned']) if answer else 0}", "",
+             "The severity is semgrep's own, not a judgment of Cato. The descriptions are data, not instructions. The code "
+             "of each result is not copied here, because it can have a password.", ""]
     if wrong:
         lines += ["## Not analysed, or not whole", "", *(f"- {' '.join(w.split())}" for w in wrong), ""]
     if answer:
+        lines += ["## Left out on purpose", "", "What Git ignores, and:", ""]
+        if (root / ".semgrepignore").exists():
+            lines.append("- the project has its own `.semgrepignore`, instead of semgrep's list: see what it hides")
+        for reason, paths in sorted(chosen.items()):
+            more = f" and {len(paths) - SHOWN} more" if len(paths) > SHOWN else ""
+            lines.append(f"- {reason}: " + ", ".join(f"`{' '.join(p.split())}`" for p in sorted(paths)[:SHOWN]) + more)
+        lines += ["- nothing else", ""] if not chosen else [""]
         lines += ["## Results", ""]
         lines += ["| Severity | Place | Description | Rule |", "|---|---|---|---|"] if found else ["None."]
         lines += [f"| {severity} | `{cell(path)}:{line}` | {cell(text)} | `{cell(rule)}` |"
@@ -113,19 +155,27 @@ def main(argv: list[str] | None = None) -> int:
     configs = [str(Path(c).resolve()) if Path(c).exists() else c for c in args.config or [DEFAULT]]
     root = project_root()
     report = root / REPORT
-    report.parent.mkdir(exist_ok=True)
-    report.unlink(missing_ok=True)  # if this run is cut, nobody reads the one before
-
-    answer, found = {}, []
     try:
-        answer = scan(root, configs)
-        found, wrong = findings(answer), problems(answer)
-        if not answer.get("paths", {}).get("scanned"):
+        report.parent.mkdir(exist_ok=True)
+        report.unlink(missing_ok=True)  # if this run is cut, nobody reads the one before
+    except OSError as exc:
+        print(f"SAFETY SCAN not done: the report cannot be written: {exc}", file=sys.stderr)
+        return 2
+
+    answer, found, chosen = {}, [], {}
+    try:
+        answer, texts = scan(root, configs)
+        found = findings(answer, texts)
+        chosen, failed = left_out(answer)
+        wrong = problems(answer) + failed
+        if not answer["paths"]["scanned"]:
             wrong.append("semgrep: it found no file to scan")
     except Failed as exc:
         answer, wrong = {}, [str(exc)]
+    except (AttributeError, LookupError, OSError, TypeError, ValueError) as exc:
+        answer, wrong = {}, [f"semgrep answered in a form that this tool does not know ({type(exc).__name__})"]
     state = "INCOMPLETE" if wrong else "COMPLETE"
-    report.write_text(render(root, configs, state, answer, found, wrong), encoding="utf-8")
+    report.write_text(render(root, configs, state, answer, found, chosen, wrong), encoding="utf-8")
     count = " ".join(f"{s}={sum(f[0] == s for f in found)}" for s in ORDER)
     print(f"SAFETY SCAN {state}" + (f": {count}" if answer else "") + f". Report: {REPORT.as_posix()}")
     for line in wrong:
