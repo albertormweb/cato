@@ -115,7 +115,9 @@ a result, which can be a password: the description is the text of the rule, with
 
 Exit codes: `0` the scan ended, with results or without them; `2` it could not run, or some file could not be analysed whole: the
 report says INCOMPLETE and which. No results does not mean no holes: semgrep leaves out `tests/`, `vendor/`, files over 1 MB and what
-Git ignores, or what the project's own `.semgrepignore` says; the report lists the files that Git does not ignore. Its free rules see only some kinds of defects. Contract: `specs/0027-safety-scan.md`.
+Git ignores, or what the project's own `.semgrepignore` says. The report lists what semgrep says that it left out, and the submodules, which need a
+scan of their own. Semgrep does not say that it also leaves out other repositories inside this one, symbolic links, and files whose
+language it does not know or no rule covers. Its free rules see only some kinds of defects. Contract: `specs/0027-safety-scan.md`.
 
 ## `sync_rules.py`
 

@@ -39,7 +39,7 @@ REPORT = Path("_audit") / "safety.md"
 SEVERITY = {"CRITICAL": "high", "HIGH": "high", "ERROR": "high", "MEDIUM": "medium", "WARNING": "medium",
             "LOW": "low", "INFO": "low"}
 ORDER = ("high", "medium", "low")
-# Why semgrep leaves a file out on purpose. Any other reason is a file that it could not analyse.
+# Why semgrep leaves a file out on purpose (it writes some with a capital). Any other reason is a file that it could not analyse.
 ON_PURPOSE = {"always_skipped", "semgrepignore_patterns_match", "gitignore_patterns_match", "cli_include_flags_do_not_match",
               "cli_exclude_flags_match", "excluded_by_config", "exceeded_size_limit", "too_big", "minified", "binary",
               "dotfile", "wrong_language", "irrelevant_rule", "nonexistent_file"}
@@ -97,7 +97,7 @@ def left_out(answer: dict) -> tuple[dict[str, list[str]], list[str]]:
     chosen, failed = {}, []
     named = {error.get("path") for error in answer["errors"]}
     for file in answer["paths"].get("skipped", []):
-        if file["reason"] in ON_PURPOSE:
+        if file["reason"].lower() in ON_PURPOSE:
             chosen.setdefault(file["reason"], []).append(file["path"])
         elif file["path"] not in named:
             failed.append(f"{file['path']}: {file['reason']}")
@@ -132,14 +132,19 @@ def render(root: Path, configs: list[str], state: str, answer: dict, found: list
     if wrong:
         lines += ["## Not analysed, or not whole", "", *(f"- {' '.join(w.split())}" for w in wrong), ""]
     if answer:
-        lines += ["## Left out on purpose", "", "What Git ignores, and:", ""]
+        lines += ["## Left out on purpose", "",
+                  "Semgrep does not list all that it leaves out. Besides what is here, it does not look at what Git ignores, "
+                  "other repositories inside this one, symbolic links, and files whose language it does not know or no rule covers.", ""]
+        modules = [line.split("\t", 1)[1] for line in (git_out(root, "ls-files", "-s", "-z") or "").split("\0")
+                   if line.startswith("160000 ")]
+        if modules:
+            lines.append("- submodules of Git, which need a scan of their own: " + ", ".join(f"`{m}`" for m in modules))
         if (root / ".semgrepignore").exists():
             lines.append("- the project has its own `.semgrepignore`, instead of semgrep's list: see what it hides")
         for reason, paths in sorted(chosen.items()):
             more = f" and {len(paths) - SHOWN} more" if len(paths) > SHOWN else ""
             lines.append(f"- {reason}: " + ", ".join(f"`{' '.join(p.split())}`" for p in sorted(paths)[:SHOWN]) + more)
-        lines += ["- nothing else", ""] if not chosen else [""]
-        lines += ["## Results", ""]
+        lines += ["", "## Results", ""]
         lines += ["| Severity | Place | Description | Rule |", "|---|---|---|---|"] if found else ["None."]
         lines += [f"| {severity} | `{cell(path)}:{line}` | {cell(text)} | `{cell(rule)}` |"
                   for severity, path, line, text, rule in found]

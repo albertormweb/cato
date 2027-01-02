@@ -69,14 +69,14 @@ def invented(tmp_path):
         (folder / "semgrep").write_text(
             f"#!{sys.executable}\nimport json, os, sys\n"
             f"ours = {{k: v for k, v in os.environ.items() if k.startswith('SEMGREP')}}\n"
-            f"open({str(asked)!r}, 'w').write(json.dumps([sys.argv[1:], ours]))\n"
+            f"open({str(asked)!r}, 'w').write(json.dumps([sys.argv[1:], ours, os.path.exists({REPORT!r})]))\n"
             f"for arg in sys.argv:\n    if arg.startswith('--sarif-output='):\n"
             f"        open(arg.split('=', 1)[1], 'w').write({sarif!r})\n"
             f"print({output!r})\nsys.exit({code})\n")
         (folder / "semgrep").chmod(0o755)
         return f"{folder}:{os.environ['PATH']}"
 
-    return answer, lambda: json.loads(asked.read_text())[0], lambda: json.loads(asked.read_text())[1]
+    return answer, lambda: json.loads(asked.read_text())[0], lambda: json.loads(asked.read_text())[1:]
 
 
 def _result(severity, line):
@@ -211,10 +211,42 @@ def test_it_only_writes_the_report_and_git_does_not_see_it(app, invented, monkey
 
 
 def test_the_variables_of_semgrep_do_not_change_the_scan(app, invented, monkeypatch):
-    answer, _, variables = invented
+    answer, _, seen = invented
     monkeypatch.setenv("SEMGREP_BASELINE_COMMIT", "HEAD")  # it would hide every result that was there before
     assert _scan(app, path=answer()).returncode == 0
-    assert variables() == {}
+    assert seen()[0] == {}
+
+
+def test_the_earlier_report_is_gone_while_it_scans(app, invented):
+    answer, _, seen = invented
+    for _ in range(2):  # the second one finds the report of the first
+        assert _scan(app, path=answer()).returncode == 0
+        assert (app / REPORT).is_file() and seen()[1] is False
+
+
+@pytest.mark.parametrize("reason", ["Gitignore_patterns_match", "Dotfile", "Nonexistent_file", "too_big", "semgrepignore_patterns_match"])
+def test_what_semgrep_leaves_out_on_purpose_does_not_make_it_incomplete(app, invented, reason):
+    answer, *_ = invented
+    assert _scan(app, path=answer(skipped=[{"path": "app/x.py", "reason": reason}])).returncode == 0
+    assert f"- {reason}: `app/x.py`" in (app / REPORT).read_text()
+
+
+def test_a_real_scan_does_not_say_that_it_saw_everything(app, tmp_path, real):
+    """Semgrep does not look inside a submodule, and does not say it."""
+    other = app / "libs/año/shared"
+    other.mkdir(parents=True)
+    (other / "o.py").write_text(VULNERABLE)
+    _git(other, "init", "-q")
+    _commit(other, "other")
+    _git(app, "add", "libs")
+    _git(app, "commit", "-q", "-m", "submodule")
+    rule = tmp_path / "rule.yml"
+    rule.write_text(RULE)
+    assert _scan(app, "--config", str(rule)).returncode == 0
+    report = (app / REPORT).read_text()
+    assert "shared/o.py" not in report and "- submodules of Git, which need a scan of their own: `libs/año/shared`" in report
+    assert "nothing else" not in report
+    assert "Semgrep does not list all that it leaves out" in report and "links" in report and "language" in report
 
 
 def test_a_report_that_cannot_be_written_is_said(app, invented):
