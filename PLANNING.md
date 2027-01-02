@@ -71,7 +71,7 @@ Asked for by the human on 2027-01-01. Local commits on the branch `stable`; push
 | 0.13.3 | README, documents and public evidence | `specs/0024-public-evidence.md`, size M, APPROVED (HL-62): reviewer PASS on round 5 (HL-66, HL-67), auditor APPROVE, closed on 2027-01-01 |
 | 0.13.3 | Say what is recorded, after the final audit of the three (REJECT) | `specs/0025-say-what-is-recorded.md`, size M, APPROVED (HL-68, HL-69): reviewer PASS on round 4 (HL-70), auditor APPROVE, closed on 2027-01-01. When publishing is approved, one tag for the three: `v0.13.3` |
 | 0.13.3 | The changelog also repairs `.claude/settings.local.json` | `specs/0026-repair-both-files.md`, size S: reviewer PASS on round 4 (HL-71), after the closing check found a test that failed at random |
-| 0.14.0 | Semgrep's results in the shape of a finding: an exception to the freeze (HL-75) | `specs/0027-safety-scan.md`, size L, APPROVED (HL-75): reviewer FAIL on rounds 1 to 3, corrected; round 4 is the last one allowed (HL-76). Publishing it, and running it in Radar Canarias, need their own approval |
+| 0.14.0 | Semgrep's results in the shape of a finding: an exception to the freeze (HL-75) | `specs/0027-safety-scan.md`, size L, APPROVED (HL-75): pending_human. Reviewer FAIL on rounds 1 to 4, the limit of HL-76; one low finding is open: a traceback if `_audit/` cannot be written. Then, the auditor. Publishing it, and running it in Radar Canarias, need their own approval |
 
 ## Blocked
 

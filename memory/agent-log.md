@@ -1749,3 +1749,18 @@ text-only=0 test-only=0
 artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/r3check.txt, <scratch>/r3/]
 next_action: Log this HANDOFF, fix finding 1 (safety.py:138-141 and :183) with a test that fails first, and send it back for round 4, the last one that HL-76 allows. Or ask the human to accept it in the ledger.
 ```
+
+### 2027-01-02, spec 0027, reviewer (round 4), 0ca0910..71a7939
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=1
+summary: CHECK PASS; the round 3 finding is gone, confirmed with real semgrep and wrong versions. An `_audit/` that cannot be written and has no report yet gives a traceback and exit 1 instead of the message and exit 2 (not new in 71a7939).
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/r4/check.txt, <scratch>/r4/mut.py]
+next_action: Log this HANDOFF. The limit of HL-76 is reached, so ask the human: accept finding 1 (safety.py:191) in the ledger, or allow the correction with a test that fails first and one more reviewer round. The auditor does not run until then.
+```
