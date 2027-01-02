@@ -1714,3 +1714,23 @@ next_action: Fix findings 1 to 7 with tests that fail first, correct test-only f
 Test-only finding, word for word:
 
 - **8. LOW, test-only: the "leaves nothing but its report" test does not check bytecode. `tooling/test_safety.py`, `test_it_only_writes_the_report_and_git_does_not_see_it`.** **Wrong version that passes:** replacing `sys.dont_write_bytecode = True` (`safety.py:29`) with `pass` leaves all 10 tests green, also with `PYTHONDONTWRITEBYTECODE` unset. **Cause:** the sample project is a Python one, so `setup.sh` ignores `__pycache__/`. **The product is right:** in a project without that ignore line, the wrong version leaves `?? tooling/__pycache__/` and the real one leaves nothing. **Correction:** use a project whose check is not Python, and unset that variable in the test.
+
+### 2027-01-02, spec 0027, reviewer (round 2), 0ca0910..afa3156
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=3
+summary: Check passes; round 1's findings are gone except part of 4: the report still says "nothing else" was left out when submodules, links or uncovered languages were not scanned.
+Also three skip reasons are misspelled against semgrep's own names, and the removal of the earlier report is untested.
+text-only=0 test-only=1
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <worktree>/tooling/README.md, <scratch>/r2check.log, <scratch>/r2/]
+next_action: Log this HANDOFF with finding 3 copied word for word. This is the second reviewer FAIL, the limit in config.md, so ask the human before another round. Then fix 1 and 2 with tests that fail first, and correct test-only 3.
+```
+
+Test-only finding, word for word:
+
+- **3. LOW, test-only. Nothing tests that the earlier report is removed before the scan.** **Where:** `tooling/safety.py`, `report.unlink(missing_ok=True)` in `main`; tests in `tooling/test_safety.py`. **Wrong version that passes:** replace that call with `pass`, and the whole of `test_safety.py` stays green. Every failure tested ends by overwriting the report, so the promise "if this run is cut, nobody reads the one before" is not covered. **The product is right;** only a test is missing. **Correction needed:** for example, an invented semgrep that checks, while it runs, that `_audit/safety.md` does not exist, or a run killed halfway.
