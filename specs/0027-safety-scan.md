@@ -52,6 +52,7 @@ Seen after the approval, with semgrep 1.190.0: the rule id of a local file carri
 - **D7. Tests.** (a) One test with the real semgrep and a rule of its own in a local file, without network, and the rest with an invented semgrep that gives fixed answers. CI installs semgrep, with a fixed version, and fails without it; on a computer that lacks it that one test is skipped and says why. The default rules are tried by hand once before closing, and the result goes to the log.
   (b) Everything invented: it would not show that a real hole is found. Lean: (a).
 - **D8. The freeze.** (a) This tool is an exception that the human asks for; the freeze stays for the rest. It is built and reviewed on a branch, and publishing is asked for apart. (b) Wait for the pilot. Lean: (a), because you asked for it; the cost is that the pilot would try a version with one more piece.
+- **D9. A project that already has a `tooling/safety.py`** (raised by the `auditor`, decided in HL-78). `setup.sh` stops and installs nothing, as with `tooling/check.py`; `update.sh` already stopped.
 
 ## Scope
 
@@ -67,4 +68,4 @@ Out: trivy, gitleaks, ZAP or any other scanner; anything that runs the project o
 - With an invented semgrep: the seven severities of D1, a description with `|` and line breaks in one row, the order by severity, and the arguments that it receives (the default rules, no metrics, no builds, D6).
 - A severity that is not known, a file that could not be analysed, a semgrep that fails or is missing: exit 2, and the earlier clean report is no longer there.
 - It changes nothing in the project except the report, and Git does not see it.
-- `setup.sh` installs the tool, and `update.sh` adds it to a project that did not have it.
+- `setup.sh` installs the tool, or stops if the project has another file with that name (D9), and `update.sh` adds it to a project that did not have it.

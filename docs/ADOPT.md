@@ -19,7 +19,7 @@ with the project's previous one appended under `## Project details`, creates
 `memory/`, `PLANNING.md` and `TECH-DEBT.md` if missing, adds the `.gitattributes` and
 `.gitignore` lines, and removes a `.gitignore` line that ignores all of `.claude/`.
 It refuses to run if the project already has its own Claude setup (`.claude/settings.json`,
-agents, skills or commands) or `tooling/check.py`; a `.claude/settings.local.json` alone
+agents, skills or commands), `tooling/check.py` or `tooling/safety.py`; a `.claude/settings.local.json` alone
 is kept as it is.
 
 If the project had its own subagents or skills in `.claude/`, move them aside first

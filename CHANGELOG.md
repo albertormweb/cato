@@ -36,7 +36,8 @@ New: `tooling/safety.py`, which `--update` adds to every project. Nobody has to 
   `auditor` of a security task. Name the report in the request of that task. The severity is semgrep's, not a judgment. The code
   of a result is not copied, because it can have a password.
 - Semgrep has to be installed apart. It never runs the project. By default it downloads the rules `p/owasp-top-ten` in each scan; `--config` uses others, also from a file.
-- If your project already has another `tooling/safety.py`, the update stops and you choose (`--keep tooling/safety.py`).
+- If your project already has another `tooling/safety.py`, the update stops and you choose (`--keep tooling/safety.py`). `setup.sh` stops too, and
+  installs nothing until you move or rename it.
 
 ## 0.13.3 — 2027-01-01
 

@@ -281,6 +281,17 @@ def test_a_strange_name_of_a_submodule_does_not_stop_the_report(app, invented):
     assert len(_rows(app)) == 1
 
 
+def test_the_installer_does_not_replace_a_file_of_the_project_with_that_name(cato, tmp_path):  # noqa: F811
+    own = tmp_path / "other/tooling/safety.py"
+    own.parent.mkdir(parents=True)
+    own.write_text("mine\n")
+    out = subprocess.run(["bash", str(cato / "setup.sh"), str(tmp_path / "other"), "--name", "O", "--stack", "S", "--check", ""],
+                         capture_output=True, text=True)
+    assert out.returncode == 1 and "already has tooling/safety.py" in out.stderr
+    assert own.read_text() == "mine\n"
+    assert [p for p in (tmp_path / "other").rglob("*") if p.is_file()] == [own]  # nothing was installed
+
+
 def test_an_update_gives_it_to_a_project_that_did_not_have_it(cato, project):  # noqa: F811
     assert (cato / TOOL).is_file(), "Cato does not have it"
     text = (cato / TOOL).read_text()

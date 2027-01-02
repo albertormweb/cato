@@ -34,10 +34,10 @@ TARGET=$(cd "$TARGET" && pwd)
 [ "$TARGET" != "$SRC" ] || { echo "the target must be another directory, not the Cato repository" >&2; exit 2; }
 # A .claude/ with only local settings (settings.local.json) is fine; anything else is
 # someone's existing setup, which this script must not overwrite.
-for p in .claude/settings.json .claude/agents .claude/skills .claude/commands .claude/flow.md tooling/check.py; do
+for p in .claude/settings.json .claude/agents .claude/skills .claude/commands .claude/flow.md tooling/check.py tooling/safety.py; do
     if [ -e "$TARGET/$p" ]; then
         echo "$TARGET already has $p." >&2
-        echo "Move the project's own Claude setup aside first (see docs/ADOPT.md)." >&2
+        echo "Move or rename what the project has there first (see docs/ADOPT.md)." >&2
         exit 1
     fi
 done
