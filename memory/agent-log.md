@@ -1734,3 +1734,18 @@ next_action: Log this HANDOFF with finding 3 copied word for word. This is the s
 Test-only finding, word for word:
 
 - **3. LOW, test-only. Nothing tests that the earlier report is removed before the scan.** **Where:** `tooling/safety.py`, `report.unlink(missing_ok=True)` in `main`; tests in `tooling/test_safety.py`. **Wrong version that passes:** replace that call with `pass`, and the whole of `test_safety.py` stays green. Every failure tested ends by overwriting the report, so the promise "if this run is cut, nobody reads the one before" is not covered. **The product is right;** only a test is missing. **Correction needed:** for example, an invented semgrep that checks, while it runs, that `_audit/safety.md` does not exist, or a run killed halfway.
+
+### 2027-01-02, spec 0027, reviewer (round 3), 0ca0910..1840e4a
+
+(Absolute paths shortened to `<scratch>` and `<worktree>`; the rest is verbatim.)
+
+```
+## HANDOFF
+agent: reviewer
+status: FAIL
+findings: high=0 medium=0 low=1
+summary: CHECK PASS; the three findings of round 2 are gone, each confirmed with a wrong version or real semgrep. The new submodule list crashes the tool (traceback, empty report) on a name that is not UTF-8, and a line break in a name splits the report.
+text-only=0 test-only=0
+artifacts: [<worktree>/tooling/safety.py, <worktree>/tooling/test_safety.py, <scratch>/r3check.txt, <scratch>/r3/]
+next_action: Log this HANDOFF, fix finding 1 (safety.py:138-141 and :183) with a test that fails first, and send it back for round 4, the last one that HL-76 allows. Or ask the human to accept it in the ledger.
+```

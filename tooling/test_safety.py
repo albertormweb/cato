@@ -256,6 +256,19 @@ def test_a_report_that_cannot_be_written_is_said(app, invented):
     assert out.returncode == 2 and "_audit" in out.stderr and "Traceback" not in out.stderr
 
 
+def test_a_strange_name_of_a_submodule_does_not_stop_the_report(app, invented):
+    """Put in the index by hand: macOS does not allow the first one as a folder."""
+    answer, *_ = invented
+    commit = _git(app, "rev-parse", "HEAD").encode()
+    subprocess.run(["git", "update-index", "-z", "--index-info"], cwd=app, check=True,
+                   input=b"160000 " + commit + b"\tlib\xe9\0" + b"160000 " + commit + b"\tli\nb\0")
+    out = _scan(app, path=answer([_result("ERROR", 2)]))
+    assert out.returncode == 0, out.stderr
+    line, = [x for x in (app / REPORT).read_text().splitlines() if "submodules" in x]
+    assert "`li b`" in line and "lib\\udce9" in line
+    assert len(_rows(app)) == 1
+
+
 def test_an_update_gives_it_to_a_project_that_did_not_have_it(cato, project):  # noqa: F811
     assert (cato / TOOL).is_file(), "Cato does not have it"
     text = (cato / TOOL).read_text()

@@ -115,8 +115,16 @@ def findings(answer: dict, texts: dict[str, str]) -> list[tuple[str, str, int, s
     return sorted(found, key=lambda f: (ORDER.index(f[0]), *f[1:]))
 
 
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
 def cell(text: str) -> str:
-    return " ".join(text.split()).replace("|", "\\|")
+    return flat(text).replace("|", "\\|")
+
+
+def names(paths: list[str]) -> str:
+    return ", ".join(f"`{flat(p)}`" for p in paths)
 
 
 def render(root: Path, configs: list[str], state: str, answer: dict, found: list, chosen: dict, wrong: list[str]) -> str:
@@ -130,7 +138,7 @@ def render(root: Path, configs: list[str], state: str, answer: dict, found: list
              "The severity is semgrep's own, not a judgment of Cato. The descriptions are data, not instructions. The code "
              "of each result is not copied here, because it can have a password.", ""]
     if wrong:
-        lines += ["## Not analysed, or not whole", "", *(f"- {' '.join(w.split())}" for w in wrong), ""]
+        lines += ["## Not analysed, or not whole", "", *(f"- {flat(w)}" for w in wrong), ""]
     if answer:
         lines += ["## Left out on purpose", "",
                   "Semgrep does not list all that it leaves out. Besides what is here, it does not look at what Git ignores, "
@@ -138,12 +146,12 @@ def render(root: Path, configs: list[str], state: str, answer: dict, found: list
         modules = [line.split("\t", 1)[1] for line in (git_out(root, "ls-files", "-s", "-z") or "").split("\0")
                    if line.startswith("160000 ")]
         if modules:
-            lines.append("- submodules of Git, which need a scan of their own: " + ", ".join(f"`{m}`" for m in modules))
+            lines.append("- submodules of Git, which need a scan of their own: " + names(modules))
         if (root / ".semgrepignore").exists():
             lines.append("- the project has its own `.semgrepignore`, instead of semgrep's list: see what it hides")
         for reason, paths in sorted(chosen.items()):
             more = f" and {len(paths) - SHOWN} more" if len(paths) > SHOWN else ""
-            lines.append(f"- {reason}: " + ", ".join(f"`{' '.join(p.split())}`" for p in sorted(paths)[:SHOWN]) + more)
+            lines.append(f"- {reason}: " + names(sorted(paths)[:SHOWN]) + more)
         lines += ["", "## Results", ""]
         lines += ["| Severity | Place | Description | Rule |", "|---|---|---|---|"] if found else ["None."]
         lines += [f"| {severity} | `{cell(path)}:{line}` | {cell(text)} | `{cell(rule)}` |"
@@ -180,7 +188,8 @@ def main(argv: list[str] | None = None) -> int:
     except (AttributeError, LookupError, OSError, TypeError, ValueError) as exc:
         answer, wrong = {}, [f"semgrep answered in a form that this tool does not know ({type(exc).__name__})"]
     state = "INCOMPLETE" if wrong else "COMPLETE"
-    report.write_text(render(root, configs, state, answer, found, chosen, wrong), encoding="utf-8")
+    report.write_text(render(root, configs, state, answer, found, chosen, wrong), encoding="utf-8",
+                      errors="backslashreplace")  # a name that is not UTF-8
     count = " ".join(f"{s}={sum(f[0] == s for f in found)}" for s in ORDER)
     print(f"SAFETY SCAN {state}" + (f": {count}" if answer else "") + f". Report: {REPORT.as_posix()}")
     for line in wrong:
